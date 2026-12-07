@@ -9,7 +9,7 @@ const equal = (a,b) => { const x=Buffer.from(a), y=Buffer.from(b); return x.leng
 const cookies = h => Object.fromEntries((h||"").split(";").map(x=>x.trim().split("=")).filter(x=>x.length===2));
 const send=(res,n,data,type="application/json; charset=utf-8",headers={})=>{res.writeHead(n,{"Content-Type":type,"Cache-Control":"no-store","X-Content-Type-Options":"nosniff",...headers});res.end(type.startsWith("application/json")?JSON.stringify(data):data)};
 const body=req=>new Promise((ok,no)=>{let s="";req.on("data",c=>{s+=c;if(s.length>8000)no(Error("large"))});req.on("end",()=>{try{ok(JSON.parse(s||"{}"))}catch{no(Error("json"))}});req.on("error",no)});
-export async function startDashboard({getStatus,getSettings,getGroups,updateSetting,getInactiveMembers,getZeroPostMembers,getGroupAnalytics,warnZeroPostMembers,warnAllGroupMembers,warnInactiveMembers,removeInactiveMembers}){
+export async function startDashboard({getStatus,getSettings,getGroups,updateSetting,getInactiveMembers,getZeroPostMembers,getGroupAnalytics,removeZeroPostMembers,warnZeroPostMembers,warnAllGroupMembers,warnInactiveMembers,removeInactiveMembers}){
  let salt="", digest="";
  if(process.env.DASHBOARD_PASSWORD){salt=crypto.randomBytes(16).toString("hex");digest=hash(process.env.DASHBOARD_PASSWORD,salt);fs.writeFileSync("./dashboard-auth.json",JSON.stringify({salt,digest}),{mode:0o600});}
  else if(fs.existsSync("./dashboard-auth.json")){try{({salt,digest}=JSON.parse(fs.readFileSync("./dashboard-auth.json","utf8")))}catch{}}
