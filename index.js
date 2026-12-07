@@ -40,7 +40,7 @@ function updateSetting(id, key, value) {
 }
 function getMediaAccess() {
   settings.__global ??= {};
-  settings.__global.mediaAccess ??= { publicEnabled: false, ownerEnabled: true };
+  settings.__global.mediaAccess ??= { publicEnabled: false, ownerEnabled: false };
   return settings.__global.mediaAccess;
 }
 function updateMediaAccess(key, value) {
