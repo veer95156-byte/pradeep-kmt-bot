@@ -549,9 +549,9 @@ async function startBot(phone) {
     const targetGroupName="🦋⃝⃪꯭⃕⃔ 👑अं֟͜जली जी⎯꯭᪳ᥫ᭡";
 
     const saveMatch=text.match(/^SAVE\s+(SHAYARI|JOKES)\s*\n([\s\S]+)$/i);
-    const shayariHeader=/^\s*(?:SHAYARI\s*)?\d+\s*(?:❤️|🌙|🥀|☕|🦋|💕|🌹|💖|✨)?\s*$/im;
-    const hasShayariBlocks=/^\s*SHAYARI\s+\d+/im.test(text);
-    const numberedShayari=/^\s*\d+\s*❤️/m.test(text);
+    const headingLine = /^\s*(?:SHAYARI\s*)?\d{1,3}(?:\s+[\p{Extended_Pictographic}\uFE0F\u200D]+)?\s*$/u;
+    const hasShayariBlocks = text.split(/\r?\n/).some(line => /^\s*SHAYARI\s+\d{1,3}/iu.test(line));
+    const numberedShayari = text.split(/\r?\n/).some(line => headingLine.test(line));
     if(saveMatch||hasShayariBlocks||numberedShayari){
       const kind=saveMatch?saveMatch[1].toLowerCase():"shayari";
       const raw=saveMatch?saveMatch[2]:text;
@@ -559,15 +559,20 @@ async function startBot(phone) {
       if(saveMatch){
         entries=raw.split(/\r?\n\s*---+\s*\r?\n/).map(x=>x.trim()).filter(Boolean);
       } else {
-        entries=raw
-          .split(/(?=^\s*(?:SHAYARI\s*)?\d+\s*(?:❤️|🌙|🥀|☕|🦋|💕|🌹|💖|✨))/im)
-          .map(block=>block
-            .replace(/^\s*(?:SHAYARI\s*)?\d+\s*(?:❤️|🌙|🥀|☕|🦋|💕|🌹|💖|✨)?\s*/i,"")
-            .split(/\r?\n/)
-            .filter(line=>!/^\s*[━─═_]{3,}\s*$/.test(line))
-            .map(line=>line.trim().replace(/^\*+\s*/,"").replace(/\s*\*+\s*$/,""))
-            .filter(Boolean).join("\n").trim())
-          .filter(Boolean);
+        const numberedHeading = /^\s*(?:SHAYARI\s*)?\d{1,3}(?:\s+[\p{Extended_Pictographic}\uFE0F\u200D]+)?\s*$/u;
+        const blocks = [];
+        let current = [];
+        for (const line of raw.split(/\r?\n/)) {
+          if (numberedHeading.test(line)) {
+            if (current.some(part => part.trim())) blocks.push(current.join("\n"));
+            current = [];
+          } else current.push(line);
+        }
+        if (current.some(part => part.trim())) blocks.push(current.join("\n"));
+        entries = blocks.map(block => block.split(/\r?\n/)
+          .filter(line=>!/^\s*[━─═_]{3,}\s*$/.test(line))
+          .map(line=>line.trim().replace(/^\*+\s*/,"").replace(/\s*\*+\s*$/,""))
+          .filter(Boolean).join("\n").trim()).filter(Boolean);
       }
       if(!entries.length){
         await sock.sendMessage(jid,{text:"शायरी/जोक्स सेव करने के लिए SHAYARI 01 🌙 जैसे हेडिंग लगाएँ या हर रचना के बीच अलग लाइन में --- लगाएँ।"});
@@ -657,6 +662,8 @@ async function startBot(phone) {
           const index=photoPool.indexOf(item.filename);
           if(index!==-1)photoPool.splice(index,1);
           globalSettings.usedSavedPhotoCaptions[kind].push(item.originalCaption);
+          const savedIndex = globalSettings.savedPhotoCaptions[kind].indexOf(item.originalCaption);
+          if (savedIndex !== -1) globalSettings.savedPhotoCaptions[kind].splice(savedIndex, 1);
           saveSettings();
           if(fs.existsSync(item.filePath))fs.unlinkSync(item.filePath);
         }
