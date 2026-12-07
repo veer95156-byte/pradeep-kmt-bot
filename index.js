@@ -540,10 +540,36 @@ async function startBot(phone) {
     const text=(incomingText||"").trim();
     const imageMessage=getImageMessage(msg.message);
     const ownerKey=jidNormalizedUser(sender||jid);
-    const pools=settings.__global ||= {};
-    pools.shayariPhotoPools ||= {};
-    const photoPool=pools.shayariPhotoPools[ownerKey] ||= [];
+    const globalSettings=settings.__global ||= {};
+    globalSettings.shayariPhotoPools ||= {};
+    globalSettings.savedPhotoCaptions ||= {shayari:[],jokes:[]};
+    globalSettings.usedSavedPhotoCaptions ||= {shayari:[],jokes:[]};
+    globalSettings.photoCaptionModeByOwner ||= {};
+    const photoPool=globalSettings.shayariPhotoPools[ownerKey] ||= [];
     const targetGroupName="🦋⃝⃪꯭⃕⃔ 👑अं֟͜जली जी⎯꯭᪳ᥫ᭡";
+
+    const saveMatch=text.match(/^SAVE\s+(SHAYARI|JOKES)\s*\n([\s\S]+)$/i);
+    if(saveMatch){
+      const kind=saveMatch[1].toLowerCase();
+      const entries=saveMatch[2].split(/\r?\n\s*---+\s*\r?\n/).map(x=>x.trim()).filter(Boolean);
+      if(!entries.length){
+        await sock.sendMessage(jid,{text:"शायरी/जोक्स सेव करने के लिए हर रचना के बीच अलग लाइन में --- लगाएँ।"});
+        return true;
+      }
+      const list=globalSettings.savedPhotoCaptions[kind] ||= [];
+      const before=list.length;
+      for(const entry of entries)if(!list.includes(entry))list.push(entry);
+      saveSettings();
+      await sock.sendMessage(jid,{text:"✅ "+kind.toUpperCase()+" में "+(list.length-before)+" नई रचनाएँ सेव हुईं। कुल सेव: "+list.length+"। अगली बार फोटो भेजने से पहले "+(kind==="shayari"?"SHAYARI":"JOKES")+" लिखें।"});
+      return true;
+    }
+    if(/^(SHAYARI|शायरी|JOKES|JOKE|जोक्स|चुटकुले)$/i.test(text)){
+      const kind=/^(JOKES|JOKE|जोक्स|चुटकुले)$/i.test(text)?"jokes":"shayari";
+      globalSettings.photoCaptionModeByOwner[ownerKey]=kind;
+      saveSettings();
+      await sock.sendMessage(jid,{text:"✅ अगली 10 फोटो के लिए "+(kind==="shayari"?"आपकी सेव की हुई शायरी":"आपके सेव किए हुए जोक्स")+" चुने जाएँगे।"});
+      return true;
+    }
 
     if(imageMessage){
       try{
@@ -567,43 +593,52 @@ async function startBot(phone) {
       if(pendingPhotoPosts.has(ownerKey))return true;
       pendingPhotoPosts.set(ownerKey,true);
       try{
+        const kind=globalSettings.photoCaptionModeByOwner[ownerKey]||"shayari";
+        const captions=globalSettings.savedPhotoCaptions[kind]||[];
+        globalSettings.usedSavedPhotoCaptions[kind] ||= [];
+        let available=captions.filter(c=>!globalSettings.usedSavedPhotoCaptions[kind].includes(c));
+        if(available.length<10){
+          await sock.sendMessage(jid,{text:"❌ आपकी सेव की हुई "+(kind==="shayari"?"शायरी":"जोक्स")+" में 10 अलग-अलग रचनाएँ उपलब्ध नहीं हैं। अभी "+available.length+" नई रचनाएँ बची हैं। और रचनाएँ SAVE "+kind.toUpperCase()+" से जोड़ें। आपकी फोटो सुरक्षित हैं।"});
+          return true;
+        }
         const groups=await sock.groupFetchAllParticipating();
         const match=Object.entries(groups).find(([,group])=>group.subject===targetGroupName);
         if(!match){
-          await sock.sendMessage(jid,{text:"❌ ANGELI JI ग्रुप नहीं मिला। ग्रुप का नाम बिल्कुल वैसा ही होना चाहिए। आपकी 10 फोटो सुरक्षित रखी हैं।"});
+          await sock.sendMessage(jid,{text:"❌ ANGELI JI ग्रुप नहीं मिला। आपकी 10 फोटो सुरक्षित रखी हैं।"});
           return true;
         }
         const [groupId]=match;
         const batch=photoPool.slice(0,10);
-        let sent=0;
-        for(let i=0;i<batch.length;i+=2){
-          const pair=batch.slice(i,i+2).map(filename=>({filename,filePath:path.join("./shayari_photos",filename)}));
-          const prepared=[];
-          for(const item of pair){
-            if(!fs.existsSync(item.filePath))throw new Error("Saved photo file is missing: "+item.filename);
-            const generated=pickLocalCaption("shayari","general");
-            if(!generated)throw new Error("No unused shayari captions remain");
-            const caption=generated.split(/\r?\n/).map(line=>line.trim()?"*"+line.replace(/\*/g,"").trim()+"*":"").join("\n")+"\n\n\nPRADEEP KMT";
-            prepared.push({...item,buffer:fs.readFileSync(item.filePath),caption});
-          }
-          if(prepared.length===1){
-            const item=prepared[0];
-            await sock.sendMessage(groupId,{image:item.buffer,caption:item.caption});
+        const chosen=[];
+        for(let i=0;i<10;i++){
+          const index=Math.floor(Math.random()*available.length);
+          chosen.push(available.splice(index,1)[0]);
+        }
+        const prepared=batch.map((filename,i)=>{
+          const filePath=path.join("./shayari_photos",filename);
+          if(!fs.existsSync(filePath))throw new Error("Saved photo file is missing: "+filename);
+          const caption=chosen[i].split(/\r?\n/).map(line=>line.trim()?"*"+line.replace(/\*/g,"").trim()+"*":"").join("\n")+"\n\n\nPRADEEP KMT";
+          return {filename,filePath,buffer:fs.readFileSync(filePath),caption,originalCaption:chosen[i]};
+        });
+        for(let i=0;i<prepared.length;i+=2){
+          const pair=prepared.slice(i,i+2);
+          if(pair.length===1){
+            await sock.sendMessage(groupId,{image:pair[0].buffer,caption:pair[0].caption});
           }else{
-            const albumMsg=await sock.sendMessage(groupId,{album:{expectedImageCount:prepared.length,expectedVideoCount:0}});
-            for(const item of prepared){
+            const albumMsg=await sock.sendMessage(groupId,{album:{expectedImageCount:pair.length,expectedVideoCount:0}});
+            for(const item of pair){
               await sock.sendMessage(groupId,{image:item.buffer,caption:item.caption,albumParentKey:albumMsg.key});
             }
           }
-          for(const item of prepared){
+          for(const item of pair){
             const index=photoPool.indexOf(item.filename);
             if(index!==-1)photoPool.splice(index,1);
+            globalSettings.usedSavedPhotoCaptions[kind].push(item.originalCaption);
             saveSettings();
             if(fs.existsSync(item.filePath))fs.unlinkSync(item.filePath);
-            sent++;
           }
         }
-        await sock.sendMessage(jid,{text:"✅ आपकी 10 फोटो ANGELI JI ग्रुप में भेज दी गई हैं। हर फोटो पर अलग शायरी और PRADEEP KMT वॉटरमार्क लगाया गया है।"});
+        await sock.sendMessage(jid,{text:"✅ आपकी 10 फोटो ANGELI JI ग्रुप में भेज दी गई हैं। हर फोटो पर आपकी सेव की हुई अलग "+(kind==="shayari"?"शायरी":"जोक")+" और PRADEEP KMT वॉटरमार्क लगाया गया है।"});
       }catch(e){
         console.error("Automatic group photo post failed:",e.message);
         await sock.sendMessage(jid,{text:"❌ फोटो ग्रुप में भेजने में समस्या आई: "+e.message+"। जो फोटो बाकी हैं, वे सुरक्षित रखी गई हैं।"});
