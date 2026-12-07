@@ -587,7 +587,7 @@ async function startBot(phone) {
           await sock.sendMessage(jid,{text:"मेरे पास इस समय बिना रिपीट वाली नई "+(captionKind==="jokes"?"जोक्स":"शायरी")+" उपलब्ध नहीं है। "+photoPool.length+" फोटो अभी बाकी हैं।"});
           return true;
         }
-        const caption=generated.split(/\\r?\\n/).map(line=>line.trim()?"*"+line.replace(/\\*/g,"").trim()+"*":"").join("\\n")+"\\n\\n\\nPRADEEP KMT";
+        const caption=generated.split(/\r?\n/).map(line=>line.trim()?"*"+line.replace(/\*/g,"").trim()+"*":"").join("\n")+"\n\n\nPRADEEP KMT";
         prepared.push({...item,buffer:fs.readFileSync(item.filePath),caption});
       }
       try{
