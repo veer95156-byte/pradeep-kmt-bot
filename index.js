@@ -45,7 +45,7 @@ async function getInactiveMembers(groupId) {
     if (!lastSeen || now - lastSeen < 30 * 60 * 60 * 1000) return null;
     const memberId = p.id || p.jid || p.phoneNumber;
     const warningAt = aliases.map(id => warned[id] || 0).reduce((a,b) => Math.max(a,b), 0);
-    return { id: memberId, label: p.phoneNumber || p.id || p.jid || "Member", lastSeen, warningAt, canWarn: !warningAt, canRemove: !!warningAt && now - warningAt >= 12 * 60 * 60 * 1000 };
+    return { id: memberId, label: p.phoneNumber || p.id || p.jid || "Member", lastSeen, warningAt, canWarn: true, canRemove: true };
   }).filter(Boolean);
 }
 async function warnInactiveMembers(groupId, memberIds) {
@@ -68,8 +68,8 @@ async function removeInactiveMembers(groupId, memberIds) {
   if (!activeSocket || connectionStatus !== "connected") throw new Error("Bot is not connected");
   if (!Array.isArray(memberIds) || memberIds.length < 1 || memberIds.length > 10) throw new Error("Select 1 to 10 members");
   const inactive = await getInactiveMembers(groupId);
-  const valid = memberIds.filter(id => inactive.some(m => m.id === id && m.canRemove));
-  if (valid.length !== memberIds.length) throw new Error("12-hour warning period is not complete for every selected member");
+  const valid = memberIds.filter(id => inactive.some(m => m.id === id));
+  if (valid.length !== memberIds.length) throw new Error("Some selected members are no longer inactive for 30 hours");
   const result = await activeSocket.groupParticipantsUpdate(groupId, valid, "remove");
   const group = settings[groupId] || {};
   for (const id of valid) delete group.inactiveWarnings[jidNormalizedUser(id)];
