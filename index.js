@@ -321,7 +321,7 @@ async function startBot(phone) {
     const match = incomingText.match(/https?:\/\/[^\s]+/i);
     if (!match || !/(youtube\.com|youtu\.be|instagram\.com|facebook\.com|fb\.watch|tiktok\.com|x\.com|twitter\.com|vimeo\.com)/i.test(match[0])) return false;
     if (/chat\.whatsapp\.com|t\.me\//i.test(match[0])) return false;
-    mediaChoices.set(key,{url:match[0].replace(/[),.!?]+$/,"")});
+    mediaChoices.set(key,{url:match[0].startsWith("www.") ? "https://" + match[0].replace(/[),.!?]+$/,"") : match[0].replace(/[),.!?]+$/,"")});
     await sock.sendMessage(chatId,{text:"आपको क्या चाहिए?\n\n1️⃣ Audio (MP3)\n2️⃣ Video (MP4)\n\nजवाब में 1 या 2 भेजें। केवल अपने या डाउनलोड की अनुमति वाले सार्वजनिक कंटेंट के लिए।"});
     return true;
   }
@@ -344,7 +344,7 @@ async function startBot(phone) {
           const ids = [p.id, p.jid, p.phoneNumber].filter(Boolean);
           return ids.some(id => jidNormalizedUser(id) === normalizedSender);
         });
-        const senderIsAdmin = isAdmin(senderInfo);
+        const senderIsAdmin = isAdmin(senderInfo);\n        if (text && senderIsAdmin && await handleMediaRequest(jid,sender,text)) continue;
         settings[jid] ??= { antilink: false, welcome: false };
         settings[jid].name = metadata.subject || settings[jid].name || jid;
         const group = settings[jid];
@@ -385,7 +385,7 @@ async function startBot(phone) {
           if (hasLink) { group.analytics.links[analyticsId] = (group.analytics.links[analyticsId] || 0) + 1; group.analytics.linkTotal = (group.analytics.linkTotal || 0) + 1; }
           saveSettings();
         }
-        if (group.antilink && hasLink && !senderIsAdmin) {
+        if (hasLink && !senderIsAdmin) {
           try {
             await sock.sendMessage(jid, { delete: msg.key });
             if (analyticsId) { group.analytics.deletedLinks[analyticsId] = (group.analytics.deletedLinks[analyticsId] || 0) + 1; group.analytics.deletedLinkTotal = (group.analytics.deletedLinkTotal || 0) + 1; saveSettings(); }
