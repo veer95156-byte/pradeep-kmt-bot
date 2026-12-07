@@ -410,100 +410,6 @@ async function startBot(phone) {
     const pool = localCaptionPools[kind]?.[theme] || localCaptionPools[kind]?.general || [];
     return pool[Math.floor(Math.random() * pool.length)] || "आज का पल अपने आप में खास है 😊✨";
   }
-  const freshContentHistory = () => {
-    settings.__global ??= {};
-    settings.__global.freshContent ??= { imageUrls: [], captions: [] };
-    return settings.__global.freshContent;
-  };
-  const shayariLines = [
-    ["खामोश शाम में भी एक कहानी मिल जाती है 🌙","दिल से देखो तो हर चीज़ में रवानी मिल जाती है ✨","मुस्कुराते रहो, ज़िंदगी खुद सुहानी बन जाती है 🌸"],
-    ["रास्ते बदलें तो क्या, हौसले वही रहने दो 🌿","हर नए सवेरे को उम्मीद से मिलने दो ☀️","खुशियों को छोटी बातों में खिलने दो 💛"],
-    ["चाँदनी रात और ठंडी हवा का पैगाम है 🌙","हर पल को जी लेना ही ज़िंदगी का नाम है 🍃","आज की मुस्कान कल की खूबसूरत याद है 😊"],
-    ["कुछ सपने आँखों में रोशनी भर जाते हैं ✨","कुछ लम्हे दिल में अपना घर कर जाते हैं 🤍","अच्छे एहसास उम्र भर साथ रह जाते हैं 🌷"],
-    ["फूलों-सी खुशबू हर बात में रहने दो 🌺","दिल में थोड़ी-सी बरसात रहने दो 🌦️","ज़िंदगी खूबसूरत है, इसे मुस्कुराने दो 💚"],
-    ["ना मंज़िल की जल्दी, ना सफ़र से शिकायत 🚶","हर दिन से सीखना ही है असली इनायत 🌼","अपने अंदाज़ में जीना ही है खूबसूरत आदत 😌"]
-  ];
-  const jokeLines = [
-    "दोस्त: पढ़ाई कैसी चल रही है? 📚\nमैं: बिल्कुल Wi-Fi जैसी! 😂\nदोस्त: मतलब?\nमैं: कभी कनेक्ट होती है, कभी सिग्नल ही नहीं आता! 🤣",
-    "मम्मी: फोन रखकर थोड़ा पढ़ भी लिया करो! 📱\nमैं: पढ़ ही तो रहा हूँ! 😇\nमम्मी: क्या?\nमैं: लोगों के स्टेटस! 😂",
-    "टीचर: बताओ, मेहनत का फल क्या होता है? 🍎\nस्टूडेंट: सर, छुट्टी! 😁\nटीचर: वो कैसे?\nस्टूडेंट: मेहनत के बाद सबको वही चाहिए! 🤣",
-    "दोस्त: तू इतना खुश कैसे रहता है? 😎\nमैं: उम्मीद कम रखता हूँ! 😂\nदोस्त: फिर?\nमैं: छोटी चीज़ भी सरप्राइज़ लगती है! 🤣",
-    "अलार्म: उठ जाओ, सुबह हो गई! ⏰\nमैं: पाँच मिनट और! 😴\nअलार्म: ये पाँच मिनट कल भी बोले थे!\nमैं: पुरानी बातें मत दोहरा! 😂",
-    "दिमाग: आज जल्दी सो जाना! 🧠\nफोन: बस एक वीडियो और! 📱\nसुबह: दोनों में से किसी ने मेरी बात नहीं मानी! 🤣"
-  ];
-  function makeFreshCaption(kind) {
-    const history = freshContentHistory();
-    const allShayariLines = shayariLines.flat();
-    const jokeEndings = [
-      "बस फिर क्या था, सब हँसने लगे! 😂",
-      "उस दिन से ये बात याद रखी! 🤣",
-      "जवाब सुनकर सबकी बोलती बंद हो गई! 😄",
-      "और इसी को कहते हैं देसी टैलेंट! 😎",
-      "कहानी यहीं खत्म, हँसी अभी बाकी है! 😁",
-      "अब आप ही बताओ, गलती किसकी थी? 🙈"
-    ];
-    let caption = "";
-    for (let attempt = 0; attempt < 40; attempt++) {
-      if (kind === "shayari") {
-        const chosen = [];
-        while (chosen.length < 3) {
-          const line = allShayariLines[Math.floor(Math.random() * allShayariLines.length)];
-          if (!chosen.includes(line)) chosen.push(line);
-        }
-        caption = chosen.join("\n");
-      } else {
-        caption = jokeLines[Math.floor(Math.random() * jokeLines.length)] + "\n" +
-          jokeEndings[Math.floor(Math.random() * jokeEndings.length)];
-      }
-      if (!history.captions.includes(caption)) break;
-    }
-    history.captions.push(caption);
-    history.captions = history.captions.slice(-100);
-    saveSettings();
-    return caption;
-  }
-  async function getFreshCommonsImage(kind) {
-    const history = freshContentHistory();
-    const terms = kind === "jokes"
-      ? ["funny cartoon illustration", "comic cartoon", "funny animal illustration"]
-      : ["nature landscape", "flowers landscape", "sunset landscape", "mountain landscape"];
-    for (let round = 0; round < terms.length; round++) {
-      const term = terms[Math.floor(Math.random() * terms.length)];
-      const api = new URL("https://commons.wikimedia.org/w/api.php");
-      api.search = new URLSearchParams({
-        action: "query", format: "json", origin: "*", generator: "search",
-        gsrsearch: term, gsrnamespace: "6", gsrlimit: "30",
-        prop: "imageinfo", iiprop: "url|extmetadata", iiurlwidth: "1000"
-      }).toString();
-      const response = await fetch(api, { headers: { "User-Agent": "PRADEEP-KMT-BOT/1.0" }, signal: AbortSignal.timeout(20000) });
-      if (!response.ok) throw new Error("Wikimedia image search failed (" + response.status + ")");
-      const data = await response.json();
-      const pages = Object.values(data.query?.pages || {}).filter(p =>
-        p.imageinfo?.[0]?.thumburl && /^image\/(jpeg|png|webp)$/i.test(p.imageinfo[0].mime || "") &&
-        !history.imageUrls.includes(p.imageinfo[0].url)
-      );
-      if (!pages.length) continue;
-      const page = pages[Math.floor(Math.random() * pages.length)];
-      const info = page.imageinfo[0], meta = info.extmetadata || {};
-      const license = meta.LicenseShortName?.value || "Wikimedia Commons";
-      const artist = (meta.Artist?.value || "Wikimedia Commons contributor").replace(/<[^>]*>/g, "").slice(0, 160);
-      const imageResponse = await fetch(info.thumburl, { signal: AbortSignal.timeout(25000) });
-      if (!imageResponse.ok) continue;
-      const buffer = Buffer.from(await imageResponse.arrayBuffer());
-      if (!buffer.length || buffer.length > 12 * 1024 * 1024) continue;
-      history.imageUrls.push(info.url);
-      history.imageUrls = history.imageUrls.slice(-300);
-      saveSettings();
-      return { buffer, credit: "📷 स्रोत: Wikimedia Commons | " + artist + " | " + license + "\n" + page.title };
-    }
-    throw new Error("इस विषय की नई फोटो अभी नहीं मिली। थोड़ी देर बाद फिर कोशिश करें।");
-  }
-  async function sendFreshShayariOrJoke(jid, kind) {
-    const caption = makeFreshCaption(kind);
-    const image = await getFreshCommonsImage(kind);
-    const text = caption.split("\n").map(line => "*" + line.replace(/\*/g, "").trim() + "*").join("\n");
-    await sock.sendMessage(jid, { image: image.buffer, caption: text + "\n\n— PRADEEP KMT\n" + image.credit });
-  }
   function getImageMessage(message){let m=message;while(m?.ephemeralMessage?.message)m=m.ephemeralMessage.message;while(m?.viewOnceMessage?.message)m=m.viewOnceMessage.message;return m?.imageMessage||null;}
   async function handlePhotoCaptionMessage(msg,jid,sender,incomingText){
     if(!getPhotoCaptionSettings().enabled||jid.endsWith("@g.us"))return false;
@@ -513,7 +419,7 @@ async function startBot(phone) {
       if(!/^\d+$/.test(text)){await sock.sendMessage(jid,{text:"ग्रुप चुनने के लिए सूची में दिया गया नंबर भेजें। रद्द करने के लिए cancel लिखें।"});return true;}
       const n=Number(text);if(n<1||n>pending.groups.length){await sock.sendMessage(jid,{text:"सही ग्रुप नंबर भेजें या cancel लिखें।"});return true;}
       const group=pending.groups[n-1];pendingPhotoPosts.delete(key);
-      try{const meta=await sock.groupMetadata(group.id),normalized=jidNormalizedUser(key);const admin=meta.participants.some(p=>isAdmin(p)&&[p.id,p.jid,p.phoneNumber].filter(Boolean).some(x=>jidNormalizedUser(x)===normalized));if(!admin){await sock.sendMessage(jid,{text:"केवल उस ग्रुप के Admin ही वहाँ फोटो पोस्ट कर सकते हैं।"});return true;}const generated=pickLocalCaption(pending.kind,pending.theme)+"\n— PRADEEP KMT";const caption=generated.split("\n").map(line=>"*"+line.replace(/\*/g,"").trim()+"*").join("\n");await sock.sendMessage(group.id,{image:pending.buffer,caption});await sock.sendMessage(jid,{text:"✅ फोटो "+group.name+" ग्रुप में पोस्ट हो गई।"});}catch(e){console.error("Photo caption post failed:",e.message);const reason=e.message.includes("GEMINI_API_KEY")?"Termux की .env फ़ाइल में GEMINI_API_KEY सेट करें।":e.message.includes("Gemini API")?"Gemini API से कैप्शन नहीं बन पाया: "+e.message:"फोटो पोस्ट नहीं हो पाई। ग्रुप कनेक्शन और Admin अनुमति जाँचें।";await sock.sendMessage(jid,{text:"❌ "+reason});}return true;
+      try{const meta=await sock.groupMetadata(group.id),normalized=jidNormalizedUser(key);const admin=meta.participants.some(p=>isAdmin(p)&&[p.id,p.jid,p.phoneNumber].filter(Boolean).some(x=>jidNormalizedUser(x)===normalized));if(!admin){await sock.sendMessage(jid,{text:"केवल उस ग्रुप के Admin ही वहाँ फोटो पोस्ट कर सकते हैं।"});return true;}const generated=pickLocalCaption(pending.kind,pending.theme)+"\n\n\nPRADEEP KMT";const caption=generated.split("\n").map(line=>"*"+line.replace(/\*/g,"").trim()+"*").join("\n");await sock.sendMessage(group.id,{image:pending.buffer,caption});await sock.sendMessage(jid,{text:"✅ फोटो "+group.name+" ग्रुप में पोस्ट हो गई।"});}catch(e){console.error("Photo caption post failed:",e.message);const reason=e.message.includes("GEMINI_API_KEY")?"Termux की .env फ़ाइल में GEMINI_API_KEY सेट करें।":e.message.includes("Gemini API")?"Gemini API से कैप्शन नहीं बन पाया: "+e.message:"फोटो पोस्ट नहीं हो पाई। ग्रुप कनेक्शन और Admin अनुमति जाँचें।";await sock.sendMessage(jid,{text:"❌ "+reason});}return true;
     }
     if(!getImageMessage(msg.message))return false;
     const kind=/(shayari|शायरी)/i.test(text)?"shayari":/(jokes?|जोक्स?|मजाक|चुटकुले)/i.test(text)?"jokes":"";const theme=/nature|प्रकृति|nature|green|हरियाली/i.test(text)?"nature":/love|प्यार|मोहब्बत|romantic/i.test(text)?"love":/sad|दर्द|उदास|गम/i.test(text)?"sad":/attitude|swag|रौब/i.test(text)?"attitude":/friends|दोस्त|यार/i.test(text)?"friends":/funny|मस्ती|हंसी|मज़ाक/i.test(text)?"funny":"general";
@@ -540,16 +446,6 @@ async function startBot(phone) {
       const text = messageText(msg.message);
       const sender = msg.key.participant || (msg.key.fromMe ? sock.user?.id : jid);
       if (!jid.endsWith("@g.us")) {
-        if (getPhotoCaptionSettings().enabled && /^(shayari|शायरी)$/i.test(text)) {
-          try { await sendFreshShayariOrJoke(jid, "shayari"); }
-          catch (error) { console.error("Fresh shayari failed:", error.message); await sock.sendMessage(jid, { text: "❌ नई शायरी/फोटो नहीं मिल पाई। थोड़ी देर बाद फिर कोशिश करें।" }); }
-          continue;
-        }
-        if (getPhotoCaptionSettings().enabled && /^(jokes?|जोक्स?|मजाक|चुटकुले)$/i.test(text)) {
-          try { await sendFreshShayariOrJoke(jid, "jokes"); }
-          catch (error) { console.error("Fresh joke failed:", error.message); await sock.sendMessage(jid, { text: "❌ नया जोक/फोटो नहीं मिल पाया। थोड़ी देर बाद फिर कोशिश करें।" }); }
-          continue;
-        }
         if (await handlePhotoCaptionMessage(msg, jid, sender, text)) continue;
         const mediaAccess = getMediaAccess();
         const mediaAllowed = mediaAccess.publicEnabled || (msg.key.fromMe && mediaAccess.ownerEnabled);
