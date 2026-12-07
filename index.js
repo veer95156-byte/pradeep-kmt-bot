@@ -549,26 +549,34 @@ async function startBot(phone) {
     const targetGroupName="🦋⃝⃪꯭⃕⃔ 👑अं֟͜जली जी⎯꯭᪳ᥫ᭡";
 
     const saveMatch=text.match(/^SAVE\s+(SHAYARI|JOKES)\s*\n([\s\S]+)$/i);
+    const shayariHeader=/^\s*(?:SHAYARI\s*)?\d+\s*(?:❤️|🌙|🥀|☕|🦋|💕|🌹|💖|✨)?\s*$/im;
+    const hasShayariBlocks=/^\s*SHAYARI\s+\d+/im.test(text);
     const numberedShayari=/^\s*\d+\s*❤️/m.test(text);
-    if(saveMatch||numberedShayari){
+    if(saveMatch||hasShayariBlocks||numberedShayari){
       const kind=saveMatch?saveMatch[1].toLowerCase():"shayari";
       const raw=saveMatch?saveMatch[2]:text;
-      const entries=saveMatch
-        ? raw.split(/\r?\n\s*---+\s*\r?\n/).map(x=>x.trim()).filter(Boolean)
-        : raw.split(/(?=^\s*\d+\s*❤️)/m).map(block=>block.replace(/^\s*\d+\s*❤️\s*/,"").split(/\r?\n/).map(line=>line.trim().replace(/^\*+\s*/,"").replace(/\s*\*+\s*$/,"")).filter(Boolean).join("\n").trim()).filter(Boolean);
+      let entries;
+      if(saveMatch){
+        entries=raw.split(/\r?\n\s*---+\s*\r?\n/).map(x=>x.trim()).filter(Boolean);
+      } else {
+        entries=raw
+          .split(/(?=^\s*(?:SHAYARI\s*)?\d+\s*(?:❤️|🌙|🥀|☕|🦋|💕|🌹|💖|✨))/im)
+          .map(block=>block
+            .replace(/^\s*(?:SHAYARI\s*)?\d+\s*(?:❤️|🌙|🥀|☕|🦋|💕|🌹|💖|✨)?\s*/i,"")
+            .split(/\r?\n/)
+            .filter(line=>!/^\s*[━─═_]{3,}\s*$/.test(line))
+            .map(line=>line.trim().replace(/^\*+\s*/,"").replace(/\s*\*+\s*$/,""))
+            .filter(Boolean).join("\n").trim())
+          .filter(Boolean);
+      }
       if(!entries.length){
-        await sock.sendMessage(jid,{text:"शायरी/जोक्स सेव करने के लिए हर रचना के बीच अलग लाइन में --- लगाएँ, या नंबर ❤️ वाले शायरी फॉर्मेट में भेजें।"});
+        await sock.sendMessage(jid,{text:"शायरी/जोक्स सेव करने के लिए SHAYARI 01 🌙 जैसे हेडिंग लगाएँ या हर रचना के बीच अलग लाइन में --- लगाएँ।"});
         return true;
       }
       const list=globalSettings.savedPhotoCaptions[kind] ||= [];
-      const before=list.length;
-      const existing=new Set(list.map(x=>x.replace(/\s+/g," ").trim()));
-      for(const entry of entries){
-        const key=entry.replace(/\s+/g," ").trim();
-        if(key&&!existing.has(key)){list.push(entry);existing.add(key);}
-      }
+      for(const entry of entries)list.push(entry);
       saveSettings();
-      await sock.sendMessage(jid,{text:"✅ "+kind.toUpperCase()+" में "+(list.length-before)+" नई रचनाएँ सेव हुईं। कुल सेव: "+list.length+"। डुप्लीकेट अपने-आप हटाए गए। अगली बार फोटो भेजने से पहले "+(kind==="shayari"?"SHAYARI":"JOKES")+" लिखें।"});
+      await sock.sendMessage(jid,{text:"✅ "+kind.toUpperCase()+" में "+entries.length+" रचनाएँ ऐड हो गईं। कुल सेव: "+list.length+"। आपकी भेजी हुई कोई रचना डुप्लीकेट कहकर हटाई नहीं गई।"});
       return true;
     }
     if(/^(SHAYARI|शायरी|JOKES|JOKE|जोक्स|चुटकुले)$/i.test(text)){
