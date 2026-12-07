@@ -111,7 +111,7 @@ async function warnZeroPostMembers(groupId, memberIds, templateKey = "reminder")
   if (valid.length !== memberIds.length) throw new Error("Some selected members have posted since the list was loaded");
   const mentions = valid.map(id => jidNormalizedUser(id));
   const tags = mentions.map(id => "@" + id.split("@")[0].split(":")[0]);
-  const text = "📣 0 POST MEMBER NOTICE\\n\\n" + tags.join(" ") + "\\n\\n" + getWarningText("zero", templateKey) + "\\n\\n— PRADEEP KMT BOT";
+  const text = "📣 0 POST MEMBER NOTICE\n\n" + tags.join(" ") + "\n\n" + getWarningText("zero", templateKey) + "\n\n— PRADEEP KMT BOT";
   await activeSocket.sendMessage(groupId, { text, mentions });
   return valid.length;
 }
@@ -121,7 +121,7 @@ async function warnAllGroupMembers(groupId, templateKey = "reminder") {
   const metadata = await activeSocket.groupMetadata(groupId);
   const mentions = metadata.participants.map(p => p.phoneNumber || p.id || p.jid).filter(Boolean).map(jidNormalizedUser);
   const tags = mentions.map(id => "@" + id.split("@")[0].split(":")[0]);
-  const text = "📢 GROUP ANNOUNCEMENT\\n\\n" + tags.join(" ") + "\\n\\n" + getWarningText("group", templateKey) + "\\n\\n— PRADEEP KMT BOT";
+  const text = "📢 GROUP ANNOUNCEMENT\n\n" + tags.join(" ") + "\n\n" + getWarningText("group", templateKey) + "\n\n— PRADEEP KMT BOT";
   await activeSocket.sendMessage(groupId, { text, mentions });
   return mentions.length;
 }
@@ -137,7 +137,7 @@ async function warnInactiveMembers(groupId, memberIds, templateKey = "reminder")
   group.inactiveWarnings ||= {};
   for (const id of valid) group.inactiveWarnings[jidNormalizedUser(id)] = Date.now();
   saveSettings();
-  const text = "📣 INACTIVE MEMBER NOTICE (30h+)\\n\\n" + tags.join(" ") + "\\n\\n" + getWarningText("inactive", templateKey) + "\\n\\n— PRADEEP KMT BOT";
+  const text = "📣 INACTIVE MEMBER NOTICE (30h+)\n\n" + tags.join(" ") + "\n\n" + getWarningText("inactive", templateKey) + "\n\n— PRADEEP KMT BOT";
   await activeSocket.sendMessage(groupId, { text, mentions });
   return valid.length;
 }
