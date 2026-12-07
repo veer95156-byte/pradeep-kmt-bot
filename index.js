@@ -43,7 +43,8 @@ async function getGroups() {
     id,
     name: group.subject || settings[id]?.name || id,
     antilink: !!settings[id]?.antilink,
-    welcome: !!settings[id]?.welcome
+    welcome: !!settings[id]?.welcome,
+    canManageMembers: isOwnGroupAdmin(group)
   }));
 }
 let activeSocket;
@@ -74,15 +75,29 @@ async function getInactiveMembers(groupId) {
 }
 async function getZeroPostMembers(groupId) {
   if (!activeSocket || connectionStatus !== "connected") throw new Error("Bot is not connected");
+  if (typeof groupId !== "string" || !groupId.endsWith("@g.us")) throw new Error("Select a valid group");
   const metadata = await activeSocket.groupMetadata(groupId);
+  if (!isOwnGroupAdmin(metadata)) throw new Error("यह विकल्प केवल उन्हीं ग्रुप में उपलब्ध है जहाँ आपका अकाउंट एडमिन है।");
   const activity = settings[groupId]?.activity || {};
+  const ownIds = [activeSocket.user?.id, activeSocket.user?.jid].filter(Boolean).map(jidNormalizedUser);
   return metadata.participants.filter(p => {
     const aliases = [p.phoneNumber, p.id, p.jid].filter(Boolean).map(jidNormalizedUser);
     return !aliases.some(id => activity[id]);
-  }).map(p => ({
-    id: p.phoneNumber || p.id || p.jid,
-    label: p.phoneNumber || p.id || p.jid || "Member"
-  })).filter(m => m.id);
+  }).map(p => {
+    const id = p.phoneNumber || p.id || p.jid;
+    const aliases = [p.phoneNumber,p.id,p.jid].filter(Boolean).map(jidNormalizedUser);
+    return { id, label: p.phoneNumber || p.id || p.jid || "Member", isAdmin: isAdmin(p), canRemove: !isAdmin(p) && !aliases.some(id => ownIds.includes(id)) };
+  }).filter(m => m.id);
+}
+async function removeZeroPostMembers(groupId, memberIds) {
+  if (!activeSocket || connectionStatus !== "connected") throw new Error("Bot is not connected");
+  if (!Array.isArray(memberIds) || memberIds.length < 1 || memberIds.length > 10) throw new Error("Select 1 to 10 members");
+  const metadata = await activeSocket.groupMetadata(groupId);
+  if (!isOwnGroupAdmin(metadata)) throw new Error("आप इस ग्रुप के एडमिन नहीं हैं।");
+  const zero = await getZeroPostMembers(groupId);
+  const valid = memberIds.filter(id => zero.some(m => m.id === id && m.canRemove));
+  if (valid.length !== memberIds.length) throw new Error("चुने गए सदस्यों में कोई एडमिन, आपका अपना अकाउंट, या अब 0-post न रहने वाला सदस्य है।");
+  return activeSocket.groupParticipantsUpdate(groupId, valid, "remove");
 }
 const WARNING_TEMPLATES = {
   zero: {
@@ -172,6 +187,12 @@ function messageText(message) {
 }
 function isAdmin(participant) {
   return participant?.admin === "admin" || participant?.admin === "superadmin";
+}
+function isOwnGroupAdmin(metadata) {
+  const own = [activeSocket?.user?.id, activeSocket?.user?.jid].filter(Boolean).map(jidNormalizedUser);
+  return !!own.length && metadata.participants.some(p =>
+    isAdmin(p) && [p.phoneNumber,p.id,p.jid].filter(Boolean).some(id => own.includes(jidNormalizedUser(id)))
+  );
 }
 
 async function chooseAccount() {
@@ -366,6 +387,7 @@ try {
     getInactiveMembers,
     getZeroPostMembers,
     getGroupAnalytics,
+    removeZeroPostMembers,
     warnZeroPostMembers,
     warnAllGroupMembers,
     warnInactiveMembers,
