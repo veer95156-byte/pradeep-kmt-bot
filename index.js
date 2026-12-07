@@ -63,6 +63,17 @@ async function getInactiveMembers(groupId) {
     return { id: memberId, label: p.phoneNumber || p.id || p.jid || "Member", lastSeen, warningAt, canWarn: true, canRemove: true };
   }).filter(Boolean);
 }
+async function warnAllGroupMembers(groupId, message) {
+  if (!activeSocket || connectionStatus !== "connected") throw new Error("Bot is not connected");
+  if (typeof groupId !== "string" || !groupId.endsWith("@g.us")) throw new Error("Select a valid group");
+  const cleanMessage = typeof message === "string" ? message.trim().slice(0, 1000) : "";
+  if (!cleanMessage) throw new Error("Enter a warning message");
+  await activeSocket.groupMetadata(groupId);
+  await activeSocket.sendMessage(groupId, {
+    text: "⚠️ समूह सूचना\n\n" + cleanMessage + "\n\n— PRADEEP KMT BOT"
+  });
+  return true;
+}
 async function warnInactiveMembers(groupId, memberIds) {
   if (!activeSocket || connectionStatus !== "connected") throw new Error("Bot is not connected");
   if (!Array.isArray(memberIds) || memberIds.length < 1 || memberIds.length > 10) throw new Error("Select 1 to 10 members");
@@ -285,6 +296,7 @@ try {
     getSettings: () => settings,
     updateSetting,
     getInactiveMembers,
+    warnAllGroupMembers,
     warnInactiveMembers,
     removeInactiveMembers
   });
