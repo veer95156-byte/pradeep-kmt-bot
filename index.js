@@ -623,6 +623,7 @@ async function startBot(phone) {
       if (pendingPhotoPosts.has(ownerKey) || photoPool.length === 0) return;
       pendingPhotoPosts.set(ownerKey, true);
       let sentCount = 0;
+      let rateLimitRetryDelay = 0;
       try {
         const kind = globalSettings.photoCaptionModeByOwner[ownerKey] || "shayari";
         const captions = globalSettings.savedPhotoCaptions[kind] || [];
@@ -663,6 +664,8 @@ async function startBot(phone) {
           return { filename, filePath, buffer, mime, caption, originalCaption: chosen[i] };
         });
         for (const item of prepared) {
+          // Pace individual image sends to avoid hitting WhatsApp's rate limits.
+          await new Promise(resolve => setTimeout(resolve, 12000));
           await sock.sendMessage(groupId, { image: item.buffer, mimetype: item.mime, caption: item.caption });
           const index = photoPool.indexOf(item.filename);
           if (index !== -1) photoPool.splice(index, 1);
@@ -675,19 +678,36 @@ async function startBot(phone) {
         }
         await sock.sendMessage(jid, { text: "✅ " + sentCount + " फोटो ANGELI JI ग्रुप में भेज दी गईं। हर फोटो पर एक अलग सेव की हुई " + (kind === "shayari" ? "शायरी" : "जोक") + " लगाई गई है।" });
       } catch (e) {
-        console.error("Automatic group photo post failed:", e.message);
-        await sock.sendMessage(jid, { text: "❌ फोटो ग्रुप में भेजने में समस्या आई: " + e.message + "। जो फोटो बाकी हैं, वे सुरक्षित रखी गई हैं।" });
+        const errorText = String(e?.message || e || "");
+        const isRateLimit = /rate.?over.?limit|too many requests|rate.?limit/i.test(errorText);
+        console.error("Automatic group photo post failed:", errorText);
+        if (isRateLimit) {
+          globalSettings.photoRateLimitBackoffMs ||= {};
+          const previous = Number(globalSettings.photoRateLimitBackoffMs[ownerKey] || 60000);
+          rateLimitRetryDelay = Math.min(Math.max(previous * 2, 120000), 900000);
+          globalSettings.photoRateLimitBackoffMs[ownerKey] = rateLimitRetryDelay;
+          saveSettings();
+          try {
+            await sock.sendMessage(jid, { text: "WhatsApp ने थोड़ी देर रुकने को कहा है। बाकी फोटो और शायरी सुरक्षित हैं; बॉट " + Math.ceil(rateLimitRetryDelay / 60000) + " मिनट बाद अपने-आप फिर कोशिश करेगा।" });
+          } catch {}
+        } else {
+          await sock.sendMessage(jid, { text: "❌ फोटो भेजने में समस्या आई। बाकी फोटो सुरक्षित रखी गई हैं। कारण: " + errorText });
+        }
       } finally {
         pendingPhotoPosts.delete(ownerKey);
-        if (sentCount > 0 && photoPool.length > 0) {
+        if (photoPool.length > 0 && !photoPostTimers.has(ownerKey)) {
           const remainingCaptions = (globalSettings.savedPhotoCaptions[globalSettings.photoCaptionModeByOwner[ownerKey] || "shayari"] || []).length;
-          if (remainingCaptions > 0 && !photoPostTimers.has(ownerKey)) {
+          if (remainingCaptions > 0 && (sentCount > 0 || rateLimitRetryDelay > 0)) {
+            const delay = rateLimitRetryDelay || 15000;
             const timer = setTimeout(() => {
               photoPostTimers.delete(ownerKey);
               postQueuedPhotos().catch(error => console.error("Queued photo retry failed:", error.message));
-            }, 12000);
+            }, delay);
             photoPostTimers.set(ownerKey, timer);
           }
+        } else if (photoPool.length === 0 && globalSettings.photoRateLimitBackoffMs?.[ownerKey]) {
+          delete globalSettings.photoRateLimitBackoffMs[ownerKey];
+          saveSettings();
         }
       }
     }
