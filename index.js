@@ -319,7 +319,7 @@ async function startBot(phone) {
       return true;
     }
     const match = incomingText.match(/https?:\/\/[^\s]+/i);
-    if (!match || !/(youtube\.com|youtu\.be|instagram\.com|facebook\.com|fb\.watch|tiktok\.com|x\.com|twitter\.com|vimeo\.com)/i.test(match[0])) return false;
+    if (!match || !/(youtube\.com|youtu\.be|instagram\.com|facebook\.com|fb\.watch|tiktok\.com|pinterest\.com|pin\.it|x\.com|twitter\.com|vimeo\.com)/i.test(match[0])) return false;
     if (/chat\.whatsapp\.com|t\.me\//i.test(match[0])) return false;
     mediaChoices.set(key,{url:match[0].startsWith("www.") ? "https://" + match[0].replace(/[),.!?]+$/,"") : match[0].replace(/[),.!?]+$/,"")});
     await sock.sendMessage(chatId,{text:"आपको क्या चाहिए?\n\n1️⃣ Audio (MP3)\n2️⃣ Video (MP4)\n\nजवाब में 1 या 2 भेजें। केवल अपने या डाउनलोड की अनुमति वाले सार्वजनिक कंटेंट के लिए।"});
