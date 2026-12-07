@@ -4,3 +4,4 @@ auth_info/
 settings.json
 dashboard-auth.json
 *.log
+dashboard-devices.json
