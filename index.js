@@ -31,6 +31,51 @@ function updateSetting(id, key, value) {
   settings[id][key] = value;
   saveSettings();
 }
+let activeSocket;
+async function getInactiveMembers(groupId) {
+  if (!activeSocket || connectionStatus !== "connected") throw new Error("Bot is not connected");
+  const metadata = await activeSocket.groupMetadata(groupId);
+  const group = settings[groupId] || {};
+  const activity = group.activity || {};
+  const warned = group.inactiveWarnings || {};
+  const now = Date.now();
+  return metadata.participants.map(p => {
+    const aliases = [p.phoneNumber, p.id, p.jid].filter(Boolean).map(jidNormalizedUser);
+    const lastSeen = aliases.map(id => activity[id] || 0).reduce((a,b) => Math.max(a,b), 0);
+    if (!lastSeen || now - lastSeen < 48 * 60 * 60 * 1000) return null;
+    const memberId = p.id || p.jid || p.phoneNumber;
+    const warningAt = aliases.map(id => warned[id] || 0).reduce((a,b) => Math.max(a,b), 0);
+    return { id: memberId, label: p.phoneNumber || p.id || p.jid || "Member", lastSeen, warningAt, canRemove: !!warningAt && now - warningAt >= 24 * 60 * 60 * 1000 };
+  }).filter(Boolean);
+}
+async function warnInactiveMembers(groupId, memberIds) {
+  if (!activeSocket || connectionStatus !== "connected") throw new Error("Bot is not connected");
+  if (!Array.isArray(memberIds) || memberIds.length < 1 || memberIds.length > 10) throw new Error("Select 1 to 10 members");
+  const inactive = await getInactiveMembers(groupId);
+  const valid = memberIds.filter(id => inactive.some(m => m.id === id));
+  if (valid.length !== memberIds.length) throw new Error("Some selected members are no longer inactive");
+  const group = settings[groupId] ||= { antilink:false, welcome:false };
+  group.inactiveWarnings ||= {};
+  for (const id of valid) group.inactiveWarnings[jidNormalizedUser(id)] = Date.now();
+  saveSettings();
+  await activeSocket.sendMessage(groupId, {
+    text: "⚠️ समूह सूचना: आप पिछले 48 घंटे से सक्रिय नहीं हैं। कृपया अगले 24 घंटे में समूह में संदेश भेजकर अपनी सक्रियता दर्ज करें। इसके बाद एडमिन आपको समूह से हटा सकते हैं।\n— PRADEEP KMT BOT",
+    mentions: valid
+  });
+  return valid.length;
+}
+async function removeInactiveMembers(groupId, memberIds) {
+  if (!activeSocket || connectionStatus !== "connected") throw new Error("Bot is not connected");
+  if (!Array.isArray(memberIds) || memberIds.length < 1 || memberIds.length > 10) throw new Error("Select 1 to 10 members");
+  const inactive = await getInactiveMembers(groupId);
+  const valid = memberIds.filter(id => inactive.some(m => m.id === id && m.canRemove));
+  if (valid.length !== memberIds.length) throw new Error("24-hour warning period is not complete for every selected member");
+  const result = await activeSocket.groupParticipantsUpdate(groupId, valid, "remove");
+  const group = settings[groupId] || {};
+  for (const id of valid) delete group.inactiveWarnings[jidNormalizedUser(id)];
+  saveSettings();
+  return result;
+}
 function messageText(message) {
   let m = message;
   while (m?.ephemeralMessage?.message) m = m.ephemeralMessage.message;
@@ -72,6 +117,7 @@ async function startBot(phone) {
     markOnlineOnConnect: false,
     syncFullHistory: false
   });
+  activeSocket = sock;
   sock.ev.on("creds.update", saveCreds);
 
   sock.ev.on("connection.update", async ({ connection, lastDisconnect }) => {
@@ -135,6 +181,14 @@ async function startBot(phone) {
         settings[jid] ??= { antilink: false, welcome: false };
         settings[jid].name = metadata.subject || settings[jid].name || jid;
         const group = settings[jid];
+        const activityId = senderInfo?.phoneNumber || senderInfo?.id || senderInfo?.jid || sender;
+        if (activityId) {
+          const activityJid = jidNormalizedUser(activityId);
+          group.activity ??= {};
+          group.activity[activityJid] = Date.now();
+          if (group.inactiveWarnings) delete group.inactiveWarnings[activityJid];
+          saveSettings();
+        }
 
         const parts = command.split(/\s+/);
         const feature = parts[0];
@@ -211,7 +265,10 @@ try {
   await startDashboard({
     getStatus: () => ({ connected: connectionStatus === "connected", status: connectionStatus }),
     getSettings: () => settings,
-    updateSetting
+    updateSetting,
+    getInactiveMembers,
+    warnInactiveMembers,
+    removeInactiveMembers
   });
   const phone = await chooseAccount();
   rl.close();
