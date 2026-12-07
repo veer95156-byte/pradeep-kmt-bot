@@ -75,7 +75,35 @@ async function getZeroPostMembers(groupId) {
     label: p.phoneNumber || p.id || p.jid || "Member"
   })).filter(m => m.id);
 }
-async function warnZeroPostMembers(groupId, memberIds) {
+const WARNING_TEMPLATES = {
+  zero: {
+    reminder: "📢 नमस्कार! आपने अभी तक समूह में कोई संदेश नहीं भेजा है। कृपया एक छोटा-सा परिचय या संदेश भेजकर अपनी उपस्थिति दर्ज करें। धन्यवाद।",
+    friendly: "😊 यह समूह सभी सदस्यों की भागीदारी से अच्छा बनता है। आपसे अनुरोध है कि बातचीत में शामिल हों और अपनी राय साझा करें।",
+    important: "⚠️ महत्वपूर्ण सूचना: आपकी ओर से अभी तक कोई संदेश रिकॉर्ड नहीं हुआ है। कृपया समूह के नियमों के अनुसार सक्रिय भागीदारी करें।",
+    intro: "👋 सभी को नमस्कार! यदि आप नए हैं, तो कृपया समूह में अपना संक्षिप्त परिचय दें ताकि सभी सदस्य आपसे परिचित हो सकें।",
+    final: "🔔 अंतिम स्मरण: कृपया समूह में अपनी सक्रियता दर्ज करने के लिए संदेश भेजें। यदि आप समूह में बने रहना चाहते हैं, तो कृपया जवाब दें।"
+  },
+  inactive: {
+    reminder: "📢 आपने पिछले 30 घंटे से समूह में संदेश नहीं भेजा है। कृपया समय मिलने पर एक संदेश भेजकर अपनी सक्रियता बताएं।",
+    friendly: "😊 आशा है आप ठीक होंगे! काफी समय से आपकी ओर से संदेश नहीं आया। कृपया समूह में अपनी उपस्थिति दर्ज कराएं।",
+    important: "⚠️ सूचना: आपकी समूह गतिविधि 30 घंटे से दर्ज नहीं हुई है। कृपया अगले 12 घंटे में जवाब दें या एडमिन को सूचित करें।",
+    checkin: "👋 एक छोटा-सा चेक-इन: क्या आप अभी भी इस समूह का हिस्सा बने रहना चाहते हैं? कृपया YES लिखकर जवाब दें।",
+    final: "🔔 अंतिम स्मरण: आपकी गतिविधि 30 घंटे से दर्ज नहीं हुई है। कृपया अगले 12 घंटे में संदेश भेजें, अन्यथा एडमिन समूह सदस्यता की समीक्षा कर सकते हैं।"
+  },
+  group: {
+    reminder: "📢 सभी सदस्यों से अनुरोध है कि कृपया समूह के नियमों का पालन करें और बातचीत को उपयोगी व सम्मानजनक बनाए रखें।",
+    rules: "📌 समूह सूचना: अनावश्यक संदेश, स्पैम और असंबंधित सामग्री से बचें। सभी सदस्य शालीन भाषा का प्रयोग करें।",
+    active: "😊 यह समूह आप सभी की भागीदारी से सक्रिय रहता है। कृपया चर्चा में सकारात्मक योगदान दें और एक-दूसरे का सम्मान करें।",
+    important: "⚠️ महत्वपूर्ण सूचना: कृपया एडमिन द्वारा साझा किए गए निर्देशों और समूह के नियमों को ध्यान से पढ़ें और उनका पालन करें।",
+    confirm: "🔔 सभी सदस्यों से अनुरोध है कि समूह में बने रहने और अपडेट पाने के लिए इस संदेश पर 👍 प्रतिक्रिया दें।"
+  }
+};
+function getWarningText(type, key) {
+  const text = WARNING_TEMPLATES[type]?.[key];
+  if (!text) throw new Error("Select a valid message option");
+  return text;
+}
+async function warnZeroPostMembers(groupId, memberIds, templateKey = "reminder") {
   if (!activeSocket || connectionStatus !== "connected") throw new Error("Bot is not connected");
   if (!Array.isArray(memberIds) || memberIds.length < 1 || memberIds.length > 10) throw new Error("Select 1 to 10 members");
   const zero = await getZeroPostMembers(groupId);
@@ -83,38 +111,34 @@ async function warnZeroPostMembers(groupId, memberIds) {
   if (valid.length !== memberIds.length) throw new Error("Some selected members have posted since the list was loaded");
   const mentions = valid.map(id => jidNormalizedUser(id));
   const tags = mentions.map(id => "@" + id.split("@")[0].split(":")[0]);
-  const lines = valid.map((id, i) => tags[i]);
-  await activeSocket.sendMessage(groupId, {
-    text: "⚠️ 0 POST – FINAL WARNING ⚠️\\n\\nइन सदस्यों ने बॉट की एक्टिविटी ट्रैकिंग शुरू होने के बाद से अभी तक कोई मैसेज नहीं किया है:\\n\\n" + lines.join("\\n") + "\\n\\nकृपया समूह में मैसेज करके अपनी सक्रियता दर्ज करें।\\n— PRADEEP KMT BOT",
-    mentions
-  });
+  const text = "📣 0 POST MEMBER NOTICE\\n\\n" + tags.join(" ") + "\\n\\n" + getWarningText("zero", templateKey) + "\\n\\n— PRADEEP KMT BOT";
+  await activeSocket.sendMessage(groupId, { text, mentions });
   return valid.length;
 }
-async function warnAllGroupMembers(groupId, message) {
+async function warnAllGroupMembers(groupId, templateKey = "reminder") {
   if (!activeSocket || connectionStatus !== "connected") throw new Error("Bot is not connected");
   if (typeof groupId !== "string" || !groupId.endsWith("@g.us")) throw new Error("Select a valid group");
-  const cleanMessage = typeof message === "string" ? message.trim().slice(0, 1000) : "";
-  if (!cleanMessage) throw new Error("Enter a warning message");
-  await activeSocket.groupMetadata(groupId);
-  await activeSocket.sendMessage(groupId, {
-    text: "⚠️ समूह सूचना\n\n" + cleanMessage + "\n\n— PRADEEP KMT BOT"
-  });
-  return true;
+  const metadata = await activeSocket.groupMetadata(groupId);
+  const mentions = metadata.participants.map(p => p.phoneNumber || p.id || p.jid).filter(Boolean).map(jidNormalizedUser);
+  const tags = mentions.map(id => "@" + id.split("@")[0].split(":")[0]);
+  const text = "📢 GROUP ANNOUNCEMENT\\n\\n" + tags.join(" ") + "\\n\\n" + getWarningText("group", templateKey) + "\\n\\n— PRADEEP KMT BOT";
+  await activeSocket.sendMessage(groupId, { text, mentions });
+  return mentions.length;
 }
-async function warnInactiveMembers(groupId, memberIds) {
+async function warnInactiveMembers(groupId, memberIds, templateKey = "reminder") {
   if (!activeSocket || connectionStatus !== "connected") throw new Error("Bot is not connected");
   if (!Array.isArray(memberIds) || memberIds.length < 1 || memberIds.length > 10) throw new Error("Select 1 to 10 members");
   const inactive = await getInactiveMembers(groupId);
   const valid = memberIds.filter(id => inactive.some(m => m.id === id && m.canWarn));
   if (valid.length !== memberIds.length) throw new Error("Some selected members are no longer inactive");
+  const mentions = valid.map(jidNormalizedUser);
+  const tags = mentions.map(id => "@" + id.split("@")[0].split(":")[0]);
   const group = settings[groupId] ||= { antilink:false, welcome:false };
   group.inactiveWarnings ||= {};
   for (const id of valid) group.inactiveWarnings[jidNormalizedUser(id)] = Date.now();
   saveSettings();
-  await activeSocket.sendMessage(groupId, {
-    text: "⚠️ समूह सूचना: आप पिछले 30 घंटे से सक्रिय नहीं हैं। कृपया अगले 12 घंटे में समूह में संदेश भेजकर अपनी सक्रियता दर्ज करें। इसके बाद एडमिन आपको समूह से हटा सकते हैं।\n— PRADEEP KMT BOT",
-    mentions: valid
-  });
+  const text = "📣 INACTIVE MEMBER NOTICE (30h+)\\n\\n" + tags.join(" ") + "\\n\\n" + getWarningText("inactive", templateKey) + "\\n\\n— PRADEEP KMT BOT";
+  await activeSocket.sendMessage(groupId, { text, mentions });
   return valid.length;
 }
 async function removeInactiveMembers(groupId, memberIds) {
