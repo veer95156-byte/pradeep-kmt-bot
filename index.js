@@ -373,8 +373,34 @@ async function startBot(phone) {
 
 
   const captionPools = {
-    shayari: ["कुछ एहसास शब्दों में नहीं, तस्वीरों में भी बस जाते हैं ✨","लम्हे छोटे सही, यादें उम्रभर की बन जाती हैं ❤️","खूबसूरत वही पल हैं, जिनमें दिल मुस्कुरा उठे 🌸","खामोशी भी कभी-कभी बहुत कुछ कह जाती है 🌙","हर तस्वीर के पीछे एक प्यारी-सी कहानी होती है 💫","मुस्कुराहटों से सजा रहे हर दिन आपका 🌷","कुछ पल दिल के करीब, कुछ यादें हमेशा के लिए 💖","जहाँ सुकून मिले, वही पल सबसे हसीन है 🍃"],
-    jokes: ["मूड अच्छा रखने का राज़? वजह मिले तो हँसो, न मिले तो खुद ही बना लो 😂","आज का प्लान: काम कम, मुस्कान ज़्यादा 😄","ज़िंदगी छोटी है… इसलिए जोक लंबा मत करो! 🤣","चेहरे पर मुस्कान रखो, बाकी दुनिया खुद कन्फ्यूज़ रहेगी 😜","टेंशन को बोल दिया—अभी मीटिंग में हूँ, बाद में आना! 😆","हँसते रहो, मुफ्त है और असरदार भी 😁","आज गंभीर होने का सोचा था… फिर खुद पर हँसी आ गई 😂","दिल बड़ा रखो और Wi-Fi का पासवर्ड याद रखो 😎"]
+    shayari: [
+      "कभी-कभी छोटी सी मुलाकात भी यादगार बन जाती है,\nकिसी अपने की मुस्कान ही पूरे दिन की बहार बन जाती है। ❤️🌸",
+      "ना दौलत की चाह है, ना शोहरत का अरमान है,\nबस अपनों का साथ रहे, इतना सा मेरा जहान है। 🤍✨",
+      "कुछ रिश्ते नाम के मोहताज नहीं होते,\nदूर रहकर भी वो दिल से कभी दूर नहीं होते। 🥰🌙",
+      "चेहरे पर हँसी और दिल में सुकून रखिए,\nज़िंदगी खूबसूरत है, बस जीने का जुनून रखिए। 😊🍃",
+      "वक्त के साथ बहुत कुछ बदल जाता है,\nपर सच्चे लोगों का अपनापन हमेशा याद आता है। ❤️🫶",
+      "हर दिन एक जैसा हो, ये ज़रूरी तो नहीं,\nकभी धूप मिलेगी तो कभी छाँव भी सही। 🌤️🌿",
+      "मिल जाए जो अपनों का थोड़ा सा प्यार,\nतो फीका सा दिन भी लगता है त्योहार। 🥳💖",
+      "हमने खुशियों को बड़े करीब से जाना है,\nकभी चाय के प्याले में, कभी दोस्तों के बहाने में। ☕😄",
+      "कुछ बातें लफ़्ज़ों से कही नहीं जातीं,\nकुछ यादें हैं जो दिल से कभी जाती नहीं। 💭❤️",
+      "मंज़िल से ज़्यादा सफ़र को याद रखिए,\nजो साथ चले उन हमसफ़र को याद रखिए। 🚶‍♂️✨",
+      "सादगी में भी एक अलग ही बात होती है,\nजहाँ दिल साफ़ हो, वहीं असली खूबसूरती होती है। 🌼🤍",
+      "हँसते रहिए कि ये चेहरे की रौनक बनी रहे,\nदिल में उम्मीद और आँखों में चमक बनी रहे। 😊✨"
+    ],
+    jokes: [
+      "दोस्त बोला – भाई, आजकल इतना शांत क्यों रहता है? 😂\nमैंने कहा – पहले बोलता था तो लोग सुनते नहीं थे, अब चुप रहता हूँ तो सब पूछते हैं क्या हुआ! 🤣",
+      "मम्मी ने पूछा – फोन में इतना क्या देखते रहते हो? 😅\nमैंने कहा – कुछ खास नहीं… बस वही देखता हूँ जो मम्मी के आते ही तुरंत बंद करना पड़ता है! 😂📱",
+      "दोस्त – तू जिम कब से जा रहा है? 💪\nमैं – जब से जिम के सामने वाली दुकान पर समोसे अच्छे मिलने लगे हैं! 🤣🥟",
+      "आज सोचा था जल्दी उठकर कुछ बड़ा काम करूँगा। 😎\nफिर अलार्म बंद किया और सोचा – बड़े काम के लिए बड़ी नींद भी तो चाहिए! 😂😴",
+      "पापा बोले – ज़िंदगी में कुछ बनकर दिखाओ! 😄\nमैंने कहा – कोशिश तो पूरी है… अभी बस Wi-Fi का पासवर्ड याद करके दिखाता हूँ! 🤣📶",
+      "दोस्त ने पूछा – तेरी लाइफ में सबसे बड़ी टेंशन क्या है? 🤔\nमैंने कहा – फोन की बैटरी 2% हो और चार्जर किसी दूसरे कमरे में हो! 😂🔋",
+      "दुकानदार – और कुछ चाहिए? 😁\nमैं – हाँ भाई, थोड़ी खुशी भी पैक कर दो… घर जाकर पता नहीं कब काम आ जाए! 🤣🛍️",
+      "मैंने आज तय किया कि अब से फालतू खर्च नहीं करूँगा। 😌\nफिर ऑनलाइन सेल का नोटिफिकेशन आ गया… इरादे अच्छे थे, हालात खराब निकले! 😂🛒",
+      "दोस्त बोला – भाई, तू हर बात पर हँस कैसे लेता है? 😆\nमैंने कहा – रोने से कौन सा बिल कम हो जाता है! 🤣💸",
+      "टीचर – होमवर्क कहाँ है? 😐\nस्टूडेंट – मैम, किया तो था… बस कॉपी और होमवर्क के बीच थोड़ा फासला आ गया! 😂📚",
+      "घर में सब कहते हैं फोन छोड़ दो, थोड़ा बाहर भी घूम लिया करो। 😅\nबाहर जाता हूँ तो कहते हैं फोन क्यों नहीं उठाते… अब इंसान करे तो करे क्या! 🤣📱",
+      "दोस्त – आज पार्टी मेरी तरफ से! 🥳\nमैं – सच में?\nदोस्त – हाँ, तू बस पैसे दे देना… पार्टी मैं रख लूँगा! 😂🍕"
+    ]
   };
   const captionHistory={shayari:new Set(),jokes:new Set()};
   function getImageMessage(message){let m=message;while(m?.ephemeralMessage?.message)m=m.ephemeralMessage.message;while(m?.viewOnceMessage?.message)m=m.viewOnceMessage.message;return m?.imageMessage||null;}
@@ -387,7 +413,7 @@ async function startBot(phone) {
       if(!/^\d+$/.test(text)){await sock.sendMessage(jid,{text:"ग्रुप चुनने के लिए सूची में दिया गया नंबर भेजें। रद्द करने के लिए cancel लिखें।"});return true;}
       const n=Number(text);if(n<1||n>pending.groups.length){await sock.sendMessage(jid,{text:"सही ग्रुप नंबर भेजें या cancel लिखें।"});return true;}
       const group=pending.groups[n-1];pendingPhotoPosts.delete(key);
-      try{const meta=await sock.groupMetadata(group.id),normalized=jidNormalizedUser(key);const admin=meta.participants.some(p=>isAdmin(p)&&[p.id,p.jid,p.phoneNumber].filter(Boolean).some(x=>jidNormalizedUser(x)===normalized));if(!admin){await sock.sendMessage(jid,{text:"केवल उस ग्रुप के Admin ही वहाँ फोटो पोस्ट कर सकते हैं।"});return true;}await sock.sendMessage(group.id,{image:pending.buffer,caption:pickPhotoCaption(pending.kind)});await sock.sendMessage(jid,{text:"✅ फोटो "+group.name+" ग्रुप में पोस्ट हो गई।"});}catch(e){console.error("Photo caption post failed:",e.message);await sock.sendMessage(jid,{text:"फोटो पोस्ट नहीं हो पाई। ग्रुप कनेक्शन और Admin अनुमति जाँचें।"});}return true;
+      try{const meta=await sock.groupMetadata(group.id),normalized=jidNormalizedUser(key);const admin=meta.participants.some(p=>isAdmin(p)&&[p.id,p.jid,p.phoneNumber].filter(Boolean).some(x=>jidNormalizedUser(x)===normalized));if(!admin){await sock.sendMessage(jid,{text:"केवल उस ग्रुप के Admin ही वहाँ फोटो पोस्ट कर सकते हैं।"});return true;}await sock.sendMessage(group.id,{image:pending.buffer,caption:"*"+pickPhotoCaption(pending.kind)+"*"});await sock.sendMessage(jid,{text:"✅ फोटो "+group.name+" ग्रुप में पोस्ट हो गई।"});}catch(e){console.error("Photo caption post failed:",e.message);await sock.sendMessage(jid,{text:"फोटो पोस्ट नहीं हो पाई। ग्रुप कनेक्शन और Admin अनुमति जाँचें।"});}return true;
     }
     if(!getImageMessage(msg.message))return false;
     const kind=/(shayari|शायरी)/i.test(text)?"shayari":/(jokes?|जोक्स?|मजाक|चुटकुले)/i.test(text)?"jokes":"";
