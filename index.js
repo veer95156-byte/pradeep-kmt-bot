@@ -108,9 +108,10 @@ async function startBot(phone) {
       try {
         const metadata = await sock.groupMetadata(jid);
         const normalizedSender = sender ? jidNormalizedUser(sender) : "";
-        const senderInfo = metadata.participants.find(p =>
-          jidNormalizedUser(p.id || p.jid || "") === normalizedSender
-        );
+        const senderInfo = metadata.participants.find(p => {
+          const ids = [p.id, p.jid, p.phoneNumber].filter(Boolean);
+          return ids.some(id => jidNormalizedUser(id) === normalizedSender);
+        });
         const senderIsAdmin = isAdmin(senderInfo);
         settings[jid] ??= { antilink: false, welcome: false };
         const group = settings[jid];
@@ -141,12 +142,24 @@ async function startBot(phone) {
           } catch (error) {
             console.error("Could not delete link message:", error.message);
           }
-          const taggedSender = senderInfo?.id || senderInfo?.jid || sender;
+          // Prefer a phone-number JID for visible mentions. LID IDs may need mapping.
+          let taggedSender = senderInfo?.phoneNumber || senderInfo?.id || senderInfo?.jid || sender;
+          const candidate = senderInfo?.id || sender;
+          if (candidate?.endsWith("@lid")) {
+            try {
+              const mappedNumber = await sock.signalRepository?.lidMapping?.getPNForLID?.(candidate);
+              if (mappedNumber) taggedSender = mappedNumber;
+            } catch (error) {
+              console.error("Could not resolve participant phone JID:", error.message);
+            }
+          }
           if (taggedSender) {
+            taggedSender = jidNormalizedUser(taggedSender);
+            const mentionNumber = taggedSender.split("@")[0].split(":")[0];
             await sock.sendMessage(jid, {
               text: `⚠️ चेतावनी
 
-@\u200e${taggedSender.split("@")[0].split(":")[0]}, समूह में किसी भी प्रकार का लिंक साझा करना मना है।
+@${mentionNumber}, समूह में किसी भी प्रकार का लिंक साझा करना मना है।
 कृपया आगे से समूह में लिंक न भेजें।
 
 यदि आपने दोबारा लिंक साझा किया, तो आपको समूह से हटा दिया जाएगा और फिर दोबारा समूह में नहीं जोड़ा जाएगा।
