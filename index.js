@@ -433,11 +433,28 @@ async function startBot(phone) {
   ];
   function makeFreshCaption(kind) {
     const history = freshContentHistory();
+    const allShayariLines = shayariLines.flat();
+    const jokeEndings = [
+      "बस फिर क्या था, सब हँसने लगे! 😂",
+      "उस दिन से ये बात याद रखी! 🤣",
+      "जवाब सुनकर सबकी बोलती बंद हो गई! 😄",
+      "और इसी को कहते हैं देसी टैलेंट! 😎",
+      "कहानी यहीं खत्म, हँसी अभी बाकी है! 😁",
+      "अब आप ही बताओ, गलती किसकी थी? 🙈"
+    ];
     let caption = "";
-    for (let attempt = 0; attempt < 12; attempt++) {
-      caption = kind === "shayari"
-        ? shayariLines[Math.floor(Math.random() * shayariLines.length)].join("\n")
-        : jokeLines[Math.floor(Math.random() * jokeLines.length)];
+    for (let attempt = 0; attempt < 40; attempt++) {
+      if (kind === "shayari") {
+        const chosen = [];
+        while (chosen.length < 3) {
+          const line = allShayariLines[Math.floor(Math.random() * allShayariLines.length)];
+          if (!chosen.includes(line)) chosen.push(line);
+        }
+        caption = chosen.join("\n");
+      } else {
+        caption = jokeLines[Math.floor(Math.random() * jokeLines.length)] + "\n" +
+          jokeEndings[Math.floor(Math.random() * jokeEndings.length)];
+      }
       if (!history.captions.includes(caption)) break;
     }
     history.captions.push(caption);
