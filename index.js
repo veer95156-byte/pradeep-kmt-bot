@@ -345,8 +345,11 @@ try {
   await startDashboard({
     getStatus: () => ({ connected: connectionStatus === "connected", status: connectionStatus }),
     getSettings: () => settings,
+    getGroups,
     updateSetting,
     getInactiveMembers,
+    getZeroPostMembers,
+    warnZeroPostMembers,
     warnAllGroupMembers,
     warnInactiveMembers,
     removeInactiveMembers
