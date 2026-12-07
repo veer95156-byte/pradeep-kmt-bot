@@ -7,7 +7,6 @@ import makeWASocket, {
   downloadMediaMessage
 } from "@whiskeysockets/baileys";
 import pino from "pino";
-import sharp from "sharp";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -639,18 +638,12 @@ async function startBot(phone) {
           await sock.sendMessage(jid,{text:"फोटो 12 MB से कम होनी चाहिए।"});
           return true;
         }
-        // Normalize orientation and encode a standard JPEG so WhatsApp can
-        // generate a visible color thumbnail consistently across devices.
-        const buffer=await sharp(originalBuffer,{failOn:"error"})
-          .rotate()
-          .jpeg({quality:90,mozjpeg:true,chromaSubsampling:"4:2:0"})
-          .toBuffer();
-        if(!buffer.length||buffer.length>12*1024*1024){
-          await sock.sendMessage(jid,{text:"फोटो प्रोसेस होने के बाद 12 MB से बड़ी है। छोटी फोटो भेजें।"});
-          return true;
-        }
+        // Keep the original WhatsApp image bytes and MIME type.
+        // Sharp uses native binaries that are not available in this Termux environment.
+        const buffer=originalBuffer;
+        const ext=imageMessage.mimetype==="image/png"?".png":imageMessage.mimetype==="image/webp"?".webp":".jpg";
         fs.mkdirSync("./shayari_photos",{recursive:true});
-        const filename=ownerKey.replace(/[^a-zA-Z0-9]/g,"_")+"_"+Date.now()+"_"+photoPool.length+".jpg";
+        const filename=ownerKey.replace(/[^a-zA-Z0-9]/g,"_")+"_"+Date.now()+"_"+photoPool.length+ext;
         fs.writeFileSync(path.join("./shayari_photos",filename),buffer);
         photoPool.push(filename);
         saveSettings();
@@ -697,12 +690,12 @@ async function startBot(phone) {
           const filePath=path.join("./shayari_photos",filename);
           if(!fs.existsSync(filePath))throw new Error("Saved photo file is missing: "+filename);
           const caption=chosen[i].split(/\r?\n/).map(line=>line.trim()?"*"+line.replace(/\*/g,"").trim()+"*":"").join("\n")+"\n\n\nPRADEEP KMT";
-          return {filename,filePath,buffer:fs.readFileSync(filePath),caption,originalCaption:chosen[i]};
+          const mime=filename.endsWith(".png")?"image/png":filename.endsWith(".webp")?"image/webp":"image/jpeg"; return {filename,filePath,buffer:fs.readFileSync(filePath),mime,caption,originalCaption:chosen[i]};
         });
         for(const item of prepared){
           // Send each image as a normal WhatsApp message: this is more reliable than
           // the experimental album-parent flow and preserves an individual caption.
-          await sock.sendMessage(groupId,{image:item.buffer,mimetype:"image/jpeg",caption:item.caption});
+          await sock.sendMessage(groupId,{image:item.buffer,mimetype:item.mime,caption:item.caption});
           const index=photoPool.indexOf(item.filename);
           if(index!==-1)photoPool.splice(index,1);
           globalSettings.usedSavedPhotoCaptions[kind].push(item.originalCaption);
