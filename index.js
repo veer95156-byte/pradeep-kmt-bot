@@ -421,7 +421,7 @@ async function startBot(phone) {
     try{
       const buffer=await downloadMediaMessage(msg,"buffer",{},{logger:pino({level:"silent"}),reuploadRequest:sock.updateMediaMessage});
       if(!Buffer.isBuffer(buffer)||buffer.length>12*1024*1024){await sock.sendMessage(jid,{text:"फोटो 12 MB से कम होनी चाहिए।"});return true;}
-      const generated=pickLocalCaption(kind,theme)+"\\n\\nPRADEEP KMT";
+      const generated=pickLocalCaption(kind,theme)+"\\n\\n\\nप्रदीप केएमटी";
       const caption=generated.split("\\n").map(line=>line.trim()?"*"+line.replace(/\\*/g,"").trim()+"*":"").join("\\n");
       await sock.sendMessage(jid,{image:buffer,caption});
     }catch(e){
