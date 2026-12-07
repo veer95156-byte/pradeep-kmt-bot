@@ -45,8 +45,23 @@ function getMediaAccess() {
   settings.__global.mediaAccess ??= { publicEnabled: false, ownerEnabled: false };
   return settings.__global.mediaAccess;
 }
-function getPhotoCaptionSettings() { settings.__global ??= {}; settings.__global.photoCaption ??= { enabled: false }; return settings.__global.photoCaption; }
-function updatePhotoCaptionEnabled(value) { if (typeof value !== "boolean") throw new Error("Invalid photo caption setting"); getPhotoCaptionSettings().enabled = value; saveSettings(); }
+function getPhotoCaptionSettings() {
+  settings.__global ??= {};
+  settings.__global.photoCaption ??= { enabled: false };
+  const saved = settings.__global.savedPhotoCaptions || { shayari: [], jokes: [] };
+  return { ...settings.__global.photoCaption, shayariCount: (saved.shayari || []).length, jokesCount: (saved.jokes || []).length };
+}
+function updatePhotoCaptionEnabled(value) { if (typeof value !== "boolean") throw new Error("Invalid photo caption setting"); settings.__global ??= {}; settings.__global.photoCaption ??= {}; settings.__global.photoCaption.enabled = value; saveSettings(); }
+function clearSavedShayari() {
+  settings.__global ??= {};
+  settings.__global.savedPhotoCaptions ??= { shayari: [], jokes: [] };
+  settings.__global.usedSavedPhotoCaptions ??= { shayari: [], jokes: [] };
+  const removed = settings.__global.savedPhotoCaptions.shayari.length;
+  settings.__global.savedPhotoCaptions.shayari = [];
+  settings.__global.usedSavedPhotoCaptions.shayari = [];
+  saveSettings();
+  return removed;
+}
 function updateMediaAccess(key, value) {
   if (!["publicEnabled", "ownerEnabled"].includes(key) || typeof value !== "boolean") throw new Error("Invalid media access setting");
   const access = getMediaAccess();
@@ -806,6 +821,7 @@ try {
     updateMediaAccess,
     getPhotoCaptionSettings,
     updatePhotoCaptionEnabled,
+    clearSavedShayari,
     getGroups,
     updateSetting,
     getInactiveMembers,
