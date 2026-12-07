@@ -331,10 +331,12 @@ async function startBot(phone) {
     for (const msg of messages) {
       if (!msg.message) continue;
       const jid = msg.key.remoteJid;
-      if (!jid?.endsWith("@g.us")) continue;
+      if (!jid || jid === "status@broadcast") continue;
       const text = messageText(msg.message);
+      const sender = msg.key.participant || (msg.key.fromMe ? sock.user?.id : jid);
+      if (text && await handleMediaRequest(jid,sender,text)) continue;
+      if (!jid.endsWith("@g.us")) continue;
       const command = text.toLowerCase();
-      const sender = msg.key.participant || (msg.key.fromMe ? sock.user?.id : undefined);
       try {
         const metadata = await sock.groupMetadata(jid);
         const normalizedSender = sender ? jidNormalizedUser(sender) : "";
