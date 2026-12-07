@@ -7,6 +7,7 @@ import makeWASocket, {
   downloadMediaMessage
 } from "@whiskeysockets/baileys";
 import pino from "pino";
+import sharp from "sharp";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -633,14 +634,23 @@ async function startBot(phone) {
     }
     if(imageMessage || retryPhotoPost){
       if(imageMessage) try{
-        const buffer=await downloadMediaMessage(msg,"buffer",{},{logger:pino({level:"silent"}),reuploadRequest:sock.updateMediaMessage});
-        if(!Buffer.isBuffer(buffer)||buffer.length>12*1024*1024){
+        const originalBuffer=await downloadMediaMessage(msg,"buffer",{},{logger:pino({level:"silent"}),reuploadRequest:sock.updateMediaMessage});
+        if(!Buffer.isBuffer(originalBuffer)||originalBuffer.length>12*1024*1024){
           await sock.sendMessage(jid,{text:"फोटो 12 MB से कम होनी चाहिए।"});
           return true;
         }
+        // Normalize orientation and encode a standard JPEG so WhatsApp can
+        // generate a visible color thumbnail consistently across devices.
+        const buffer=await sharp(originalBuffer,{failOn:"error"})
+          .rotate()
+          .jpeg({quality:90,mozjpeg:true,chromaSubsampling:"4:2:0"})
+          .toBuffer();
+        if(!buffer.length||buffer.length>12*1024*1024){
+          await sock.sendMessage(jid,{text:"फोटो प्रोसेस होने के बाद 12 MB से बड़ी है। छोटी फोटो भेजें।"});
+          return true;
+        }
         fs.mkdirSync("./shayari_photos",{recursive:true});
-        const ext=imageMessage.mimetype==="image/png"?".png":imageMessage.mimetype==="image/webp"?".webp":".jpg";
-        const filename=ownerKey.replace(/[^a-zA-Z0-9]/g,"_")+"_"+Date.now()+"_"+photoPool.length+ext;
+        const filename=ownerKey.replace(/[^a-zA-Z0-9]/g,"_")+"_"+Date.now()+"_"+photoPool.length+".jpg";
         fs.writeFileSync(path.join("./shayari_photos",filename),buffer);
         photoPool.push(filename);
         saveSettings();
@@ -692,7 +702,7 @@ async function startBot(phone) {
         for(const item of prepared){
           // Send each image as a normal WhatsApp message: this is more reliable than
           // the experimental album-parent flow and preserves an individual caption.
-          await sock.sendMessage(groupId,{image:item.buffer,caption:item.caption});
+          await sock.sendMessage(groupId,{image:item.buffer,mimetype:"image/jpeg",caption:item.caption});
           const index=photoPool.indexOf(item.filename);
           if(index!==-1)photoPool.splice(index,1);
           globalSettings.usedSavedPhotoCaptions[kind].push(item.originalCaption);
