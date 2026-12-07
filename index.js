@@ -372,42 +372,43 @@ async function startBot(phone) {
   }
 
 
-  async function generatePhotoCaption(buffer, kind, mimeType = "image/jpeg") {
-    const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
-    if (!apiKey) throw new Error("GEMINI_API_KEY is not configured");
-    const allowedMime = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
-    const safeMime = allowedMime.includes(String(mimeType).toLowerCase()) ? String(mimeType).toLowerCase() : "image/jpeg";
-    const typeInstruction = kind === "shayari"
-      ? "Write original, natural Hindi/Devanagari shayari that matches the actual photo's visible scene, background, colors, mood, pose and feeling. Avoid generic unrelated lines."
-      : "Write a genuinely funny, natural Hindi/Devanagari joke that fits the actual photo's visible scene, background, pose or expression. Use a conversational setup and clear humorous payoff.";
-    const prompt = [
-      "You write expressive WhatsApp photo captions for a Hindi-speaking audience.",
-      typeInstruction,
-      "Inspect the image carefully. Mention only visible details; never guess identity, relationships or private facts.",
-      "Choose a natural length for this exact image, from 2 to 10 short lines. Do not force a fixed line count.",
-      "Use plenty of fitting emojis throughout, but keep the words natural, expressive and human-sounding.",
-      "For shayari, make the lines flow and rhyme naturally where appropriate. For jokes, make the setup and punchline feel relatable.",
-      "Return only caption lines. No heading, quotation marks, markdown stars, explanation or watermark."
-    ].join(" ");
-    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts: [
-          { text: prompt },
-          { inline_data: { mime_type: safeMime, data: buffer.toString("base64") } }
-        ] }],
-        generationConfig: { temperature: 0.9, maxOutputTokens: 700 }
-      }),
-      signal: AbortSignal.timeout(45000)
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error("Gemini API (" + response.status + "): " + String(data?.error?.message || "request failed").slice(0, 200));
-    const raw = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").trim();
-    if (!raw) throw new Error("Gemini returned an empty caption");
-    const lines = raw.replace(/^["'“”]+|["'“”]+$/g, "").split("\n").map(line => line.trim()).filter(Boolean).slice(0, 10);
-    if (!lines.length) throw new Error("Gemini returned an empty caption");
-    return lines.join("\n") + "\n— PRADEEP KMT";
+  const localCaptionPools = {
+    shayari: {
+      nature: [
+        "हवाओं में आज कुछ अपना-सा एहसास है 🌿🍃\nपेड़ों की छाँव में दिल के करीब सुकून का वास है 🌳🤍\nकुदरत की इस खूबसूरती में हर पल कुछ खास है 🌼✨",
+        "ये खुला आसमान और ये ठंडी हवा 🌤️🍃\nजैसे कह रहे हों, थोड़ा ठहर जा ज़रा 🌿\nहरियाली के बीच मिल जाता है दिल को रास्ता 🌱💚"
+      ],
+      love: [
+        "कुछ एहसास कहने से पूरे नहीं होते ❤️🌹\nकुछ लोग दूर रहकर भी दूर नहीं होते 🫶\nदिल में जगह हो तो फासले मायने नहीं रखते 💞✨",
+        "तेरी मुस्कान से दिन में उजाला रहे 😊❤️\nहर लम्हा खुशियों वाला और निराला रहे 🌸\nबस यूँ ही चेहरे पर ये प्यारा-सा नूर रहे ✨🥰"
+      ],
+      sad: [
+        "कुछ खामोशियाँ भी बहुत कुछ कह जाती हैं 🌙💭\nमुस्कुराती आँखें भी कभी कहानी सुनाती हैं 🥀\nहर एहसास को लफ़्ज़ मिलें, ये ज़रूरी तो नहीं 🤍",
+        "वक्त के साथ यादों का रंग बदलता नहीं 🍂\nकुछ एहसास दिल से कभी निकलता नहीं 💔\nचेहरा हँसता रहे, तो भी दिल सब बताता नहीं 🌧️"
+      ],
+      attitude: [
+        "अपना अंदाज़ है, किसी की नकल नहीं 😎🔥\nजहाँ दिल कहे वहीं रुकते हैं, हर जगह हलचल नहीं 💯\nइज़्ज़त सबकी करते हैं, पर खुद से कम नहीं 👑✨"
+      ],
+      general: [
+        "छोटी-छोटी खुशियों को जी भर के जी लीजिए 😊🌸\nहर अच्छे पल को यादों में सजा लीजिए ✨\nज़िंदगी फिर वही पल लौटाए, ये ज़रूरी तो नहीं ❤️🍃",
+        "मुस्कुराहट से दिन की शुरुआत कीजिए 😊🌞\nदिल में उम्मीदों की एक बात रखिए 🌷\nरास्ते खुद खूबसूरत लगेंगे, बस नज़र में एहसास रखिए 💛"
+      ]
+    },
+    jokes: {
+      friends: [
+        "दोस्त बोला – भाई, तू हर बार लेट क्यों आता है? 😂\nमैंने कहा – मैं वक्त की कद्र करता हूँ, इसलिए उसे जल्दी खत्म नहीं करता! 🤣\nवो बोला – मतलब? 🤔\nमैंने कहा – मतलब रास्ते में आराम से आता हूँ! 😎"
+      ],
+      funny: [
+        "आज तय किया कि फोन कम चलाऊँगा 📱😌\nफिर फोन में नोटिफिकेशन आया – आपका स्क्रीन टाइम देखिए! 😂\nमैंने कहा, अभी इतना सच सुनने का मूड नहीं है भाई! 🤣🙈"
+      ],
+      general: [
+        "मम्मी बोलीं – दिनभर फोन में क्या करते रहते हो? 📱😅\nमैंने कहा – दुनिया की जानकारी रखता हूँ! 🌍\nमम्मी बोलीं – अच्छा, तो बता धनिया कितने का आया? 🥬😂\nमैंने कहा – मम्मी, ये जानकारी अभी अपडेट नहीं हुई! 🤣"
+      ]
+    }
+  };
+  function pickLocalCaption(kind, theme) {
+    const pool = localCaptionPools[kind]?.[theme] || localCaptionPools[kind]?.general || [];
+    return pool[Math.floor(Math.random() * pool.length)] || "आज का पल अपने आप में खास है 😊✨";
   }
   function getImageMessage(message){let m=message;while(m?.ephemeralMessage?.message)m=m.ephemeralMessage.message;while(m?.viewOnceMessage?.message)m=m.viewOnceMessage.message;return m?.imageMessage||null;}
   async function handlePhotoCaptionMessage(msg,jid,sender,incomingText){
@@ -418,10 +419,10 @@ async function startBot(phone) {
       if(!/^\d+$/.test(text)){await sock.sendMessage(jid,{text:"ग्रुप चुनने के लिए सूची में दिया गया नंबर भेजें। रद्द करने के लिए cancel लिखें।"});return true;}
       const n=Number(text);if(n<1||n>pending.groups.length){await sock.sendMessage(jid,{text:"सही ग्रुप नंबर भेजें या cancel लिखें।"});return true;}
       const group=pending.groups[n-1];pendingPhotoPosts.delete(key);
-      try{const meta=await sock.groupMetadata(group.id),normalized=jidNormalizedUser(key);const admin=meta.participants.some(p=>isAdmin(p)&&[p.id,p.jid,p.phoneNumber].filter(Boolean).some(x=>jidNormalizedUser(x)===normalized));if(!admin){await sock.sendMessage(jid,{text:"केवल उस ग्रुप के Admin ही वहाँ फोटो पोस्ट कर सकते हैं।"});return true;}const generated=await generatePhotoCaption(pending.buffer,pending.kind,pending.mimeType);const caption=generated.split("\n").map(line=>"*"+line.replace(/\*/g,"").trim()+"*").join("\n");await sock.sendMessage(group.id,{image:pending.buffer,caption});await sock.sendMessage(jid,{text:"✅ फोटो "+group.name+" ग्रुप में पोस्ट हो गई।"});}catch(e){console.error("Photo caption post failed:",e.message);const reason=e.message.includes("GEMINI_API_KEY")?"Termux की .env फ़ाइल में GEMINI_API_KEY सेट करें।":e.message.includes("Gemini API")?"Gemini API से कैप्शन नहीं बन पाया: "+e.message:"फोटो पोस्ट नहीं हो पाई। ग्रुप कनेक्शन और Admin अनुमति जाँचें।";await sock.sendMessage(jid,{text:"❌ "+reason});}return true;
+      try{const meta=await sock.groupMetadata(group.id),normalized=jidNormalizedUser(key);const admin=meta.participants.some(p=>isAdmin(p)&&[p.id,p.jid,p.phoneNumber].filter(Boolean).some(x=>jidNormalizedUser(x)===normalized));if(!admin){await sock.sendMessage(jid,{text:"केवल उस ग्रुप के Admin ही वहाँ फोटो पोस्ट कर सकते हैं।"});return true;}const generated=pickLocalCaption(pending.kind,pending.theme)+"\n— PRADEEP KMT";const caption=generated.split("\n").map(line=>"*"+line.replace(/\*/g,"").trim()+"*").join("\n");await sock.sendMessage(group.id,{image:pending.buffer,caption});await sock.sendMessage(jid,{text:"✅ फोटो "+group.name+" ग्रुप में पोस्ट हो गई।"});}catch(e){console.error("Photo caption post failed:",e.message);const reason=e.message.includes("GEMINI_API_KEY")?"Termux की .env फ़ाइल में GEMINI_API_KEY सेट करें।":e.message.includes("Gemini API")?"Gemini API से कैप्शन नहीं बन पाया: "+e.message:"फोटो पोस्ट नहीं हो पाई। ग्रुप कनेक्शन और Admin अनुमति जाँचें।";await sock.sendMessage(jid,{text:"❌ "+reason});}return true;
     }
     if(!getImageMessage(msg.message))return false;
-    const kind=/(shayari|शायरी)/i.test(text)?"shayari":/(jokes?|जोक्स?|मजाक|चुटकुले)/i.test(text)?"jokes":"";
+    const kind=/(shayari|शायरी)/i.test(text)?"shayari":/(jokes?|जोक्स?|मजाक|चुटकुले)/i.test(text)?"jokes":"";const theme=/nature|प्रकृति|nature|green|हरियाली/i.test(text)?"nature":/love|प्यार|मोहब्बत|romantic/i.test(text)?"love":/sad|दर्द|उदास|गम/i.test(text)?"sad":/attitude|swag|रौब/i.test(text)?"attitude":/friends|दोस्त|यार/i.test(text)?"friends":/funny|मस्ती|हंसी|मज़ाक/i.test(text)?"funny":"general";
     if(!kind){await sock.sendMessage(jid,{text:"फोटो के साथ Shayari या Jokes लिखें।"});return true;}
     try{
       const buffer=await downloadMediaMessage(msg,"buffer",{},{logger:pino({level:"silent"}),reuploadRequest:sock.updateMediaMessage});
@@ -429,7 +430,7 @@ async function startBot(phone) {
       const all=await getGroups(),groups=[];
       for(const g of all){try{const meta=await sock.groupMetadata(g.id),id=jidNormalizedUser(key);if(meta.participants.some(p=>isAdmin(p)&&[p.id,p.jid,p.phoneNumber].filter(Boolean).some(x=>jidNormalizedUser(x)===id)))groups.push(g);}catch{}}
       if(!groups.length){await sock.sendMessage(jid,{text:"आप जिन ग्रुप में Admin हैं, उनमें से कोई उपलब्ध नहीं मिला।"});return true;}
-      pendingPhotoPosts.set(key,{buffer,kind,groups,mimeType:getImageMessage(msg.message)?.mimetype||"image/jpeg"});
+      pendingPhotoPosts.set(key,{buffer,kind,theme,groups});
       await sock.sendMessage(jid,{text:"📸 किस ग्रुप में पोस्ट करनी है?\n\n"+groups.map((g,i)=>(i+1)+". "+g.name).join("\n")+"\n\nनंबर भेजें। 5 मिनट में अनुरोध हट जाएगा।"});
       const timer=setTimeout(()=>{if(pendingPhotoPosts.get(key)?.buffer===buffer)pendingPhotoPosts.delete(key);},300000);timer.unref?.();
     }catch(e){console.error("Photo caption preparation failed:",e.message);await sock.sendMessage(jid,{text:"फोटो पढ़ने में समस्या आई। दोबारा भेजें।"});}
