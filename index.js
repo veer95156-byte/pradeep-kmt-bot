@@ -450,8 +450,81 @@ async function startBot(phone) {
     ];
     return jokeSets.map(pair => pair.join("\n"));
   }
+  function buildGeneratedCaptions(kind, theme) {
+    if (kind === "shayari") {
+      const first = [
+        "हर सुबह एक नई उम्मीद लेकर आती है", "रास्तों में भी खूबसूरती मिल जाती है",
+        "छोटी खुशियों में बड़ा सुकून छिपा होता है", "वक्त हर दिन कुछ नया सिखाता है",
+        "मुस्कान से मुश्किल पल भी आसान लगते हैं", "खुद पर भरोसा हो तो सफर अच्छा लगता है",
+        "खामोशी में भी कई एहसास रहते हैं", "आसमान देखकर हौसले बढ़ जाते हैं",
+        "अच्छे विचारों से दिन संवर जाता है", "हर लम्हा अपनी कहानी कह जाता है",
+        "दिल साफ हो तो रिश्ते खूबसूरत लगते हैं", "उम्मीदों से जीवन रोशन रहता है",
+        "कुदरत के रंग मन को छू जाते हैं", "मेहनत से सपनों को रास्ता मिलता है",
+        "कुछ यादें हमेशा साथ चलती हैं", "अपना अंदाज़ ही पहचान बन जाता है"
+      ];
+      const middle = [
+        "बस नज़र में थोड़ा उजाला रखिए", "दिल में सच्चाई का दीप जलाए रखिए",
+        "हर हाल में अपना हौसला बनाए रखिए", "बीते कल से सीखकर आगे बढ़ते रहिए",
+        "अपनों के लिए थोड़ा वक्त निकालिए", "अपने सपनों को करीब बनाए रखिए",
+        "चेहरे पर प्यारी मुस्कान सजाए रखिए", "हर मोड़ पर सब्र से काम लीजिए",
+        "अच्छे लम्हों को दिल में बसाए रखिए", "खुद से किया वादा निभाते रहिए",
+        "रिश्तों में अपनापन बनाए रखिए", "हर दिन को खुलकर जीते रहिए",
+        "मन में नई उमंग जगाए रखिए", "अपने काम से पहचान बनाते रहिए",
+        "दिल की बातों को प्यार से समझिए", "छोटी बातों में खुशियाँ ढूँढते रहिए"
+      ];
+      const last = [
+        "मंज़िल भी मिलेगी और सुकून भी मिलेगा।", "यही अंदाज़ आपको सबसे अलग रखेगा।",
+        "फिर हर दिन यादगार बनता चला जाएगा।", "क्योंकि बेहतर कल आज से ही बनता है।",
+        "और सफर अपने आप खूबसूरत हो जाएगा।", "यही छोटी बातें जीवन खास बनाती हैं।",
+        "फिर हर मुश्किल आसान लगने लगेगी।", "यही तो जीने का असली हुनर है।",
+        "और चेहरे पर रौनक बनी रहेगी।", "क्योंकि उम्मीद कभी बेकार नहीं जाती।",
+        "यही एहसास दिल को मजबूत बनाता है।", "और हर पल में नई चमक आ जाएगी।",
+        "यही सोच आगे बढ़ना सिखाती है।", "फिर खुशियाँ खुद रास्ता ढूँढ लेंगी।",
+        "और यादों में मीठापन रह जाएगा।", "यही आपकी सबसे प्यारी पहचान होगी।"
+      ];
+      const out = [];
+      for (let i=0;i<first.length;i++) for (let j=0;j<middle.length;j++) for (let k=0;k<last.length;k++) {
+        out.push(first[i] + " ✨\n" + middle[j] + " 🌿\n" + last[k] + " 🤍");
+      }
+      return out;
+    }
+    const setups = [
+      "दोस्त ने पूछा, इतना आराम क्यों करते हो?",
+      "मम्मी ने पूछा, फोन में क्या देख रहे हो?",
+      "टीचर ने पूछा, होमवर्क कहाँ है?",
+      "दोस्त बोला, तेरे प्लान का क्या हुआ?",
+      "दुकानदार ने पूछा, और कुछ चाहिए?",
+      "अलार्म बोला, उठ जाओ सुबह हो गई!",
+      "पापा ने पूछा, पढ़ाई कैसी चल रही है?",
+      "दोस्त ने पूछा, इतना खुश कैसे रहते हो?",
+      "किसी ने पूछा, जिम कब से जा रहे हो?",
+      "मम्मी बोलीं, कमरा साफ कर लो!",
+      "दोस्त बोला, तू हमेशा लेट क्यों आता है?",
+      "फोन ने कहा, अब मुझे थोड़ा आराम दे दो!"
+    ];
+    const replies = [
+      "मैंने कहा, मेहनत करने से पहले ऊर्जा बचा रहा हूँ! 😂",
+      "मैंने कहा, ज्ञान ले रहा हूँ… बस अभी मनोरंजन वाला अध्याय खुला है! 🤣",
+      "मैंने कहा, होमवर्क दिमाग में सेव है, बस फाइल मिल नहीं रही! 😅",
+      "मैंने कहा, प्लान तैयार है… अब उस पर काम करने का प्लान बना रहा हूँ! 🤭",
+      "मैंने कहा, पहले बिल देखकर हिम्मत तो जुटा लूँ! 😂",
+      "मैंने कहा, पाँच मिनट और… ये पाँच मिनट रोज़ आते हैं! 😴",
+      "मैंने कहा, किताबें खुली हैं, अब पढ़ाई भी शुरू हो जाएगी! 😄",
+      "मैंने कहा, टेंशन को बताया है बाद में आना! 🤣",
+      "मैंने कहा, अभी तो जूते खरीदने की तैयारी चल रही है! 😎",
+      "मैंने कहा, सफाई शुरू करने से पहले सामान फैलाना ज़रूरी है! 😂",
+      "मैंने कहा, मैं लेट नहीं, बाकी लोग जल्दी आ जाते हैं! 😁",
+      "मैंने कहा, पहले चार्जर ढूँढने में मदद कर दो! 🔋"
+    ];
+    const tags = ["😂", "🤣", "😅", "🤭", "😎", "😁", "🙈", "😄"];
+    const out = [];
+    for (let i=0;i<setups.length;i++) for (let j=0;j<replies.length;j++) {
+      out.push(setups[i] + "\n" + replies[(j+i)%replies.length] + " " + tags[(i+j)%tags.length]);
+    }
+    return out;
+  }
   function pickLocalCaption(kind, theme) {
-    const pool = [...(localCaptionPools[kind]?.[theme] || localCaptionPools[kind]?.general || []), ...buildExtraCaptions(kind, theme)];
+    const pool = [...(localCaptionPools[kind]?.[theme] || localCaptionPools[kind]?.general || []), ...buildExtraCaptions(kind, theme), ...buildGeneratedCaptions(kind, theme)];
     const globalSettings = settings.__global ||= {};
     globalSettings.usedPhotoCaptions ||= [];
     const available = pool.filter(caption => !globalSettings.usedPhotoCaptions.includes(caption));
@@ -481,7 +554,7 @@ async function startBot(phone) {
         fs.writeFileSync(path.join("./shayari_photos",filename),buffer);
         photoPool.push(filename);
         saveSettings();
-        await sock.sendMessage(jid,{text:"📸 फोटो सेव हो गई। कुल फोटो: "+photoPool.length+"।\n\nजब सारी फोटो भेज दें, सिर्फ Shayari लिखें। मैं हर सेव फोटो के साथ अलग शायरी भेजूँगा।"});
+        await sock.sendMessage(jid,{text:"📸 फोटो सेव हो गई। कुल फोटो: "+photoPool.length+"।\n\nजब सारी फोटो भेज दें, सिर्फ Shayari लिखें। मैं हर सेव फोटो के साथ अलग शायरी या जोक भेजूँगा।"});
       }catch(e){
         console.error("Shayari photo save failed:",e.message);
         await sock.sendMessage(jid,{text:"❌ फोटो सेव नहीं हो पाई। कृपया दोबारा भेजें।"});
@@ -489,9 +562,10 @@ async function startBot(phone) {
       return true;
     }
 
-    if(!/^(shayari|शायरी)$/i.test(text))return false;
+    if(!/^(shayari|शायरी|jokes|joke|जोक्स|चुटकुले)$/i.test(text))return false;
+    const captionKind = /^(jokes|joke|जोक्स|चुटकुले)$/i.test(text) ? "jokes" : "shayari";
     if(!photoPool.length){
-      await sock.sendMessage(jid,{text:"अभी कोई फोटो बाकी नहीं है। पहले फोटो भेजें, फिर Shayari लिखें।"});
+      await sock.sendMessage(jid,{text:"अभी कोई फोटो बाकी नहीं है। पहले फोटो भेजें, फिर Shayari या Jokes लिखें।"});
       return true;
     }
 
@@ -504,7 +578,7 @@ async function startBot(phone) {
         saveSettings();
         continue;
       }
-      const generated=pickLocalCaption("shayari","general");
+      const generated=pickLocalCaption(captionKind,"general");
       if(!generated){
         await sock.sendMessage(jid,{text:"मेरे पास इस समय बिना रिपीट वाली नई शायरी उपलब्ध नहीं है। "+photoPool.length+" फोटो अभी बाकी हैं। नया शायरी संग्रह जोड़ने के बाद इन्हें भेज सकूँगा।"});
         return true;
