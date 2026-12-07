@@ -96,6 +96,24 @@ input,select{min-width:0}
 <section class="glass glass-panel"><div class="section-title"><h2>System Notes</h2><span class="muted">Important</span></div><p class="muted">Activity tracking starts after this feature update. Members with no recorded message are not listed. Bot must be a group admin to remove members.</p></section>
 </div></div></main></div>
 <script>
+(function(){
+ const form=document.getElementById('form'), pw=document.getElementById('pw'), err=document.getElementById('err');
+ if(!form||!pw||!err)return;
+ form.addEventListener('submit',async function(e){
+  e.preventDefault();err.textContent='Logging in...';err.style.color='#fff';
+  try{
+   const response=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json','X-Panel-Request':'1'},credentials:'same-origin',body:JSON.stringify({password:pw.value})});
+   let data={};try{data=await response.json()}catch{}
+   if(!response.ok)throw new Error(data.error||('Login request failed ('+response.status+')'));
+   pw.value='';err.textContent='Login successful. Opening dashboard...';
+   document.getElementById('login').classList.add('hidden');
+   document.getElementById('app').classList.remove('hidden');
+   setTimeout(()=>location.reload(),700);
+  }catch(error){err.textContent=error.message||'Login failed. Please try again.';err.style.color='#ffd1d1'}
+ });
+})();
+</script>
+<script>
 const el=id=>document.getElementById(id);let members=[];
 async function api(url,data){let r=await fetch(url,{method:data?'POST':'GET',headers:data?{'Content-Type':'application/json','X-Panel-Request':'1'}:{},body:data?JSON.stringify(data):undefined,credentials:'same-origin'});let j=await r.json();if(!r.ok)throw Error(j.error||'Request failed');return j}
 function show(){el('login').classList.add('hidden');el('app').classList.remove('hidden');load()}
