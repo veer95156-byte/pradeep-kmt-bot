@@ -664,8 +664,8 @@ async function startBot(phone) {
           return { filename, filePath, buffer, mime, caption, originalCaption: chosen[i] };
         });
         for (const item of prepared) {
-          // Pace individual image sends to avoid hitting WhatsApp's rate limits.
-          await new Promise(resolve => setTimeout(resolve, 12000));
+          // Send the first image immediately, then leave a 6-second safety gap between images.
+          if (sentCount > 0) await new Promise(resolve => setTimeout(resolve, 6000));
           await sock.sendMessage(groupId, { image: item.buffer, mimetype: item.mime, caption: item.caption });
           const index = photoPool.indexOf(item.filename);
           if (index !== -1) photoPool.splice(index, 1);
@@ -716,7 +716,7 @@ async function startBot(phone) {
       const kind = /^(JOKES|JOKE|जोक्स|चुटकुले)$/i.test(text) ? "jokes" : "shayari";
       globalSettings.photoCaptionModeByOwner[ownerKey] = kind;
       saveSettings();
-      await sock.sendMessage(jid, { text: "✅ " + (kind === "shayari" ? "शायरी" : "जोक्स") + " मोड चालू है। फोटो भेजने के बाद 12 सेकंड रुकें या सभी फोटो भेजकर POST PHOTOS लिखें। हर फोटो पर एक अलग रचना लगेगी।" });
+      await sock.sendMessage(jid, { text: "✅ " + (kind === "shayari" ? "शायरी" : "जोक्स") + " मोड चालू है। फोटो भेजने के बाद 5 सेकंड रुकें या सभी फोटो भेजकर POST PHOTOS लिखें। हर फोटो पर एक अलग रचना लगेगी।" });
       return true;
     }
 
@@ -756,7 +756,7 @@ async function startBot(phone) {
       const timer = setTimeout(() => {
         photoPostTimers.delete(ownerKey);
         postQueuedPhotos().catch(error => console.error("Queued photo posting failed:", error.message));
-      }, 12000);
+      }, 5000);
       photoPostTimers.set(ownerKey, timer);
       return true;
     }
