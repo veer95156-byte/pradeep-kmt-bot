@@ -3,7 +3,8 @@ import { startDashboard } from "./dashboard.js";
 import makeWASocket, {
   DisconnectReason,
   useMultiFileAuthState,
-  jidNormalizedUser
+  jidNormalizedUser,
+  downloadMediaMessage
 } from "@whiskeysockets/baileys";
 import pino from "pino";
 import fs from "node:fs";
@@ -17,6 +18,7 @@ import { stdin as input, stdout as output } from "node:process";
 const execFileAsync = promisify(execFile);
 const mediaChoices = new Map();
 const mediaBusy = new Set();
+const pendingPhotoPosts = new Map();
 const AUTH_DIR = "./auth_info";
 const SETTINGS_PATH = "./settings.json";
 const rl = readline.createInterface({ input, output });
@@ -43,6 +45,8 @@ function getMediaAccess() {
   settings.__global.mediaAccess ??= { publicEnabled: false, ownerEnabled: false };
   return settings.__global.mediaAccess;
 }
+function getPhotoCaptionSettings() { settings.__global ??= {}; settings.__global.photoCaption ??= { enabled: false }; return settings.__global.photoCaption; }
+function updatePhotoCaptionEnabled(value) { if (typeof value !== "boolean") throw new Error("Invalid photo caption setting"); getPhotoCaptionSettings().enabled = value; saveSettings(); }
 function updateMediaAccess(key, value) {
   if (!["publicEnabled", "ownerEnabled"].includes(key) || typeof value !== "boolean") throw new Error("Invalid media access setting");
   const access = getMediaAccess();
@@ -367,6 +371,40 @@ async function startBot(phone) {
     return true;
   }
 
+
+  const captionPools = {
+    shayari: ["कुछ एहसास शब्दों में नहीं, तस्वीरों में भी बस जाते हैं ✨","लम्हे छोटे सही, यादें उम्रभर की बन जाती हैं ❤️","खूबसूरत वही पल हैं, जिनमें दिल मुस्कुरा उठे 🌸","खामोशी भी कभी-कभी बहुत कुछ कह जाती है 🌙","हर तस्वीर के पीछे एक प्यारी-सी कहानी होती है 💫","मुस्कुराहटों से सजा रहे हर दिन आपका 🌷","कुछ पल दिल के करीब, कुछ यादें हमेशा के लिए 💖","जहाँ सुकून मिले, वही पल सबसे हसीन है 🍃"],
+    jokes: ["मूड अच्छा रखने का राज़? वजह मिले तो हँसो, न मिले तो खुद ही बना लो 😂","आज का प्लान: काम कम, मुस्कान ज़्यादा 😄","ज़िंदगी छोटी है… इसलिए जोक लंबा मत करो! 🤣","चेहरे पर मुस्कान रखो, बाकी दुनिया खुद कन्फ्यूज़ रहेगी 😜","टेंशन को बोल दिया—अभी मीटिंग में हूँ, बाद में आना! 😆","हँसते रहो, मुफ्त है और असरदार भी 😁","आज गंभीर होने का सोचा था… फिर खुद पर हँसी आ गई 😂","दिल बड़ा रखो और Wi-Fi का पासवर्ड याद रखो 😎"]
+  };
+  const captionHistory={shayari:new Set(),jokes:new Set()};
+  function getImageMessage(message){let m=message;while(m?.ephemeralMessage?.message)m=m.ephemeralMessage.message;while(m?.viewOnceMessage?.message)m=m.viewOnceMessage.message;return m?.imageMessage||null;}
+  function pickPhotoCaption(kind){let pool=captionPools[kind].filter(x=>!captionHistory[kind].has(x));if(!pool.length){captionHistory[kind].clear();pool=captionPools[kind];}const value=pool[Math.floor(Math.random()*pool.length)];captionHistory[kind].add(value);return value;}
+  async function handlePhotoCaptionMessage(msg,jid,sender,incomingText){
+    if(!getPhotoCaptionSettings().enabled||jid.endsWith("@g.us"))return false;
+    const key=sender||jid,text=(incomingText||"").trim(),pending=pendingPhotoPosts.get(key);
+    if(pending){
+      if(/^cancel$/i.test(text)){pendingPhotoPosts.delete(key);await sock.sendMessage(jid,{text:"फोटो पोस्ट अनुरोध रद्द कर दिया गया।"});return true;}
+      if(!/^\d+$/.test(text)){await sock.sendMessage(jid,{text:"ग्रुप चुनने के लिए सूची में दिया गया नंबर भेजें। रद्द करने के लिए cancel लिखें।"});return true;}
+      const n=Number(text);if(n<1||n>pending.groups.length){await sock.sendMessage(jid,{text:"सही ग्रुप नंबर भेजें या cancel लिखें।"});return true;}
+      const group=pending.groups[n-1];pendingPhotoPosts.delete(key);
+      try{const meta=await sock.groupMetadata(group.id),normalized=jidNormalizedUser(key);const admin=meta.participants.some(p=>isAdmin(p)&&[p.id,p.jid,p.phoneNumber].filter(Boolean).some(x=>jidNormalizedUser(x)===normalized));if(!admin){await sock.sendMessage(jid,{text:"केवल उस ग्रुप के Admin ही वहाँ फोटो पोस्ट कर सकते हैं।"});return true;}await sock.sendMessage(group.id,{image:pending.buffer,caption:pickPhotoCaption(pending.kind)});await sock.sendMessage(jid,{text:"✅ फोटो "+group.name+" ग्रुप में पोस्ट हो गई।"});}catch(e){console.error("Photo caption post failed:",e.message);await sock.sendMessage(jid,{text:"फोटो पोस्ट नहीं हो पाई। ग्रुप कनेक्शन और Admin अनुमति जाँचें।"});}return true;
+    }
+    if(!getImageMessage(msg.message))return false;
+    const kind=/(shayari|शायरी)/i.test(text)?"shayari":/(jokes?|जोक्स?|मजाक|चुटकुले)/i.test(text)?"jokes":"";
+    if(!kind){await sock.sendMessage(jid,{text:"फोटो के साथ Shayari या Jokes लिखें।"});return true;}
+    try{
+      const buffer=await downloadMediaMessage(msg,"buffer",{},{logger:pino({level:"silent"}),reuploadRequest:sock.updateMediaMessage});
+      if(!Buffer.isBuffer(buffer)||buffer.length>15*1024*1024){await sock.sendMessage(jid,{text:"फोटो 15 MB से कम होनी चाहिए।"});return true;}
+      const all=await getGroups(),groups=[];
+      for(const g of all){try{const meta=await sock.groupMetadata(g.id),id=jidNormalizedUser(key);if(meta.participants.some(p=>isAdmin(p)&&[p.id,p.jid,p.phoneNumber].filter(Boolean).some(x=>jidNormalizedUser(x)===id)))groups.push(g);}catch{}}
+      if(!groups.length){await sock.sendMessage(jid,{text:"आप जिन ग्रुप में Admin हैं, उनमें से कोई उपलब्ध नहीं मिला।"});return true;}
+      pendingPhotoPosts.set(key,{buffer,kind,groups});
+      await sock.sendMessage(jid,{text:"📸 किस ग्रुप में पोस्ट करनी है?\n\n"+groups.map((g,i)=>(i+1)+". "+g.name).join("\n")+"\n\nनंबर भेजें। 5 मिनट में अनुरोध हट जाएगा।"});
+      const timer=setTimeout(()=>{if(pendingPhotoPosts.get(key)?.buffer===buffer)pendingPhotoPosts.delete(key);},300000);timer.unref?.();
+    }catch(e){console.error("Photo caption preparation failed:",e.message);await sock.sendMessage(jid,{text:"फोटो पढ़ने में समस्या आई। दोबारा भेजें।"});}
+    return true;
+  }
+
   sock.ev.on("messages.upsert", async ({ messages, type }) => {
     if (type !== "notify") return;
     for (const msg of messages) {
@@ -376,6 +414,7 @@ async function startBot(phone) {
       const text = messageText(msg.message);
       const sender = msg.key.participant || (msg.key.fromMe ? sock.user?.id : jid);
       if (!jid.endsWith("@g.us")) {
+        if (await handlePhotoCaptionMessage(msg, jid, sender, text)) continue;
         const mediaAccess = getMediaAccess();
         const mediaAllowed = mediaAccess.publicEnabled || (msg.key.fromMe && mediaAccess.ownerEnabled);
         if (text && mediaAllowed && await handleMediaRequest(jid,sender,text)) continue;
@@ -491,6 +530,8 @@ try {
     getSettings: () => settings,
     getMediaAccess,
     updateMediaAccess,
+    getPhotoCaptionSettings,
+    updatePhotoCaptionEnabled,
     getGroups,
     updateSetting,
     getInactiveMembers,
