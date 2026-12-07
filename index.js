@@ -465,20 +465,60 @@ async function startBot(phone) {
   async function handlePhotoCaptionMessage(msg,jid,sender,incomingText){
     if(!getPhotoCaptionSettings().enabled||jid.endsWith("@g.us"))return false;
     const text=(incomingText||"").trim();
-    if(!getImageMessage(msg.message))return false;
-    const kind=/(shayari|शायरी)/i.test(text)?"shayari":/(jokes?|जोक्स?|मजाक|चुटकुले)/i.test(text)?"jokes":"";
-    const theme=/nature|प्रकृति|green|हरियाली/i.test(text)?"nature":/love|प्यार|मोहब्बत|romantic/i.test(text)?"love":/sad|दर्द|उदास|गम/i.test(text)?"sad":/attitude|swag|रौब/i.test(text)?"attitude":/friends|दोस्त|यार/i.test(text)?"friends":/funny|मस्ती|हंसी|मज़ाक/i.test(text)?"funny":"general";
-    if(!kind){await sock.sendMessage(jid,{text:"फोटो के साथ Shayari या Jokes लिखें।"});return true;}
+    const imageMessage=getImageMessage(msg.message);
+    const ownerKey=jidNormalizedUser(sender||jid);
+    const pools=settings.__global ||= {};
+    pools.shayariPhotoPools ||= {};
+    const photoPool=pools.shayariPhotoPools[ownerKey] ||= [];
+
+    if(imageMessage){
+      try{
+        const buffer=await downloadMediaMessage(msg,"buffer",{},{logger:pino({level:"silent"}),reuploadRequest:sock.updateMediaMessage});
+        if(!Buffer.isBuffer(buffer)||buffer.length>12*1024*1024){await sock.sendMessage(jid,{text:"फोटो 12 MB से कम होनी चाहिए।"});return true;}
+        if(photoPool.length>=10){await sock.sendMessage(jid,{text:"आपकी 10 फोटो पहले से सेव हैं। पहले उन्हें Shayari के साथ इस्तेमाल कर लें।"});return true;}
+        fs.mkdirSync("./shayari_photos",{recursive:true});
+        const ext=imageMessage.mimetype==="image/png"?".png":imageMessage.mimetype==="image/webp"?".webp":".jpg";
+        const filename=ownerKey.replace(/[^a-zA-Z0-9]/g,"_")+"_"+Date.now()+"_"+photoPool.length+ext;
+        fs.writeFileSync(path.join("./shayari_photos",filename),buffer);
+        photoPool.push(filename);
+        saveSettings();
+        await sock.sendMessage(jid,{text:"📸 फोटो सेव हो गई ("+photoPool.length+"/10)।\n\nआप 10 फोटो भेज दें। फिर जब भी Shayari लिखेंगे, मैं अगली फोटो के साथ नई शायरी भेजूँगा। हर फोटो एक ही बार इस्तेमाल होगी।"});
+      }catch(e){
+        console.error("Shayari photo save failed:",e.message);
+        await sock.sendMessage(jid,{text:"❌ फोटो सेव नहीं हो पाई। कृपया दोबारा भेजें।"});
+      }
+      return true;
+    }
+
+    if(!/^(shayari|शायरी)$/i.test(text))return false;
+    if(!photoPool.length){
+      await sock.sendMessage(jid,{text:"अभी आपकी कोई फोटो उपलब्ध नहीं है। कृपया 10 फोटो भेजें, फिर Shayari लिखें।"});
+      return true;
+    }
+    const generated=pickLocalCaption("shayari","general");
+    if(!generated){
+      await sock.sendMessage(jid,{text:"मेरे पास नई, बिना रिपीट वाली शायरी उपलब्ध नहीं है। नया शायरी संग्रह जोड़ने के बाद ही भेज पाऊँगा।"});
+      return true;
+    }
+    const filename=photoPool[0];
+    const filePath=path.join("./shayari_photos",filename);
+    if(!fs.existsSync(filePath)){
+      photoPool.shift();
+      saveSettings();
+      await sock.sendMessage(jid,{text:"यह फोटो अब उपलब्ध नहीं है। कृपया अगली बार Shayari लिखें या नई फोटो भेजें।"});
+      return true;
+    }
     try{
-      const buffer=await downloadMediaMessage(msg,"buffer",{},{logger:pino({level:"silent"}),reuploadRequest:sock.updateMediaMessage});
-      if(!Buffer.isBuffer(buffer)||buffer.length>12*1024*1024){await sock.sendMessage(jid,{text:"फोटो 12 MB से कम होनी चाहिए।"});return true;}
-      const generated=pickLocalCaption(kind,theme);
-      if(!generated){await sock.sendMessage(jid,{text:"इस कैटेगरी के सभी सेव कैप्शन इस्तेमाल हो चुके हैं। नया संग्रह जोड़ने के बाद ही बिना रिपीट किए आगे भेज पाऊँगा।"});return true;}
+      const buffer=fs.readFileSync(filePath);
       const caption=generated.split(/\r?\n/).map(line=>line.trim()?"*"+line.replace(/\*/g,"").trim()+"*":"").join("\n")+"\n\n\nPRADEEP KMT";
       await sock.sendMessage(jid,{image:buffer,caption});
+      photoPool.shift();
+      saveSettings();
+      fs.unlinkSync(filePath);
+      if(!photoPool.length) await sock.sendMessage(jid,{text:"आपकी सभी 10 फोटो इस्तेमाल हो चुकी हैं। अगली शायरी के लिए कृपया नई फोटो भेजें।"});
     }catch(e){
-      console.error("Photo caption reply failed:",e.message);
-      await sock.sendMessage(jid,{text:"❌ फोटो तैयार नहीं हो पाई। कृपया दोबारा भेजें।"});
+      console.error("Shayari photo send failed:",e.message);
+      await sock.sendMessage(jid,{text:"❌ फोटो भेजने में समस्या आई। यह फोटो अभी इस्तेमाल की सूची में बनी हुई है; दोबारा Shayari लिखकर कोशिश करें।"});
     }
     return true;
   }
