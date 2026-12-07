@@ -313,7 +313,7 @@ async function startBot(phone) {
         const output = path.join(dir, mode === "audio" ? "audio.%(ext)s" : "video.%(ext)s");
         const args = ["--no-playlist","--no-warnings","--no-progress","--max-filesize","45M","--restrict-filenames","-o",output];
         if (mode === "audio") args.push("-x","--audio-format","mp3","--audio-quality","5");
-        else args.push("-f","bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/b","--merge-output-format","mp4");
+        else args.push("-f","best","--recode-video","mp4");
         const downloadUrl = await resolvePinterestShortUrl(pending.url);
         args.push(downloadUrl);
         await execFileAsync("yt-dlp",args,{timeout:240000,maxBuffer:2*1024*1024});
