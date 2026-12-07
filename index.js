@@ -31,6 +31,21 @@ function updateSetting(id, key, value) {
   settings[id][key] = value;
   saveSettings();
 }
+async function getGroups() {
+  if (!activeSocket || connectionStatus !== "connected") return [];
+  const groups = await activeSocket.groupFetchAllParticipating();
+  for (const [id, group] of Object.entries(groups)) {
+    settings[id] ??= { antilink: false, welcome: false };
+    settings[id].name = group.subject || settings[id].name || id;
+  }
+  saveSettings();
+  return Object.entries(groups).map(([id, group]) => ({
+    id,
+    name: group.subject || settings[id]?.name || id,
+    antilink: !!settings[id]?.antilink,
+    welcome: !!settings[id]?.welcome
+  }));
+}
 let activeSocket;
 async function getInactiveMembers(groupId) {
   if (!activeSocket || connectionStatus !== "connected") throw new Error("Bot is not connected");
@@ -72,7 +87,7 @@ async function removeInactiveMembers(groupId, memberIds) {
   if (valid.length !== memberIds.length) throw new Error("Some selected members are no longer inactive for 30 hours");
   const result = await activeSocket.groupParticipantsUpdate(groupId, valid, "remove");
   const group = settings[groupId] || {};
-  for (const id of valid) delete group.inactiveWarnings[jidNormalizedUser(id)];
+  group.inactiveWarnings ||= {};\n  for (const id of valid) delete group.inactiveWarnings[jidNormalizedUser(id)];
   saveSettings();
   return result;
 }
