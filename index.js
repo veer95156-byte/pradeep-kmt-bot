@@ -278,6 +278,22 @@ async function startBot(phone) {
     }, 3000);
   }
 
+  async function resolvePinterestShortUrl(rawUrl) {
+    const parsed = new URL(rawUrl);
+    if (!["pin.it","www.pin.it"].includes(parsed.hostname.toLowerCase())) return rawUrl;
+    try {
+      const response = await fetch(rawUrl, { method: "HEAD", redirect: "follow", signal: AbortSignal.timeout(12000) });
+      const finalUrl = new URL(response.url);
+      if (!["pinterest.com","www.pinterest.com","pin.it","www.pin.it"].includes(finalUrl.hostname.toLowerCase())) {
+        throw new Error("Unexpected Pinterest redirect host");
+      }
+      return response.url || rawUrl;
+    } catch (error) {
+      console.error("Pinterest short-link resolution failed:", error.message);
+      return rawUrl;
+    }
+  }
+
   async function handleMediaRequest(chatId, senderId, incomingText) {
     const key = chatId + "|" + senderId;
     const pending = mediaChoices.get(key);
