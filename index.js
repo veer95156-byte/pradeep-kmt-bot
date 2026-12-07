@@ -37,6 +37,7 @@ async function getGroups() {
   for (const [id, group] of Object.entries(groups)) {
     settings[id] ??= { antilink: false, welcome: false };
     settings[id].name = group.subject || settings[id].name || id;
+    settings[id].canManageMembers = isOwnGroupAdmin(group);
   }
   saveSettings();
   return Object.entries(groups).map(([id, group]) => ({
@@ -44,7 +45,7 @@ async function getGroups() {
     name: group.subject || settings[id]?.name || id,
     antilink: !!settings[id]?.antilink,
     welcome: !!settings[id]?.welcome,
-    canManageMembers: isOwnGroupAdmin(group)
+    canManageMembers: !!settings[id]?.canManageMembers
   }));
 }
 let activeSocket;
@@ -237,6 +238,7 @@ async function startBot(phone) {
         for (const [id, group] of Object.entries(groups)) {
           settings[id] ??= { antilink: false, welcome: false };
           settings[id].name = group.subject || settings[id].name || id;
+          settings[id].canManageMembers = isOwnGroupAdmin(group);
         }
         saveSettings();
       } catch (error) { console.error("Could not load group list:", error.message); }
