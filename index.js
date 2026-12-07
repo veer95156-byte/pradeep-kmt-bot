@@ -554,7 +554,8 @@ async function startBot(phone) {
         fs.writeFileSync(path.join("./shayari_photos",filename),buffer);
         photoPool.push(filename);
         saveSettings();
-        await sock.sendMessage(jid,{text:"📸 फोटो सेव हो गई। कुल फोटो: "+photoPool.length+"।\n\nजब सारी फोटो भेज दें, सिर्फ Shayari लिखें। मैं हर सेव फोटो के साथ अलग शायरी या जोक भेजूँगा।"});
+        // फोटो जोड़ने पर हर बार अलग confirmation न भेजें।
+        // कुल फोटो की जानकारी command मिलने पर एक ही बार भेजी जाएगी।
       }catch(e){
         console.error("Shayari photo save failed:",e.message);
         await sock.sendMessage(jid,{text:"❌ फोटो सेव नहीं हो पाई। कृपया दोबारा भेजें।"});
@@ -569,35 +570,51 @@ async function startBot(phone) {
       return true;
     }
 
+    await sock.sendMessage(jid,{text:"📸 कुल "+photoPool.length+" फोटो संग्रह हो गई हैं। अब हर बार 2 फोटो एक Album में भेजूँगा और दोनों पर अलग-अलग नई "+(captionKind==="jokes"?"जोक्स":"शायरी")+" रहेगी。"});
     let sent=0;
     while(photoPool.length){
-      const filename=photoPool[0];
-      const filePath=path.join("./shayari_photos",filename);
-      if(!fs.existsSync(filePath)){
-        photoPool.shift();
+      const batch=photoPool.slice(0,2).map(filename=>({filename,filePath:path.join("./shayari_photos",filename)}));
+      const validBatch=batch.filter(item=>fs.existsSync(item.filePath));
+      if(!validBatch.length){
+        photoPool.splice(0,batch.length);
         saveSettings();
         continue;
       }
-      const generated=pickLocalCaption(captionKind,"general");
-      if(!generated){
-        await sock.sendMessage(jid,{text:"मेरे पास इस समय बिना रिपीट वाली नई शायरी उपलब्ध नहीं है। "+photoPool.length+" फोटो अभी बाकी हैं। नया शायरी संग्रह जोड़ने के बाद इन्हें भेज सकूँगा।"});
-        return true;
+      const prepared=[];
+      for(const item of validBatch){
+        const generated=pickLocalCaption(captionKind,"general");
+        if(!generated){
+          await sock.sendMessage(jid,{text:"मेरे पास इस समय बिना रिपीट वाली नई "+(captionKind==="jokes"?"जोक्स":"शायरी")+" उपलब्ध नहीं है। "+photoPool.length+" फोटो अभी बाकी हैं।"});
+          return true;
+        }
+        const caption=generated.split(/\\r?\\n/).map(line=>line.trim()?"*"+line.replace(/\\*/g,"").trim()+"*":"").join("\\n")+"\\n\\n\\nPRADEEP KMT";
+        prepared.push({...item,buffer:fs.readFileSync(item.filePath),caption});
       }
       try{
-        const buffer=fs.readFileSync(filePath);
-        const caption=generated.split(/\r?\n/).map(line=>line.trim()?"*"+line.replace(/\*/g,"").trim()+"*":"").join("\n")+"\n\n\nPRADEEP KMT";
-        await sock.sendMessage(jid,{image:buffer,caption});
-        photoPool.shift();
-        saveSettings();
-        fs.unlinkSync(filePath);
-        sent++;
+        if(prepared.length===1){
+          const item=prepared[0];
+          await sock.sendMessage(jid,{image:item.buffer,caption:item.caption});
+          photoPool.shift();
+          saveSettings();
+          fs.unlinkSync(item.filePath);
+          sent++;
+        }else{
+          const albumMsg=await sock.sendMessage(jid,{album:{expectedImageCount:prepared.length,expectedVideoCount:0}});
+          for(const item of prepared){
+            await sock.sendMessage(jid,{image:item.buffer,caption:item.caption,albumParentKey:albumMsg.key});
+            photoPool.shift();
+            saveSettings();
+            fs.unlinkSync(item.filePath);
+            sent++;
+          }
+        }
       }catch(e){
-        console.error("Shayari batch send failed:",e.message);
-        await sock.sendMessage(jid,{text:"❌ फोटो भेजने में समस्या आई। "+photoPool.length+" फोटो अभी बाकी हैं। फिर Shayari लिखकर बाकी भेज सकते हैं।"});
+        console.error("Shayari album send failed:",e.message);
+        await sock.sendMessage(jid,{text:"❌ Album भेजने में समस्या आई। "+photoPool.length+" फोटो अभी बाकी हैं। फिर Shayari या Jokes लिखकर बाकी भेज सकते हैं।"});
         return true;
       }
     }
-    await sock.sendMessage(jid,{text:"✅ "+sent+" फोटो पर अलग-अलग शायरी भेज दी गई। सारी फोटो इस्तेमाल हो चुकी हैं। नई फोटो भेजने के बाद ही अगली बार भेजूँगा।"});
+    await sock.sendMessage(jid,{text:"✅ "+sent+" फोटो भेज दी गईं। हर दो फोटो एक Album में थीं और हर फोटो पर अलग caption था। सारी फोटो इस्तेमाल हो चुकी हैं। नई फोटो भेजने के बाद ही अगली बार भेजूँगा।"});
     return true;
   }
 
