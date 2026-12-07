@@ -63,6 +63,33 @@ async function getInactiveMembers(groupId) {
     return { id: memberId, label: p.phoneNumber || p.id || p.jid || "Member", lastSeen, warningAt, canWarn: true, canRemove: true };
   }).filter(Boolean);
 }
+async function getZeroPostMembers(groupId) {
+  if (!activeSocket || connectionStatus !== "connected") throw new Error("Bot is not connected");
+  const metadata = await activeSocket.groupMetadata(groupId);
+  const activity = settings[groupId]?.activity || {};
+  return metadata.participants.filter(p => {
+    const aliases = [p.phoneNumber, p.id, p.jid].filter(Boolean).map(jidNormalizedUser);
+    return !aliases.some(id => activity[id]);
+  }).map(p => ({
+    id: p.phoneNumber || p.id || p.jid,
+    label: p.phoneNumber || p.id || p.jid || "Member"
+  })).filter(m => m.id);
+}
+async function warnZeroPostMembers(groupId, memberIds) {
+  if (!activeSocket || connectionStatus !== "connected") throw new Error("Bot is not connected");
+  if (!Array.isArray(memberIds) || memberIds.length < 1 || memberIds.length > 10) throw new Error("Select 1 to 10 members");
+  const zero = await getZeroPostMembers(groupId);
+  const valid = memberIds.filter(id => zero.some(m => m.id === id));
+  if (valid.length !== memberIds.length) throw new Error("Some selected members have posted since the list was loaded");
+  const mentions = valid.map(id => jidNormalizedUser(id));
+  const tags = mentions.map(id => "@" + id.split("@")[0].split(":")[0]);
+  const lines = valid.map((id, i) => tags[i]);
+  await activeSocket.sendMessage(groupId, {
+    text: "⚠️ 0 POST – FINAL WARNING ⚠️\\n\\nइन सदस्यों ने बॉट की एक्टिविटी ट्रैकिंग शुरू होने के बाद से अभी तक कोई मैसेज नहीं किया है:\\n\\n" + lines.join("\\n") + "\\n\\nकृपया समूह में मैसेज करके अपनी सक्रियता दर्ज करें।\\n— PRADEEP KMT BOT",
+    mentions
+  });
+  return valid.length;
+}
 async function warnAllGroupMembers(groupId, message) {
   if (!activeSocket || connectionStatus !== "connected") throw new Error("Bot is not connected");
   if (typeof groupId !== "string" || !groupId.endsWith("@g.us")) throw new Error("Select a valid group");
