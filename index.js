@@ -59,7 +59,7 @@ async function startBot(phone) {
   const sock = makeWASocket({
     auth: state,
     logger: pino({ level: "silent" }),
-    browser: ["PRADEEP KMT BOT", "Chrome", "1.0.0"],
+    browser: ["Ubuntu", "Chrome", "122.0.0.0"],
     markOnlineOnConnect: false,
     syncFullHistory: false
   });
