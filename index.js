@@ -47,6 +47,15 @@ async function getGroups() {
   }));
 }
 let activeSocket;
+async function getGroupAnalytics(groupId) {
+  if (!activeSocket || connectionStatus !== "connected") throw new Error("Bot is not connected");
+  if (typeof groupId !== "string" || !groupId.endsWith("@g.us")) throw new Error("Select a valid group");
+  const metadata = await activeSocket.groupMetadata(groupId);
+  const group = settings[groupId] || {};
+  const stats = group.analytics || {};
+  const countFor = (p, source) => [p.phoneNumber,p.id,p.jid].filter(Boolean).map(jidNormalizedUser).reduce((n,id)=>Math.max(n,Number(source?.[id]||0)),0);
+  return {groupId,groupName:metadata.subject||group.name||groupId,memberCount:metadata.participants.length,adminCount:metadata.participants.filter(isAdmin).length,linkCount:Number(stats.linkTotal||0),deletedLinkCount:Number(stats.deletedLinkTotal||0),trackingSince:stats.since||null,members:metadata.participants.map(p=>({id:p.phoneNumber||p.id||p.jid,name:p.phoneNumber||p.id||p.jid||"Member",isAdmin:isAdmin(p),messages:countFor(p,stats.messages),links:countFor(p,stats.links),deletedLinks:countFor(p,stats.deletedLinks)}))};
+}
 async function getInactiveMembers(groupId) {
   if (!activeSocket || connectionStatus !== "connected") throw new Error("Bot is not connected");
   const metadata = await activeSocket.groupMetadata(groupId);
@@ -288,9 +297,18 @@ async function startBot(phone) {
           continue;
         }
         const hasLink = /(https?:\/\/|www\.|chat\.whatsapp\.com\/|t\.me\/)/i.test(text);
+        const analyticsId = activityId ? jidNormalizedUser(activityId) : (sender ? jidNormalizedUser(sender) : "");
+        group.analytics ||= { messages: {}, links: {}, deletedLinks: {}, linkTotal: 0, deletedLinkTotal: 0, since: Date.now() };
+        group.analytics.messages ||= {}; group.analytics.links ||= {}; group.analytics.deletedLinks ||= {};
+        if (analyticsId) {
+          group.analytics.messages[analyticsId] = (group.analytics.messages[analyticsId] || 0) + 1;
+          if (hasLink) { group.analytics.links[analyticsId] = (group.analytics.links[analyticsId] || 0) + 1; group.analytics.linkTotal = (group.analytics.linkTotal || 0) + 1; }
+          saveSettings();
+        }
         if (group.antilink && hasLink && !senderIsAdmin) {
           try {
             await sock.sendMessage(jid, { delete: msg.key });
+            if (analyticsId) { group.analytics.deletedLinks[analyticsId] = (group.analytics.deletedLinks[analyticsId] || 0) + 1; group.analytics.deletedLinkTotal = (group.analytics.deletedLinkTotal || 0) + 1; saveSettings(); }
           } catch (error) {
             console.error("Could not delete link message:", error.message);
           }
@@ -347,6 +365,7 @@ try {
     updateSetting,
     getInactiveMembers,
     getZeroPostMembers,
+    getGroupAnalytics,
     warnZeroPostMembers,
     warnAllGroupMembers,
     warnInactiveMembers,
