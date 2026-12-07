@@ -105,10 +105,11 @@ input,select{min-width:0}
    const response=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json','X-Panel-Request':'1'},credentials:'same-origin',body:JSON.stringify({password:pw.value})});
    let data={};try{data=await response.json()}catch{}
    if(!response.ok)throw new Error(data.error||('Login request failed ('+response.status+')'));
-   pw.value='';err.textContent='Login successful. Opening dashboard...';
+   const check=await fetch('/api/state',{credentials:'same-origin'});if(!check.ok)throw new Error('Login cookie save nahi hui. Browser settings me cookies allow karke dobara try karein.');
+   pw.value='';err.textContent='';
    document.getElementById('login').classList.add('hidden');
    document.getElementById('app').classList.remove('hidden');
-   setTimeout(()=>location.reload(),700);
+   if(typeof load==='function')load();
   }catch(error){err.textContent=error.message||'Login failed. Please try again.';err.style.color='#ffd1d1'}
  });
 })();
