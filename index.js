@@ -618,12 +618,23 @@ async function startBot(phone) {
           return true;
         }
         const groups=await sock.groupFetchAllParticipating();
-        const match=Object.entries(groups).find(([,group])=>group.subject===targetGroupName);
+        const normalizeGroupName = value => String(value || "").normalize("NFKC").toLocaleLowerCase("hi")
+          .replace(/[\\p{M}\\p{Cf}\\s\\p{P}\\p{S}]/gu, "");
+        const wantedGroupName = normalizeGroupName(targetGroupName);
+        const groupEntries = Object.entries(groups);
+        const match = groupEntries.find(([,group]) => normalizeGroupName(group.subject) === wantedGroupName)
+          || groupEntries.find(([,group]) => {
+            const name = normalizeGroupName(group.subject);
+            return name.includes("अंजलीजी") || name.includes("अंजलिजी");
+          });
         if(!match){
-          await sock.sendMessage(jid,{text:"❌ ANGELI JI ग्रुप नहीं मिला। आपकी 10 फोटो सुरक्षित रखी हैं।"});
+          const availableNames = groupEntries.map(([,group]) => group.subject).filter(Boolean);
+          console.error("Target WhatsApp group not found. Available groups:", availableNames);
+          await sock.sendMessage(jid,{text:"❌ अंजलि जी ग्रुप नहीं मिला। कृपया जाँचें कि बॉट वाला WhatsApp नंबर उस ग्रुप में जुड़ा है। आपकी 10 फोटो सुरक्षित हैं।"});
           return true;
         }
-        const [groupId]=match;
+        const [groupId, targetGroup] = match;
+        console.log("Automatic photo destination:", targetGroup.subject, groupId);
         const batch=photoPool.slice(0,10);
         const chosen=[];
         for(let i=0;i<10;i++){
@@ -636,23 +647,15 @@ async function startBot(phone) {
           const caption=chosen[i].split(/\r?\n/).map(line=>line.trim()?"*"+line.replace(/\*/g,"").trim()+"*":"").join("\n")+"\n\n\nPRADEEP KMT";
           return {filename,filePath,buffer:fs.readFileSync(filePath),caption,originalCaption:chosen[i]};
         });
-        for(let i=0;i<prepared.length;i+=2){
-          const pair=prepared.slice(i,i+2);
-          if(pair.length===1){
-            await sock.sendMessage(groupId,{image:pair[0].buffer,caption:pair[0].caption});
-          }else{
-            const albumMsg=await sock.sendMessage(groupId,{album:{expectedImageCount:pair.length,expectedVideoCount:0}});
-            for(const item of pair){
-              await sock.sendMessage(groupId,{image:item.buffer,caption:item.caption,albumParentKey:albumMsg.key});
-            }
-          }
-          for(const item of pair){
-            const index=photoPool.indexOf(item.filename);
-            if(index!==-1)photoPool.splice(index,1);
-            globalSettings.usedSavedPhotoCaptions[kind].push(item.originalCaption);
-            saveSettings();
-            if(fs.existsSync(item.filePath))fs.unlinkSync(item.filePath);
-          }
+        for(const item of prepared){
+          // Send each image as a normal WhatsApp message: this is more reliable than
+          // the experimental album-parent flow and preserves an individual caption.
+          await sock.sendMessage(groupId,{image:item.buffer,caption:item.caption});
+          const index=photoPool.indexOf(item.filename);
+          if(index!==-1)photoPool.splice(index,1);
+          globalSettings.usedSavedPhotoCaptions[kind].push(item.originalCaption);
+          saveSettings();
+          if(fs.existsSync(item.filePath))fs.unlinkSync(item.filePath);
         }
         await sock.sendMessage(jid,{text:"✅ आपकी 10 फोटो ANGELI JI ग्रुप में भेज दी गई हैं। हर फोटो पर आपकी सेव की हुई अलग "+(kind==="shayari"?"शायरी":"जोक")+" और PRADEEP KMT वॉटरमार्क लगाया गया है।"});
       }catch(e){
