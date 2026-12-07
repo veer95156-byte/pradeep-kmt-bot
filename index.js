@@ -1,6 +1,7 @@
 import makeWASocket, {
   DisconnectReason,
-  useMultiFileAuthState
+  useMultiFileAuthState,
+  jidNormalizedUser
 } from "@whiskeysockets/baileys";
 import pino from "pino";
 import fs from "node:fs";
@@ -98,31 +99,38 @@ async function startBot(phone) {
   sock.ev.on("messages.upsert", async ({ messages, type }) => {
     if (type !== "notify") return;
     for (const msg of messages) {
-      if (!msg.message || msg.key.fromMe) continue;
+      if (!msg.message) continue;
       const jid = msg.key.remoteJid;
       if (!jid?.endsWith("@g.us")) continue;
       const text = messageText(msg.message);
       const command = text.toLowerCase();
-      const sender = msg.key.participant;
+      const sender = msg.key.participant || (msg.key.fromMe ? sock.user?.id : undefined);
       try {
         const metadata = await sock.groupMetadata(jid);
-        const senderInfo = metadata.participants.find(p => p.id === sender || p.jid === sender);
+        const normalizedSender = sender ? jidNormalizedUser(sender) : "";
+        const senderInfo = metadata.participants.find(p =>
+          jidNormalizedUser(p.id || p.jid || "") === normalizedSender
+        );
         const senderIsAdmin = isAdmin(senderInfo);
         settings[jid] ??= { antilink: false, welcome: false };
         const group = settings[jid];
 
-        if (command === "antilink" || command === "welcome") {
+        const parts = command.split(/\\s+/);
+        const feature = parts[0];
+        const action = parts[1];
+        if (["antilink", "welcome"].includes(feature)) {
           if (!senderIsAdmin) {
             await sock.sendMessage(jid, { text: "Only group admins can use this setting." });
             continue;
           }
-          if (command === "antilink") {
-            group.antilink = !group.antilink;
-            await sock.sendMessage(jid, { text: `AntiLink is now ${group.antilink ? "ON" : "OFF"}.` });
-          } else {
-            group.welcome = !group.welcome;
-            await sock.sendMessage(jid, { text: `Welcome is now ${group.welcome ? "ON" : "OFF"}.` });
+          if (action && !["on", "off"].includes(action)) {
+            await sock.sendMessage(jid, { text: "Use: antilink on/off or welcome on/off" });
+            continue;
           }
+          const key = feature === "antilink" ? "antilink" : "welcome";
+          group[key] = action ? action === "on" : !group[key];
+          const label = feature === "antilink" ? "AntiLink" : "Welcome";
+          await sock.sendMessage(jid, { text: `${label} is now ${group[key] ? "ON" : "OFF"}.` });
           saveSettings();
           continue;
         }
