@@ -641,11 +641,9 @@ async function startBot(phone) {
         const [groupId, targetGroup] = match;
         console.log("Automatic photo destination:", targetGroup.subject, groupId);
         const batch=photoPool.slice(0,10);
-        const chosen=[];
-        for(let i=0;i<10;i++){
-          const index=Math.floor(Math.random()*available.length);
-          chosen.push(available.splice(index,1)[0]);
-        }
+        // Preserve the user's numbered order: 01 -> photo 1, 02 -> photo 2, etc.
+        // Do not randomize captions; send one image per WhatsApp message below.
+        const chosen=available.slice(0,10);
         const prepared=batch.map((filename,i)=>{
           const filePath=path.join("./shayari_photos",filename);
           if(!fs.existsSync(filePath))throw new Error("Saved photo file is missing: "+filename);
