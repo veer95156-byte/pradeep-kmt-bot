@@ -334,8 +334,10 @@ async function startBot(phone) {
       if (!jid || jid === "status@broadcast") continue;
       const text = messageText(msg.message);
       const sender = msg.key.participant || (msg.key.fromMe ? sock.user?.id : jid);
-      if (text && await handleMediaRequest(jid,sender,text)) continue;
-      if (!jid.endsWith("@g.us")) continue;
+      if (!jid.endsWith("@g.us")) {
+        if (text && await handleMediaRequest(jid,sender,text)) continue;
+        continue;
+      }
       const command = text.toLowerCase();
       try {
         const metadata = await sock.groupMetadata(jid);
