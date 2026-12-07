@@ -313,16 +313,28 @@ async function startBot(phone) {
         const output = path.join(dir, mode === "audio" ? "audio.%(ext)s" : "video.%(ext)s");
         const args = ["--no-playlist","--no-warnings","--no-progress","--max-filesize","45M","--restrict-filenames","-o",output];
         if (mode === "audio") args.push("-x","--audio-format","mp3","--audio-quality","5");
-        else args.push("-f","best","--recode-video","mp4");
+        else args.push("-f","best");
         const downloadUrl = await resolvePinterestShortUrl(pending.url);
         args.push(downloadUrl);
         await execFileAsync("yt-dlp",args,{timeout:240000,maxBuffer:2*1024*1024});
         const files = await fs.promises.readdir(dir);
-        const file = files.find(name => /\.(mp3|mp4|m4a|webm|mkv)$/i.test(name));
+        const candidates = files.filter(name => /\.(mp3|mp4|m4a|webm|mkv)$/i.test(name));
+        const file = mode === "audio"
+          ? (candidates.find(name => /\.mp3$/i.test(name)) || candidates[0])
+          : (candidates.find(name => /\.mp4$/i.test(name)) || candidates.find(name => /\.(mkv|webm|m4a)$/i.test(name)) || candidates[0]);
         if (!file) throw new Error("Downloaded file was not found");
-        const fullPath = path.join(dir,file);
+        let fullPath = path.join(dir,file);
+        if (mode === "video" && !/\.mp4$/i.test(file)) {
+          const convertedPath = path.join(dir,"PRADEEP-Video.mp4");
+          await execFileAsync("ffmpeg",["-y","-i",fullPath,"-map","0:v:0","-map","0:a?","-c:v","libx264","-preset","veryfast","-pix_fmt","yuv420p","-c:a","aac","-movflags","+faststart",convertedPath],{timeout:180000,maxBuffer:2*1024*1024});
+          fullPath = convertedPath;
+        } else if (mode === "video") {
+          const convertedPath = path.join(dir,"PRADEEP-Video.mp4");
+          await execFileAsync("ffmpeg",["-y","-i",fullPath,"-map","0:v:0","-map","0:a?","-c:v","libx264","-preset","veryfast","-pix_fmt","yuv420p","-c:a","aac","-movflags","+faststart",convertedPath],{timeout:180000,maxBuffer:2*1024*1024});
+          fullPath = convertedPath;
+        }
         const stat = await fs.promises.stat(fullPath);
-        if (stat.size > 45*1024*1024) throw new Error("File is larger than WhatsApp upload limit");
+        if (stat.size > 45*1024*1024) throw new Error("Converted file is larger than WhatsApp upload limit");
         const buffer = await fs.promises.readFile(fullPath);
         if (mode === "audio") await sock.sendMessage(chatId,{audio:buffer,mimetype:"audio/mpeg",fileName:"PRADEEP-Audio.mp3"});
         else await sock.sendMessage(chatId,{video:buffer,mimetype:"video/mp4",fileName:"PRADEEP-Video.mp4"});
