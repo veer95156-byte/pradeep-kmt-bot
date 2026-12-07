@@ -119,11 +119,9 @@ async function warnAllGroupMembers(groupId, templateKey = "reminder") {
   if (!activeSocket || connectionStatus !== "connected") throw new Error("Bot is not connected");
   if (typeof groupId !== "string" || !groupId.endsWith("@g.us")) throw new Error("Select a valid group");
   const metadata = await activeSocket.groupMetadata(groupId);
-  const mentions = metadata.participants.map(p => p.phoneNumber || p.id || p.jid).filter(Boolean).map(jidNormalizedUser);
-  const tags = mentions.map(id => "@" + id.split("@")[0].split(":")[0]);
-  const text = "📢 GROUP ANNOUNCEMENT\n\n" + tags.join(" ") + "\n\n" + getWarningText("group", templateKey) + "\n\n— PRADEEP KMT BOT";
-  await activeSocket.sendMessage(groupId, { text, mentions });
-  return mentions.length;
+  const text = "📢 GROUP ANNOUNCEMENT\n\n@all\n\n" + getWarningText("group", templateKey) + "\n\n— PRADEEP KMT BOT";
+  await activeSocket.sendMessage(groupId, { text, mentionAll: true });
+  return metadata.participants.length;
 }
 async function warnInactiveMembers(groupId, memberIds, templateKey = "reminder") {
   if (!activeSocket || connectionStatus !== "connected") throw new Error("Bot is not connected");
