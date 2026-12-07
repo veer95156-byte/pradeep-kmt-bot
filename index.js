@@ -406,9 +406,60 @@ async function startBot(phone) {
       ]
     }
   };
+  function buildExtraCaptions(kind, theme) {
+    if (kind === "shayari") {
+      const lines = {
+        nature: [
+          ["सुबह की हवा में एक अलग-सी ताज़गी है 🌿", "ढलती शाम भी आज कुछ कह रही है 🌅", "खुला आसमान मन को हल्का कर जाता है ☁️"],
+          ["पेड़ों के बीच थोड़ा वक्त बिताया कीजिए 🍃", "कभी खुद के साथ भी बैठा कीजिए 🌱", "कुदरत के रंग रोज़ नया सुकून देते हैं 🌼"],
+          ["हर मौसम का अपना एक अंदाज़ होता है 🌦️", "हर नज़ारे में एक छोटी-सी कहानी है 🌳", "सुकून अक्सर छोटी बातों में मिल जाता है 🤍"],
+          ["हवा चली तो कुछ पुरानी बातें याद आईं 🍂", "आज फिज़ा में कुछ अपनापन-सा लगा 🌸", "ये नज़ारा देर तक याद रहने वाला है ✨"]
+        ],
+        love: [
+          ["कुछ लोग बिना वजह भी खास लगते हैं ❤️", "किसी की हँसी दिन बना देती है 😊", "सच्चे एहसास शोर नहीं करते 💞"],
+          ["बात छोटी हो, एहसास सच्चा होना चाहिए 🌹", "रिश्तों में थोड़ा अपनापन ज़रूरी है 🫶", "दिल से निभाई बात हमेशा याद रहती है ❤️"],
+          ["मुस्कान की वजह बनना भी खूबसूरत है ✨", "किसी का ख्याल रखना भी मोहब्बत है 🌷", "पास होना ही नहीं, समझना भी ज़रूरी है 🤍"]
+        ],
+        sad: [
+          ["कुछ बातें दिल में ही रह जाती हैं 🌙", "हर मुस्कान के पीछे खुशी हो, ज़रूरी नहीं 🥀", "वक्त बहुत कुछ सिखा जाता है 🍂"],
+          ["कभी-कभी खामोशी बेहतर जवाब होती है 🤍", "कुछ यादें मौसम की तरह लौट आती हैं 🌧️", "हर एहसास को शब्द मिलें, ज़रूरी नहीं 💭"],
+          ["जो पल बीत गए, वो याद बनकर रहते हैं 🍁", "दिल की बातें हर किसी से कही नहीं जातीं 🌙", "धीरे-धीरे हर बात समझ आने लगती है ✨"]
+        ],
+        attitude: [
+          ["अपनी राह खुद चुनना अच्छा लगता है 😎", "हर बात पर जवाब देना ज़रूरी नहीं 🔥", "काम ऐसा हो कि पहचान खुद बने 👑"],
+          ["सादगी भी अपना अलग रुतबा रखती है 💯", "इज़्ज़त देना जानते हैं, लेना भी 😌", "अपना अंदाज़ ही अपनी पहचान है ✨"]
+        ],
+        general: [
+          ["आज का दिन अपने नाम कीजिए 😊", "छोटी खुशियों को हल्के में मत लीजिए 🌸", "जो पास है, उसकी कद्र कीजिए ❤️"],
+          ["हर दिन कुछ नया सिखा जाता है 🌿", "अच्छे लम्हों को खुलकर जी लिया कीजिए ✨", "ज़िंदगी का मज़ा सफर में भी है 🍃"],
+          ["मुस्कुराने की वजह खुद ढूँढ लिया कीजिए 😊", "उम्मीद का दिया जलाए रखिए 🌼", "अच्छा वक्त छोटी बातों से बनता है 🤍"],
+          ["रास्ते बदलें तो नज़रिये भी बदलते हैं 🌤️", "थोड़ा ठहरना भी कभी ज़रूरी होता है 🍀", "हर दिन को एक नया मौका समझिए 💛"]
+        ]
+      };
+      return (lines[theme] || lines.general).map(set => set.join("\n"));
+    }
+    const jokeSets = [
+      ["दोस्त बोला, आजकल बड़े शांत रहते हो।", "मैंने कहा, फोन की बैटरी और मेरी हिम्मत दोनों लो हैं। 😂"],
+      ["मम्मी ने पूछा, पढ़ाई कैसी चल रही है?", "मैंने कहा, किताबें तो खुली हैं… अब उनसे बात भी शुरू करनी है। 😅"],
+      ["दोस्त ने कहा, तू इतना खुश कैसे रहता है?", "मैंने कहा, परेशानियाँ भी सोचती होंगी इसे बाद में देखते हैं। 🤣"],
+      ["दुकानदार बोला, कुछ और दिखाऊँ?", "मैंने कहा, पहले जो लिया है उसका बिल देखकर संभल तो जाऊँ। 😂"],
+      ["आज अलार्म से पक्का वादा किया था कि जल्दी उठूँगा।", "अलार्म बजा तो मैंने उसे ही snooze करके समझा दिया। 😴"],
+      ["दोस्त बोला, तेरे प्लान का क्या हुआ?", "मैंने कहा, प्लान तैयार है… बस उस पर काम करने का प्लान बनाना है। 🤭"],
+      ["घर से आवाज़ आई, फोन छोड़कर थोड़ा बाहर भी देखो।", "मैंने खिड़की खोली और कहा, देखा… मौसम भी ऑनलाइन है। 😂"],
+      ["किसी ने पूछा, इतना सोचते क्यों हो?", "मैंने कहा, दिमाग खाली छोड़ दूँ तो खुद ही मीटिंग बुला लेता है। 😄"]
+    ];
+    return jokeSets.map(pair => pair.join("\n"));
+  }
   function pickLocalCaption(kind, theme) {
-    const pool = localCaptionPools[kind]?.[theme] || localCaptionPools[kind]?.general || [];
-    return pool[Math.floor(Math.random() * pool.length)] || "आज का पल अपने आप में खास है 😊✨";
+    const pool = [...(localCaptionPools[kind]?.[theme] || localCaptionPools[kind]?.general || []), ...buildExtraCaptions(kind, theme)];
+    const globalSettings = settings.__global ||= {};
+    globalSettings.usedPhotoCaptions ||= [];
+    const available = pool.filter(caption => !globalSettings.usedPhotoCaptions.includes(caption));
+    if (!available.length) return null;
+    const chosen = available[Math.floor(Math.random() * available.length)];
+    globalSettings.usedPhotoCaptions.push(chosen);
+    saveSettings();
+    return chosen;
   }
   function getImageMessage(message){let m=message;while(m?.ephemeralMessage?.message)m=m.ephemeralMessage.message;while(m?.viewOnceMessage?.message)m=m.viewOnceMessage.message;return m?.imageMessage||null;}
   async function handlePhotoCaptionMessage(msg,jid,sender,incomingText){
@@ -421,8 +472,9 @@ async function startBot(phone) {
     try{
       const buffer=await downloadMediaMessage(msg,"buffer",{},{logger:pino({level:"silent"}),reuploadRequest:sock.updateMediaMessage});
       if(!Buffer.isBuffer(buffer)||buffer.length>12*1024*1024){await sock.sendMessage(jid,{text:"फोटो 12 MB से कम होनी चाहिए।"});return true;}
-      const generated=pickLocalCaption(kind,theme)+"\n\n\nPRADEEP KMT";
-      const caption=generated.split(/\r?\n/).map(line=>line.trim()?"*"+line.replace(/\*/g,"").trim()+"*":"").join("\n");
+      const generated=pickLocalCaption(kind,theme);
+      if(!generated){await sock.sendMessage(jid,{text:"इस कैटेगरी के सभी सेव कैप्शन इस्तेमाल हो चुके हैं। नया संग्रह जोड़ने के बाद ही बिना रिपीट किए आगे भेज पाऊँगा।"});return true;}
+      const caption=generated.split(/\r?\n/).map(line=>line.trim()?"*"+line.replace(/\*/g,"").trim()+"*":"").join("\n")+"\n\n\nPRADEEP KMT";
       await sock.sendMessage(jid,{image:buffer,caption});
     }catch(e){
       console.error("Photo caption reply failed:",e.message);
