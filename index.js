@@ -1,3 +1,5 @@
+import "dotenv/config";
+import { startDashboard } from "./dashboard.js";
 import makeWASocket, {
   DisconnectReason,
   useMultiFileAuthState,
@@ -11,6 +13,7 @@ import { stdin as input, stdout as output } from "node:process";
 const AUTH_DIR = "./auth_info";
 const SETTINGS_PATH = "./settings.json";
 const rl = readline.createInterface({ input, output });
+let connectionStatus = "starting";
 
 function loadSettings() {
   try {
@@ -22,6 +25,11 @@ function loadSettings() {
 let settings = loadSettings();
 function saveSettings() {
   fs.writeFileSync(SETTINGS_PATH, JSON.stringify(settings, null, 2));
+}
+function updateSetting(id, key, value) {
+  settings[id] ??= { antilink: false, welcome: false };
+  settings[id][key] = value;
+  saveSettings();
 }
 function messageText(message) {
   let m = message;
@@ -68,9 +76,20 @@ async function startBot(phone) {
 
   sock.ev.on("connection.update", async ({ connection, lastDisconnect }) => {
     if (connection === "open") {
+      connectionStatus = "connected";
       console.log("PRADEEP KMT BOT connected successfully.");
+      try {
+        const groups = await sock.groupFetchAllParticipating();
+        for (const [id, group] of Object.entries(groups)) {
+          settings[id] ??= { antilink: false, welcome: false };
+          settings[id].name = group.subject || settings[id].name || id;
+        }
+        saveSettings();
+      } catch (error) { console.error("Could not load group list:", error.message); }
     }
+    if (connection === "connecting") connectionStatus = "connecting";
     if (connection === "close") {
+      connectionStatus = "disconnected";
       const status = lastDisconnect?.error?.output?.statusCode;
       if (status !== DisconnectReason.loggedOut) {
         console.log("Connection closed. Reconnecting...");
@@ -114,6 +133,7 @@ async function startBot(phone) {
         });
         const senderIsAdmin = isAdmin(senderInfo);
         settings[jid] ??= { antilink: false, welcome: false };
+        settings[jid].name = metadata.subject || settings[jid].name || jid;
         const group = settings[jid];
 
         const parts = command.split(/\s+/);
@@ -188,6 +208,11 @@ async function startBot(phone) {
 }
 
 try {
+  await startDashboard({
+    getStatus: () => ({ connected: connectionStatus === "connected", status: connectionStatus }),
+    getSettings: () => settings,
+    updateSetting
+  });
   const phone = await chooseAccount();
   rl.close();
   await startBot(phone);
