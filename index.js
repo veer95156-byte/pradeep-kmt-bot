@@ -115,7 +115,7 @@ async function startBot(phone) {
         settings[jid] ??= { antilink: false, welcome: false };
         const group = settings[jid];
 
-        const parts = command.split(/\\s+/);
+        const parts = command.split(/\s+/);
         const feature = parts[0];
         const action = parts[1];
         if (["antilink", "welcome"].includes(feature)) {
@@ -138,8 +138,22 @@ async function startBot(phone) {
         if (group.antilink && hasLink && !senderIsAdmin) {
           try {
             await sock.sendMessage(jid, { delete: msg.key });
-          } catch {
-            await sock.sendMessage(jid, { text: "A link was detected. Please do not share links in this group." });
+          } catch (error) {
+            console.error("Could not delete link message:", error.message);
+          }
+          const taggedSender = senderInfo?.id || senderInfo?.jid || sender;
+          if (taggedSender) {
+            await sock.sendMessage(jid, {
+              text: `⚠️ चेतावनी
+
+@\u200e${taggedSender.split("@")[0].split(":")[0]}, समूह में किसी भी प्रकार का लिंक साझा करना मना है।
+कृपया आगे से समूह में लिंक न भेजें।
+
+यदि आपने दोबारा लिंक साझा किया, तो आपको समूह से हटा दिया जाएगा और फिर दोबारा समूह में नहीं जोड़ा जाएगा।
+
+कृपया समूह के नियमों का पालन करें।`,
+              mentions: [taggedSender]
+            });
           }
         }
       } catch (error) {
