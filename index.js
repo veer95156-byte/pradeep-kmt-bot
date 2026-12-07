@@ -87,7 +87,10 @@ async function removeInactiveMembers(groupId, memberIds) {
   if (valid.length !== memberIds.length) throw new Error("Some selected members are no longer inactive for 30 hours");
   const result = await activeSocket.groupParticipantsUpdate(groupId, valid, "remove");
   const group = settings[groupId] || {};
-  group.inactiveWarnings ||= {};\n  for (const id of valid) delete group.inactiveWarnings[jidNormalizedUser(id)];
+  group.inactiveWarnings = group.inactiveWarnings || {};
+  for (const id of valid) {
+    delete group.inactiveWarnings[jidNormalizedUser(id)];
+  }
   saveSettings();
   return result;
 }
