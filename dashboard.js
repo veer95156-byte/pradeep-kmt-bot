@@ -2,6 +2,7 @@ import http from "node:http";
 import crypto from "node:crypto";
 import fs from "node:fs";
 const sessions = new Map();
+const loginAttempts = new Map();
 const page = fs.readFileSync(new URL("./dashboard.html", import.meta.url), "utf8");
 const hash = (p,s) => crypto.scryptSync(p,s,64).toString("hex");
 const equal = (a,b) => { const x=Buffer.from(a), y=Buffer.from(b); return x.length===y.length && crypto.timingSafeEqual(x,y); };
@@ -18,7 +19,7 @@ export async function startDashboard({getStatus,getSettings,updateSetting}){
   if(req.method==="GET"&&url.pathname==="/")return send(res,200,page,"text/html; charset=utf-8",{"Content-Security-Policy":"default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"});
   if(req.method==="GET"&&url.pathname==="/api/state"){if(!authed)return send(res,401,{error:"Unauthorized"});let s=getSettings();let groups=Object.entries(s).filter(([id,v])=>id.endsWith("@g.us")&&v).map(([id,v])=>({id,name:v.name||id,antilink:!!v.antilink,welcome:!!v.welcome}));return send(res,200,{...getStatus(),groups});}
   if(req.method==="POST"&&url.pathname.startsWith("/api/")){if(!req.headers["x-panel-request"])return send(res,403,{error:"Blocked"});let b;try{b=await body(req)}catch{return send(res,400,{error:"Invalid request"})}
-   if(url.pathname==="/api/login"){if(typeof b.password!=="string"||!equal(hash(b.password,salt),digest))return send(res,401,{error:"Incorrect password"});let token=crypto.randomBytes(32).toString("hex");sessions.set(token,Date.now()+43200000);return send(res,200,{ok:true},"application/json; charset=utf-8",{"Set-Cookie":"owner_session="+token+"; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=43200"});}
+   if(url.pathname==="/api/login"){const ip=req.socket.remoteAddress||"unknown";const now=Date.now();const a=loginAttempts.get(ip)||{count:0,until:0};if(a.until>now)return send(res,429,{error:"Too many attempts. Wait 10 minutes."});if(typeof b.password!=="string"||!equal(hash(b.password,salt),digest)){a.count++;if(a.count>=5){a.count=0;a.until=now+600000;}loginAttempts.set(ip,a);return send(res,401,{error:"Incorrect password"});}loginAttempts.delete(ip);let token=crypto.randomBytes(32).toString("hex");sessions.set(token,Date.now()+43200000);return send(res,200,{ok:true},"application/json; charset=utf-8",{"Set-Cookie":"owner_session="+token+"; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=43200"});}
    if(!authed)return send(res,401,{error:"Unauthorized"});
    if(url.pathname==="/api/logout"){sessions.delete(sid);return send(res,200,{ok:true},"application/json; charset=utf-8",{"Set-Cookie":"owner_session=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0"});}
    if(url.pathname==="/api/setting"){if(typeof b.id!=="string"||!b.id.endsWith("@g.us")||!["antilink","welcome"].includes(b.key)||typeof b.value!=="boolean")return send(res,400,{error:"Invalid setting"});updateSetting(b.id,b.key,b.value);return send(res,200,{ok:true});}
