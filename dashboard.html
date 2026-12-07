@@ -22,6 +22,52 @@ button{padding:11px 15px;border:1px solid #ffffff3d;border-radius:12px;backgroun
 @keyframes floatGlow{from{transform:translate3d(-10px,-15px,0) scale(.9)}to{transform:translate3d(35px,35px,0) scale(1.12)}}
 @media(max-width:1050px){.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.content-grid{grid-template-columns:1fr}}
 @media(max-width:720px){body{padding:12px}.app-shell{grid-template-columns:1fr;gap:12px}.sidebar{position:relative;top:auto;min-height:auto;padding:13px;gap:8px}.brand{padding:4px 6px 10px}.nav{display:flex;overflow-x:auto;padding-bottom:3px}.nav a{white-space:nowrap;padding:10px 12px}.sidebar-foot{display:none}.topbar{align-items:flex-start;flex-direction:column;margin:8px 0 16px}.topbar h1{font-size:23px}.top-actions{width:100%;flex-wrap:wrap}.stat-grid{gap:9px}.stat{padding:14px;min-height:112px}.stat-value{font-size:24px}.glass-panel{padding:15px}.row{align-items:flex-start}}
+
+/* Mobile fit: prevent horizontal overflow and eliminate pinch-to-read */
+html{width:100%;max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{width:100%;max-width:100%;min-width:0;padding:clamp(8px,2.5vw,22px);overflow-x:hidden}
+.app-shell,.main,.content-grid,.sidebar,.glass-panel,.stat-grid,.stat{min-width:0;max-width:100%}
+.app-shell{width:100%}
+.content-grid>*{min-width:0}
+.glass-panel,.stat,.group,.member{overflow-wrap:anywhere}
+button,input,select{font:inherit;max-width:100%}
+button{white-space:normal;line-height:1.35}
+input,select{min-width:0}
+@media(max-width:720px){
+ body{padding:8px}
+ .app-shell{display:flex;flex-direction:column;width:100%;gap:10px}
+ .sidebar,.main{width:100%;min-width:0}
+ .sidebar{padding:11px;border-radius:18px}
+ .nav{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+ .topbar{width:100%;min-width:0;gap:10px}
+ .top-actions{display:grid;grid-template-columns:minmax(0,1fr) auto auto;width:100%;gap:6px}
+ .top-actions select{grid-column:1/-1;width:100%}
+ .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .stat{padding:12px;min-height:100px}
+ .stat-value{font-size:clamp(19px,6vw,25px);overflow-wrap:anywhere}
+ .content-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+ .glass-panel{padding:12px;margin-bottom:10px;border-radius:18px}
+ .section-title{flex-wrap:wrap;align-items:flex-start}
+ .section-title h2{font-size:16px}
+ .section-group-select{width:100%!important}
+ .row{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+ .row>div{display:flex;flex-wrap:wrap;gap:5px}
+ .member{gap:8px;padding:11px}
+ .member label{min-width:0;overflow-wrap:anywhere}
+ .member label span{min-width:0;overflow-wrap:anywhere}
+ .member button{flex:0 1 auto}
+ button{padding:10px 12px;font-size:12px}
+ #login{width:100%;max-width:440px;margin:8vh auto;padding:22px}
+}
+@media(max-width:380px){
+ .stat-grid{grid-template-columns:minmax(0,1fr)}
+ .top-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .top-actions select{grid-column:1/-1}
+ .top-actions button{width:100%;margin:0}
+ .row>div{width:100%}
+ .row>div button{flex:1 1 auto}
+}
+
  .section-group-select{display:block!important;min-height:48px!important;background:rgba(20,31,89,.82)!important;border:1px solid rgba(255,255,255,.48)!important;color:#fff!important}.section-group-select option{background:#202b70;color:#fff}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style></head><body>
 <section id="login" class="glass"><div class="brand"><span class="brand-mark">✦</span>PRADEEP KMT BOT</div><p>Owner Login · Secure Dashboard</p><form id="form"><input id="pw" type="password" placeholder="Owner password" required><button>Login</button><p id="err" class="err"></p></form><p class="muted">Private owner access only.</p></section>
