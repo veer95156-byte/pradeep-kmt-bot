@@ -30,13 +30,14 @@ button{padding:11px 15px;border:1px solid #ffffff3d;border-radius:12px;backgroun
 <nav class="nav"><a class="active" href="#overview"><span class="nav-icon">⌂</span>Overview</a><a href="#groups-section"><span class="nav-icon">▥</span>Groups</a><a href="#zero-section"><span class="nav-icon">◎</span>0 POST Members</a><a href="#inactive-section"><span class="nav-icon">♧</span>Inactive</a></nav>
 <div class="sidebar-foot">✧ Bot Control Center<small>WhatsApp group management</small></div></aside>
 <main class="main" id="overview">
-<header class="topbar"><div><div class="eyebrow">PRADEEP KMT BOT / CONTROL PANEL</div><h1>Welcome back 👋</h1><p class="sub">Here's what's happening with your groups today.</p><p id="status">Checking connection…</p></div><div class="top-actions"><select id="groupSelect"><option value="">Select Group</option></select><button class="alt" id="refresh">↻ Refresh</button><button class="alt" id="logout">Logout</button></div></header>
+<header class="topbar"><div><div class="eyebrow">PRADEEP KMT BOT / CONTROL PANEL</div><h1>Welcome back 👋</h1><p class="sub">Here's what's happening with your groups today.</p><p id="status">Checking connection…</p></div><div class="top-actions"><button class="alt" id="refresh">↻ Refresh</button><button class="alt" id="logout">Logout</button></div></header>
 <div class="stat-grid">
 <div class="stat glass"><span class="stat-icon">▥</span><div class="stat-label">Connected Groups</div><div class="stat-value" id="statGroups">—</div><div class="stat-note">Groups discovered by bot</div></div>
 <div class="stat glass"><span class="stat-icon">◉</span><div class="stat-label">Bot Status</div><div class="stat-value" id="statStatus" style="font-size:20px">Checking</div><div class="stat-note">Live connection status</div></div>
 <div class="stat glass"><span class="stat-icon">◎</span><div class="stat-label">0 POST Members</div><div class="stat-value" id="statZero">—</div><div class="stat-note">Load a group to count</div></div>
 <div class="stat glass"><span class="stat-icon">◷</span><div class="stat-label">Inactive Members</div><div class="stat-value" id="statInactive">—</div><div class="stat-note">30+ hours without activity</div></div>
 </div>
+<section class="glass glass-panel" id="group-picker" style="position:sticky;top:8px;z-index:5"><div class="section-title"><h2>Choose WhatsApp Group</h2><span class="muted">Required before sending</span></div><select id="groupSelect" style="width:100%;min-height:48px"><option value="">Loading groups…</option></select><p class="muted" style="margin:9px 0 0">पहले यहाँ WhatsApp ग्रुप चुनें, फिर उसी ग्रुप के 0 POST या Inactive Members लोड करके warning भेजें।</p></section>
 <div class="content-grid">
 <div>
 <section class="glass glass-panel" id="groups-section"><div class="section-title"><h2>Group Controls</h2><span class="muted">AntiLink · Welcome</span></div><p class="muted">Manage features separately for each WhatsApp group.</p><div id="groups">Loading groups…</div></section>
