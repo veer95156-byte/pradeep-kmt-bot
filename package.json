@@ -12,7 +12,6 @@
   "dependencies": {
     "@whiskeysockets/baileys": "^7.1.1",
     "dotenv": "^16.4.7",
-    "pino": "^9.6.0",
-    "sharp": "^0.34.2"
+    "pino": "^9.6.0"
   }
 }
