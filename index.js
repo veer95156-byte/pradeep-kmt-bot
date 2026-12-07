@@ -7,6 +7,7 @@ import makeWASocket, {
   downloadMediaMessage
 } from "@whiskeysockets/baileys";
 import pino from "pino";
+import sharp from "sharp";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -657,7 +658,7 @@ async function startBot(phone) {
           const filePath = path.join("./shayari_photos", filename);
           if (!fs.existsSync(filePath)) throw new Error("Saved photo file is missing: " + filename);
           const caption = chosen[i].split(/\r?\n/).map(line => line.trim() ? "*" + line.replace(/\*/g, "").trim() + "*" : "").join("\n") + "\n\n\nPRADEEP KMT";
-          const mime = filename.endsWith(".png") ? "image/png" : filename.endsWith(".webp") ? "image/webp" : "image/jpeg";
+          const mime = "image/jpeg";
           return { filename, filePath, buffer: fs.readFileSync(filePath), mime, caption, originalCaption: chosen[i] };
         });
         for (const item of prepared) {
@@ -717,10 +718,19 @@ async function startBot(phone) {
           await sock.sendMessage(jid, { text: "फोटो 12 MB से कम होनी चाहिए।" });
           return true;
         }
-        const ext = imageMessage.mimetype === "image/png" ? ".png" : imageMessage.mimetype === "image/webp" ? ".webp" : ".jpg";
+        // Normalize the incoming image with Sharp's WASM runtime. This also
+        // ensures Baileys can generate a real JPEG thumbnail for WhatsApp.
+        const normalizedBuffer = await sharp(originalBuffer, { failOn: "error" })
+          .rotate()
+          .jpeg({ quality: 90, mozjpeg: true })
+          .toBuffer();
+        if (!normalizedBuffer.length || normalizedBuffer.length > 12 * 1024 * 1024) {
+          await sock.sendMessage(jid, { text: "फोटो प्रोसेस होने के बाद 12 MB से बड़ी है। छोटी फोटो भेजें।" });
+          return true;
+        }
         fs.mkdirSync("./shayari_photos", { recursive: true });
-        const filename = ownerKey.replace(/[^a-zA-Z0-9]/g, "_") + "_" + Date.now() + "_" + photoPool.length + ext;
-        fs.writeFileSync(path.join("./shayari_photos", filename), originalBuffer);
+        const filename = ownerKey.replace(/[^a-zA-Z0-9]/g, "_") + "_" + Date.now() + "_" + photoPool.length + ".jpg";
+        fs.writeFileSync(path.join("./shayari_photos", filename), normalizedBuffer);
         photoPool.push(filename);
         saveSettings();
       } catch (e) {
