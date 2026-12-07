@@ -81,16 +81,18 @@ async function startBot(phone) {
   });
 
   if (!state.creds.registered && phone) {
-    try {
-      const code = await sock.requestPairingCode(phone);
-      console.log("\n================================");
-      console.log("PRADEEP KMT BOT PAIRING CODE:", code);
-      console.log("On that phone: WhatsApp > Linked devices > Link with phone number.");
-      console.log("Keep this code private. It authorizes access to that WhatsApp account.");
-      console.log("================================\n");
-    } catch (error) {
-      console.error("Could not generate pairing code:", error.message);
-    }
+    setTimeout(async () => {
+      try {
+        const code = await sock.requestPairingCode(phone);
+        console.log("\n================================");
+        console.log("PRADEEP KMT BOT PAIRING CODE:", code);
+        console.log("On that phone: WhatsApp > Linked devices > Link with phone number.");
+        console.log("Keep this code private. It authorizes access to that WhatsApp account.");
+        console.log("================================\n");
+      } catch (error) {
+        console.error("Could not generate pairing code:", error.message);
+      }
+    }, 3000);
   }
 
   sock.ev.on("messages.upsert", async ({ messages, type }) => {
