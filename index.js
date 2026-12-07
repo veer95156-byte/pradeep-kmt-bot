@@ -314,8 +314,9 @@ async function startBot(phone) {
         const args = ["--no-playlist","--no-warnings","--no-progress","--max-filesize","45M","--restrict-filenames","-o",output];
         if (mode === "audio") args.push("-x","--audio-format","mp3","--audio-quality","5");
         else args.push("-f","bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/b","--merge-output-format","mp4");
-        args.push(pending.url);
-        await execFileAsync("yt-dlp",args,{timeout:180000,maxBuffer:2*1024*1024});
+        const downloadUrl = await resolvePinterestShortUrl(pending.url);
+        args.push(downloadUrl);
+        await execFileAsync("yt-dlp",args,{timeout:240000,maxBuffer:2*1024*1024});
         const files = await fs.promises.readdir(dir);
         const file = files.find(name => /\.(mp3|mp4|m4a|webm|mkv)$/i.test(name));
         if (!file) throw new Error("Downloaded file was not found");
@@ -326,8 +327,9 @@ async function startBot(phone) {
         if (mode === "audio") await sock.sendMessage(chatId,{audio:buffer,mimetype:"audio/mpeg",fileName:"PRADEEP-Audio.mp3"});
         else await sock.sendMessage(chatId,{video:buffer,mimetype:"video/mp4",fileName:"PRADEEP-Video.mp4"});
       } catch (error) {
-        console.error("Media download failed:",error.stderr||error.message);
-        await sock.sendMessage(chatId,{text:"❌ डाउनलोड नहीं हो पाया। यह लिंक समर्थित न हो, निजी/प्रतिबंधित हो, या yt-dlp/ffmpeg उपलब्ध न हो। केवल अपने या डाउनलोड की अनुमति वाले सार्वजनिक वीडियो इस्तेमाल करें।"});
+        const detail = String(error.stderr || error.message || "Unknown error").split("\n").filter(Boolean).slice(-3).join("\n").slice(0,700);
+        console.error("Media download failed:", detail);
+        await sock.sendMessage(chatId,{text:"❌ डाउनलोड नहीं हो पाया। तकनीकी कारण:\n" + detail + "\nकेवल अपने या डाउनलोड की अनुमति वाले सार्वजनिक कंटेंट का उपयोग करें।"});
       } finally {
         mediaBusy.delete(key);
         await fs.promises.rm(dir,{recursive:true,force:true}).catch(()=>{});
