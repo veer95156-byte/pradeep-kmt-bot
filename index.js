@@ -7,7 +7,6 @@ import makeWASocket, {
   downloadMediaMessage
 } from "@whiskeysockets/baileys";
 import pino from "pino";
-import sharp from "sharp";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -718,19 +717,11 @@ async function startBot(phone) {
           await sock.sendMessage(jid, { text: "फोटो 12 MB से कम होनी चाहिए।" });
           return true;
         }
-        // Normalize the incoming image with Sharp's WASM runtime. This also
-        // ensures Baileys can generate a real JPEG thumbnail for WhatsApp.
-        const normalizedBuffer = await sharp(originalBuffer, { failOn: "error" })
-          .rotate()
-          .jpeg({ quality: 90, mozjpeg: true })
-          .toBuffer();
-        if (!normalizedBuffer.length || normalizedBuffer.length > 12 * 1024 * 1024) {
-          await sock.sendMessage(jid, { text: "फोटो प्रोसेस होने के बाद 12 MB से बड़ी है। छोटी फोटो भेजें।" });
-          return true;
-        }
+        // Keep the original image bytes and extension; do not require native image libraries on Android.
+        const ext = imageMessage.mimetype === "image/png" ? ".png" : imageMessage.mimetype === "image/webp" ? ".webp" : ".jpg";
         fs.mkdirSync("./shayari_photos", { recursive: true });
-        const filename = ownerKey.replace(/[^a-zA-Z0-9]/g, "_") + "_" + Date.now() + "_" + photoPool.length + ".jpg";
-        fs.writeFileSync(path.join("./shayari_photos", filename), normalizedBuffer);
+        const filename = ownerKey.replace(/[^a-zA-Z0-9]/g, "_") + "_" + Date.now() + "_" + photoPool.length + ext;
+        fs.writeFileSync(path.join("./shayari_photos", filename), originalBuffer);
         photoPool.push(filename);
         saveSettings();
       } catch (e) {
