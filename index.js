@@ -38,6 +38,17 @@ function updateSetting(id, key, value) {
   settings[id][key] = value;
   saveSettings();
 }
+function getMediaAccess() {
+  settings.__global ??= {};
+  settings.__global.mediaAccess ??= { publicEnabled: false, ownerEnabled: true };
+  return settings.__global.mediaAccess;
+}
+function updateMediaAccess(key, value) {
+  if (!["publicEnabled", "ownerEnabled"].includes(key) || typeof value !== "boolean") throw new Error("Invalid media access setting");
+  const access = getMediaAccess();
+  access[key] = value;
+  saveSettings();
+}
 async function getGroups() {
   if (!activeSocket || connectionStatus !== "connected") return [];
   const groups = await activeSocket.groupFetchAllParticipating();
@@ -365,7 +376,9 @@ async function startBot(phone) {
       const text = messageText(msg.message);
       const sender = msg.key.participant || (msg.key.fromMe ? sock.user?.id : jid);
       if (!jid.endsWith("@g.us")) {
-        if (text && await handleMediaRequest(jid,sender,text)) continue;
+        const mediaAccess = getMediaAccess();
+        const mediaAllowed = mediaAccess.publicEnabled || (msg.key.fromMe && mediaAccess.ownerEnabled);
+        if (text && mediaAllowed && await handleMediaRequest(jid,sender,text)) continue;
         continue;
       }
       const command = text.toLowerCase();
@@ -377,7 +390,9 @@ async function startBot(phone) {
           return ids.some(id => jidNormalizedUser(id) === normalizedSender);
         });
         const senderIsAdmin = isAdmin(senderInfo);
-        if (text && senderIsAdmin && await handleMediaRequest(jid,sender,text)) continue;
+        const mediaAccess = getMediaAccess();
+        const mediaAllowed = mediaAccess.publicEnabled || (msg.key.fromMe && mediaAccess.ownerEnabled);
+        if (text && senderIsAdmin && mediaAllowed && await handleMediaRequest(jid,sender,text)) continue;
         settings[jid] ??= { antilink: false, welcome: false };
         settings[jid].name = metadata.subject || settings[jid].name || jid;
         const group = settings[jid];
@@ -474,6 +489,8 @@ try {
   await startDashboard({
     getStatus: () => ({ connected: connectionStatus === "connected", status: connectionStatus }),
     getSettings: () => settings,
+    getMediaAccess,
+    updateMediaAccess,
     getGroups,
     updateSetting,
     getInactiveMembers,
