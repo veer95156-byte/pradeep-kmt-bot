@@ -635,7 +635,7 @@ async function startBot(phone) {
         }
         const groups = await sock.groupFetchAllParticipating();
         const normalizeGroupName = value => String(value || "").normalize("NFKC").toLocaleLowerCase("hi")
-          .replace(/[\\p{M}\\p{Cf}\\s\\p{P}\\p{S}]/gu, "");
+          .replace(/[\p{M}\p{Cf}\s\p{P}\p{S}]/gu, "");
         const wantedGroupName = normalizeGroupName(targetGroupName);
         const groupEntries = Object.entries(groups);
         const match = groupEntries.find(([, group]) => normalizeGroupName(group.subject) === wantedGroupName)
@@ -656,7 +656,7 @@ async function startBot(phone) {
         const prepared = batch.map((filename, i) => {
           const filePath = path.join("./shayari_photos", filename);
           if (!fs.existsSync(filePath)) throw new Error("Saved photo file is missing: " + filename);
-          const caption = chosen[i].split(/\\r?\\n/).map(line => line.trim() ? "*" + line.replace(/\\*/g, "").trim() + "*" : "").join("\\n") + "\\n\\n\\nPRADEEP KMT";
+          const caption = chosen[i].split(/\r?\n/).map(line => line.trim() ? "*" + line.replace(/\*/g, "").trim() + "*" : "").join("\n") + "\\n\\n\\nPRADEEP KMT";
           const mime = filename.endsWith(".png") ? "image/png" : filename.endsWith(".webp") ? "image/webp" : "image/jpeg";
           return { filename, filePath, buffer: fs.readFileSync(filePath), mime, caption, originalCaption: chosen[i] };
         });
@@ -698,7 +698,7 @@ async function startBot(phone) {
       return true;
     }
 
-    const retryPhotoPost = /^POST\\s+PHOTOS$/i.test(text);
+    const retryPhotoPost = /^POST\s+PHOTOS$/i.test(text);
     if (retryPhotoPost) {
       const timer = photoPostTimers.get(ownerKey);
       if (timer) clearTimeout(timer);
