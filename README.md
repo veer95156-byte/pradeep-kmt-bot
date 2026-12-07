@@ -1,31 +1,29 @@
 # PRADEEP KMT BOT
 
-A simple WhatsApp group bot with two admin-controlled features:
-
-- `antilink` — toggle link protection on/off.
-- `welcome` — toggle welcome messages on/off.
+WhatsApp group bot with a password-protected owner dashboard.
 
 ## Requirements
-
-- Node.js 20 or newer
-- A WhatsApp account to link
+- Node.js 20+
+- WhatsApp account to link
 
 ## Setup
-
-1. Install dependencies: `npm install`
+1. Run `npm install`.
 2. Copy `.env.example` to `.env`.
-3. Put your WhatsApp number in international format without +, spaces, or dashes, for example `91XXXXXXXXXX`.
-4. Start the bot: `npm start`.
-5. Read the pairing code in the terminal and enter it in WhatsApp under Linked devices → Link with phone number.
+3. In `.env`, replace the sample `DASHBOARD_PASSWORD` with a long, unique password. Never share or commit `.env`.
+4. Run `npm start` and pair WhatsApp using the code shown in Termux.
+
+## Owner dashboard
+- The dashboard server listens only on `127.0.0.1:3000`.
+- It uses the owner password from the private `.env` file.
+- Open locally at `http://127.0.0.1:3000` only for local testing; the login cookie is Secure and intended for HTTPS access.
+- To access it from other phones, use a trusted HTTPS tunnel with access controls. Never expose port 3000 directly to the public internet. Start the tunnel in a separate Termux session while this bot process is running.
+- Dashboard sessions expire after 12 hours.
+- Group controls appear after WhatsApp connects and the bot discovers the groups.
 
 ## Group commands
-
-Send exactly `antilink` or `welcome` in a group. A group admin must send the command. Each command toggles its feature on/off for that group.
-
-For AntiLink deletion to work, make the bot a group admin with message-delete permission.
+Group admins can use `antilink on/off` and `welcome on/off`. AntiLink deletion requires the bot to be a group admin with message-delete permission.
 
 ## Important
-
-- Keep `.env` and `auth_info/` private. Never upload or share them.
-- This project uses an unofficial WhatsApp Web library. Use at your own discretion; WhatsApp may restrict accounts using unofficial clients.
-- A Codespace can stop when inactive and is not guaranteed to run 24/7.
+- Never share `.env`, `auth_info/`, `dashboard-auth.json`, the owner password, or the WhatsApp pairing code.
+- This uses an unofficial WhatsApp Web library; use at your own discretion.
+- Bot and dashboard stop when the Termux process stops.
