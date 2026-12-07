@@ -657,8 +657,10 @@ async function startBot(phone) {
           const filePath = path.join("./shayari_photos", filename);
           if (!fs.existsSync(filePath)) throw new Error("Saved photo file is missing: " + filename);
           const caption = chosen[i].split(/\r?\n/).map(line => line.trim() ? "*" + line.replace(/\*/g, "").trim() + "*" : "").join("\n") + "\n\n\nPRADEEP KMT";
-          const mime = "image/jpeg";
-          return { filename, filePath, buffer: fs.readFileSync(filePath), mime, caption, originalCaption: chosen[i] };
+          const mime = filename.toLowerCase().endsWith(".png") ? "image/png" : filename.toLowerCase().endsWith(".webp") ? "image/webp" : "image/jpeg";
+          const buffer = fs.readFileSync(filePath);
+          if (!buffer.length) throw new Error("Saved photo is empty: " + filename);
+          return { filename, filePath, buffer, mime, caption, originalCaption: chosen[i] };
         });
         for (const item of prepared) {
           await sock.sendMessage(groupId, { image: item.buffer, mimetype: item.mime, caption: item.caption });
