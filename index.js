@@ -344,7 +344,8 @@ async function startBot(phone) {
           const ids = [p.id, p.jid, p.phoneNumber].filter(Boolean);
           return ids.some(id => jidNormalizedUser(id) === normalizedSender);
         });
-        const senderIsAdmin = isAdmin(senderInfo);\n        if (text && senderIsAdmin && await handleMediaRequest(jid,sender,text)) continue;
+        const senderIsAdmin = isAdmin(senderInfo);
+        if (text && senderIsAdmin && await handleMediaRequest(jid,sender,text)) continue;
         settings[jid] ??= { antilink: false, welcome: false };
         settings[jid].name = metadata.subject || settings[jid].name || jid;
         const group = settings[jid];
