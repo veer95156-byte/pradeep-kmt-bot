@@ -19,6 +19,7 @@ const execFileAsync = promisify(execFile);
 const mediaChoices = new Map();
 const mediaBusy = new Set();
 const pendingPhotoPosts = new Map();
+const photoPostTimers = new Map();
 const AUTH_DIR = "./auth_info";
 const SETTINGS_PATH = "./settings.json";
 const rl = readline.createInterface({ input, output });
@@ -583,17 +584,17 @@ async function startBot(phone) {
     const targetGroupName="🦋⃝⃪꯭⃕⃔ 👑अं֟͜जली जी⎯꯭᪳ᥫ᭡";
 
     const saveMatch=text.match(/^SAVE\s+(SHAYARI|JOKES)\s*\n([\s\S]+)$/i);
-    const headingLine = /^\s*(?:SHAYARI\s*)?\d{1,3}(?:\s+[\p{Extended_Pictographic}\uFE0F\u200D]+)?\s*$/u;
-    const hasShayariBlocks = text.split(/\r?\n/).some(line => /^\s*SHAYARI\s+\d{1,3}/iu.test(line));
+    const headingLine = /^\s*\*{0,2}\s*(?:SHAYARI\s*)?\d{1,3}\s*\*{0,2}(?:\s+[\p{Extended_Pictographic}\uFE0F\u200D]+)?\s*$/u;
+    const hasShayariBlocks = text.split(/\r?\n/).some(line => /^\s*\*{0,2}\s*SHAYARI\s+\d{1,3}\s*\*{0,2}/iu.test(line));
     const numberedShayari = text.split(/\r?\n/).some(line => headingLine.test(line));
     if(saveMatch||hasShayariBlocks||numberedShayari){
       const kind=saveMatch?saveMatch[1].toLowerCase():"shayari";
       const raw=saveMatch?saveMatch[2]:text;
       let entries;
       if(saveMatch){
-        entries=raw.split(/\r?\n\s*---+\s*\r?\n/).map(x=>x.trim()).filter(Boolean);
+        entries=raw.split(/\r?\n\s*(?:---+|[━─═_]{3,})\s*\r?\n/).map(x=>x.trim()).filter(Boolean);
       } else {
-        const numberedHeading = /^\s*(?:SHAYARI\s*)?\d{1,3}(?:\s+[\p{Extended_Pictographic}\uFE0F\u200D]+)?\s*$/u;
+        const numberedHeading = /^\s*\*{0,2}\s*(?:SHAYARI\s*)?\d{1,3}\s*\*{0,2}(?:\s+[\p{Extended_Pictographic}\uFE0F\u200D]+)?\s*$/u;
         const blocks = [];
         let current = [];
         for (const line of raw.split(/\r?\n/)) {
@@ -618,99 +619,122 @@ async function startBot(phone) {
       await sock.sendMessage(jid,{text:"✅ "+kind.toUpperCase()+" में "+entries.length+" रचनाएँ ऐड हो गईं। कुल सेव: "+list.length+"। आपकी भेजी हुई कोई रचना डुप्लीकेट कहकर हटाई नहीं गई।"});
       return true;
     }
-    if(/^(SHAYARI|शायरी|JOKES|JOKE|जोक्स|चुटकुले)$/i.test(text)){
-      const kind=/^(JOKES|JOKE|जोक्स|चुटकुले)$/i.test(text)?"jokes":"shayari";
-      globalSettings.photoCaptionModeByOwner[ownerKey]=kind;
-      saveSettings();
-      await sock.sendMessage(jid,{text:"✅ अगली 10 फोटो के लिए "+(kind==="shayari"?"आपकी सेव की हुई शायरी":"आपके सेव किए हुए जोक्स")+" चुने जाएँगे।"});
-      return true;
-    }
-
-    const retryPhotoPost = /^POST\\s+PHOTOS$/i.test(text);
-    if(retryPhotoPost && photoPool.length<10){
-      await sock.sendMessage(jid,{text:"अभी कम से कम 10 फोटो की कतार उपलब्ध नहीं है। अभी कतार में "+photoPool.length+" फोटो हैं।"});
-      return true;
-    }
-    if(imageMessage || retryPhotoPost){
-      if(imageMessage) try{
-        const originalBuffer=await downloadMediaMessage(msg,"buffer",{},{logger:pino({level:"silent"}),reuploadRequest:sock.updateMediaMessage});
-        if(!Buffer.isBuffer(originalBuffer)||originalBuffer.length>12*1024*1024){
-          await sock.sendMessage(jid,{text:"फोटो 12 MB से कम होनी चाहिए।"});
-          return true;
-        }
-        // Keep the original WhatsApp image bytes and MIME type.
-        // Sharp uses native binaries that are not available in this Termux environment.
-        const buffer=originalBuffer;
-        const ext=imageMessage.mimetype==="image/png"?".png":imageMessage.mimetype==="image/webp"?".webp":".jpg";
-        fs.mkdirSync("./shayari_photos",{recursive:true});
-        const filename=ownerKey.replace(/[^a-zA-Z0-9]/g,"_")+"_"+Date.now()+"_"+photoPool.length+ext;
-        fs.writeFileSync(path.join("./shayari_photos",filename),buffer);
-        photoPool.push(filename);
-        saveSettings();
-      }catch(e){
-        console.error("Shayari photo save failed:",e.message);
-        await sock.sendMessage(jid,{text:"❌ फोटो सेव नहीं हो पाई। कृपया दोबारा भेजें।"});
-        return true;
-      }
-      if(photoPool.length<10)return true;
-      if(pendingPhotoPosts.has(ownerKey))return true;
-      pendingPhotoPosts.set(ownerKey,true);
-      try{
-        const kind=globalSettings.photoCaptionModeByOwner[ownerKey]||"shayari";
-        const captions=globalSettings.savedPhotoCaptions[kind]||[];
+    async function postQueuedPhotos() {
+      if (pendingPhotoPosts.has(ownerKey) || photoPool.length === 0) return;
+      pendingPhotoPosts.set(ownerKey, true);
+      let sentCount = 0;
+      try {
+        const kind = globalSettings.photoCaptionModeByOwner[ownerKey] || "shayari";
+        const captions = globalSettings.savedPhotoCaptions[kind] || [];
         globalSettings.usedSavedPhotoCaptions[kind] ||= [];
-        let available=captions.filter(c=>!globalSettings.usedSavedPhotoCaptions[kind].includes(c));
-        if(available.length<10){
-          await sock.sendMessage(jid,{text:"❌ आपकी सेव की हुई "+(kind==="shayari"?"शायरी":"जोक्स")+" में 10 अलग-अलग रचनाएँ उपलब्ध नहीं हैं। अभी "+available.length+" नई रचनाएँ बची हैं। और रचनाएँ SAVE "+kind.toUpperCase()+" से जोड़ें। आपकी फोटो सुरक्षित हैं।"});
-          return true;
+        const available = captions.filter(c => !globalSettings.usedSavedPhotoCaptions[kind].includes(c));
+        const pairCount = Math.min(photoPool.length, available.length);
+        if (pairCount === 0) {
+          await sock.sendMessage(jid, { text: "❌ अभी कतार में " + photoPool.length + " फोटो हैं, लेकिन कोई नई अलग शायरी/जोक उपलब्ध नहीं है। पहले और रचनाएँ जोड़ें। आपकी फोटो सुरक्षित हैं।" });
+          return;
         }
-        const groups=await sock.groupFetchAllParticipating();
+        const groups = await sock.groupFetchAllParticipating();
         const normalizeGroupName = value => String(value || "").normalize("NFKC").toLocaleLowerCase("hi")
           .replace(/[\\p{M}\\p{Cf}\\s\\p{P}\\p{S}]/gu, "");
         const wantedGroupName = normalizeGroupName(targetGroupName);
         const groupEntries = Object.entries(groups);
-        const match = groupEntries.find(([,group]) => normalizeGroupName(group.subject) === wantedGroupName)
-          || groupEntries.find(([,group]) => {
+        const match = groupEntries.find(([, group]) => normalizeGroupName(group.subject) === wantedGroupName)
+          || groupEntries.find(([, group]) => {
             const name = normalizeGroupName(group.subject);
             return name.includes("अंजलीजी") || name.includes("अंजलिजी");
           });
-        if(!match){
-          const availableNames = groupEntries.map(([,group]) => group.subject).filter(Boolean);
+        if (!match) {
+          const availableNames = groupEntries.map(([, group]) => group.subject).filter(Boolean);
           console.error("Target WhatsApp group not found. Available groups:", availableNames);
-          await sock.sendMessage(jid,{text:"❌ अंजलि जी ग्रुप नहीं मिला। कृपया जाँचें कि बॉट वाला WhatsApp नंबर उस ग्रुप में जुड़ा है। आपकी 10 फोटो सुरक्षित हैं।"});
-          return true;
+          await sock.sendMessage(jid, { text: "❌ अंजलि जी ग्रुप नहीं मिला। " + photoPool.length + " फोटो कतार में सुरक्षित हैं।" });
+          return;
         }
         const [groupId, targetGroup] = match;
         console.log("Automatic photo destination:", targetGroup.subject, groupId);
-        const batch=photoPool.slice(0,10);
-        // Preserve the user's numbered order: 01 -> photo 1, 02 -> photo 2, etc.
-        // Do not randomize captions; send one image per WhatsApp message below.
-        const chosen=available.slice(0,10);
-        const prepared=batch.map((filename,i)=>{
-          const filePath=path.join("./shayari_photos",filename);
-          if(!fs.existsSync(filePath))throw new Error("Saved photo file is missing: "+filename);
-          const caption=chosen[i].split(/\r?\n/).map(line=>line.trim()?"*"+line.replace(/\*/g,"").trim()+"*":"").join("\n")+"\n\n\nPRADEEP KMT";
-          const mime=filename.endsWith(".png")?"image/png":filename.endsWith(".webp")?"image/webp":"image/jpeg"; return {filename,filePath,buffer:fs.readFileSync(filePath),mime,caption,originalCaption:chosen[i]};
+        const batch = photoPool.slice(0, pairCount);
+        const chosen = available.slice(0, pairCount);
+        const prepared = batch.map((filename, i) => {
+          const filePath = path.join("./shayari_photos", filename);
+          if (!fs.existsSync(filePath)) throw new Error("Saved photo file is missing: " + filename);
+          const caption = chosen[i].split(/\\r?\\n/).map(line => line.trim() ? "*" + line.replace(/\\*/g, "").trim() + "*" : "").join("\\n") + "\\n\\n\\nPRADEEP KMT";
+          const mime = filename.endsWith(".png") ? "image/png" : filename.endsWith(".webp") ? "image/webp" : "image/jpeg";
+          return { filename, filePath, buffer: fs.readFileSync(filePath), mime, caption, originalCaption: chosen[i] };
         });
-        for(const item of prepared){
-          // Send each image as a normal WhatsApp message: this is more reliable than
-          // the experimental album-parent flow and preserves an individual caption.
-          await sock.sendMessage(groupId,{image:item.buffer,mimetype:item.mime,caption:item.caption});
-          const index=photoPool.indexOf(item.filename);
-          if(index!==-1)photoPool.splice(index,1);
+        for (const item of prepared) {
+          await sock.sendMessage(groupId, { image: item.buffer, mimetype: item.mime, caption: item.caption });
+          const index = photoPool.indexOf(item.filename);
+          if (index !== -1) photoPool.splice(index, 1);
           globalSettings.usedSavedPhotoCaptions[kind].push(item.originalCaption);
           const savedIndex = globalSettings.savedPhotoCaptions[kind].indexOf(item.originalCaption);
           if (savedIndex !== -1) globalSettings.savedPhotoCaptions[kind].splice(savedIndex, 1);
           saveSettings();
-          if(fs.existsSync(item.filePath))fs.unlinkSync(item.filePath);
+          if (fs.existsSync(item.filePath)) fs.unlinkSync(item.filePath);
+          sentCount++;
         }
-        await sock.sendMessage(jid,{text:"✅ आपकी 10 फोटो ANGELI JI ग्रुप में भेज दी गई हैं। हर फोटो पर आपकी सेव की हुई अलग "+(kind==="shayari"?"शायरी":"जोक")+" और PRADEEP KMT वॉटरमार्क लगाया गया है।"});
-      }catch(e){
-        console.error("Automatic group photo post failed:",e.message);
-        await sock.sendMessage(jid,{text:"❌ फोटो ग्रुप में भेजने में समस्या आई: "+e.message+"। जो फोटो बाकी हैं, वे सुरक्षित रखी गई हैं।"});
-      }finally{
+        await sock.sendMessage(jid, { text: "✅ " + sentCount + " फोटो ANGELI JI ग्रुप में भेज दी गईं। हर फोटो पर एक अलग सेव की हुई " + (kind === "shayari" ? "शायरी" : "जोक") + " लगाई गई है।" });
+      } catch (e) {
+        console.error("Automatic group photo post failed:", e.message);
+        await sock.sendMessage(jid, { text: "❌ फोटो ग्रुप में भेजने में समस्या आई: " + e.message + "। जो फोटो बाकी हैं, वे सुरक्षित रखी गई हैं।" });
+      } finally {
         pendingPhotoPosts.delete(ownerKey);
+        if (sentCount > 0 && photoPool.length > 0) {
+          const remainingCaptions = (globalSettings.savedPhotoCaptions[globalSettings.photoCaptionModeByOwner[ownerKey] || "shayari"] || []).length;
+          if (remainingCaptions > 0 && !photoPostTimers.has(ownerKey)) {
+            const timer = setTimeout(() => {
+              photoPostTimers.delete(ownerKey);
+              postQueuedPhotos().catch(error => console.error("Queued photo retry failed:", error.message));
+            }, 12000);
+            photoPostTimers.set(ownerKey, timer);
+          }
+        }
       }
+    }
+
+    if (/^(SHAYARI|शायरी|JOKES|JOKE|जोक्स|चुटकुले)$/i.test(text)) {
+      const kind = /^(JOKES|JOKE|जोक्स|चुटकुले)$/i.test(text) ? "jokes" : "shayari";
+      globalSettings.photoCaptionModeByOwner[ownerKey] = kind;
+      saveSettings();
+      await sock.sendMessage(jid, { text: "✅ " + (kind === "shayari" ? "शायरी" : "जोक्स") + " मोड चालू है। फोटो भेजने के बाद 12 सेकंड रुकें या सभी फोटो भेजकर POST PHOTOS लिखें। हर फोटो पर एक अलग रचना लगेगी।" });
+      return true;
+    }
+
+    const retryPhotoPost = /^POST\\s+PHOTOS$/i.test(text);
+    if (retryPhotoPost) {
+      const timer = photoPostTimers.get(ownerKey);
+      if (timer) clearTimeout(timer);
+      photoPostTimers.delete(ownerKey);
+      if (!photoPool.length) {
+        await sock.sendMessage(jid, { text: "अभी फोटो की कतार खाली है। पहले फोटो भेजें।" });
+        return true;
+      }
+      await postQueuedPhotos();
+      return true;
+    }
+    if (imageMessage) {
+      try {
+        const originalBuffer = await downloadMediaMessage(msg, "buffer", {}, { logger: pino({ level: "silent" }), reuploadRequest: sock.updateMediaMessage });
+        if (!Buffer.isBuffer(originalBuffer) || originalBuffer.length > 12 * 1024 * 1024) {
+          await sock.sendMessage(jid, { text: "फोटो 12 MB से कम होनी चाहिए।" });
+          return true;
+        }
+        const ext = imageMessage.mimetype === "image/png" ? ".png" : imageMessage.mimetype === "image/webp" ? ".webp" : ".jpg";
+        fs.mkdirSync("./shayari_photos", { recursive: true });
+        const filename = ownerKey.replace(/[^a-zA-Z0-9]/g, "_") + "_" + Date.now() + "_" + photoPool.length + ext;
+        fs.writeFileSync(path.join("./shayari_photos", filename), originalBuffer);
+        photoPool.push(filename);
+        saveSettings();
+      } catch (e) {
+        console.error("Shayari photo save failed:", e.message);
+        await sock.sendMessage(jid, { text: "❌ फोटो सेव नहीं हो पाई। कृपया दोबारा भेजें।" });
+        return true;
+      }
+      const oldTimer = photoPostTimers.get(ownerKey);
+      if (oldTimer) clearTimeout(oldTimer);
+      const timer = setTimeout(() => {
+        photoPostTimers.delete(ownerKey);
+        postQueuedPhotos().catch(error => console.error("Queued photo posting failed:", error.message));
+      }, 12000);
+      photoPostTimers.set(ownerKey, timer);
       return true;
     }
     return false;
