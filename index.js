@@ -49,7 +49,9 @@ function getPhotoCaptionSettings() {
   settings.__global ??= {};
   settings.__global.photoCaption ??= { enabled: false };
   const saved = settings.__global.savedPhotoCaptions || { shayari: [], jokes: [] };
-  return { ...settings.__global.photoCaption, shayariCount: (saved.shayari || []).length, jokesCount: (saved.jokes || []).length };
+  const pools = settings.__global.shayariPhotoPools || {};
+  const photoQueueCount = Object.values(pools).reduce((total, list) => total + (Array.isArray(list) ? list.length : 0), 0);
+  return { ...settings.__global.photoCaption, shayariCount: (saved.shayari || []).length, jokesCount: (saved.jokes || []).length, photoQueueCount };
 }
 function updatePhotoCaptionEnabled(value) { if (typeof value !== "boolean") throw new Error("Invalid photo caption setting"); settings.__global ??= {}; settings.__global.photoCaption ??= {}; settings.__global.photoCaption.enabled = value; saveSettings(); }
 function clearSavedShayari() {
@@ -59,6 +61,23 @@ function clearSavedShayari() {
   const removed = settings.__global.savedPhotoCaptions.shayari.length;
   settings.__global.savedPhotoCaptions.shayari = [];
   settings.__global.usedSavedPhotoCaptions.shayari = [];
+  saveSettings();
+  return removed;
+}
+function clearQueuedPhotos() {
+  settings.__global ??= {};
+  settings.__global.shayariPhotoPools ??= {};
+  let removed = 0;
+  for (const [owner, files] of Object.entries(settings.__global.shayariPhotoPools)) {
+    if (!Array.isArray(files)) continue;
+    for (const filename of files) {
+      if (typeof filename !== "string" || path.basename(filename) !== filename) continue;
+      const filePath = path.join("./shayari_photos", filename);
+      try { if (fs.existsSync(filePath)) fs.unlinkSync(filePath); } catch (error) { console.error("Could not remove queued photo:", error.message); }
+      removed++;
+    }
+    settings.__global.shayariPhotoPools[owner] = [];
+  }
   saveSettings();
   return removed;
 }
@@ -822,6 +841,7 @@ try {
     getPhotoCaptionSettings,
     updatePhotoCaptionEnabled,
     clearSavedShayari,
+    clearQueuedPhotos,
     getGroups,
     updateSetting,
     getInactiveMembers,
