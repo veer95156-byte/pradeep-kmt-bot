@@ -7,9 +7,16 @@ import makeWASocket, {
 } from "@whiskeysockets/baileys";
 import pino from "pino";
 import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import readline from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
 
+const execFileAsync = promisify(execFile);
+const mediaChoices = new Map();
+const mediaBusy = new Set();
 const AUTH_DIR = "./auth_info";
 const SETTINGS_PATH = "./settings.json";
 const rl = readline.createInterface({ input, output });
@@ -269,6 +276,54 @@ async function startBot(phone) {
         console.error("Could not generate pairing code:", error.message);
       }
     }, 3000);
+  }
+
+  async function handleMediaRequest(chatId, senderId, incomingText) {
+    const key = chatId + "|" + senderId;
+    const pending = mediaChoices.get(key);
+    if (pending) {
+      const choice = incomingText.trim().toLowerCase();
+      if (!["1","2","audio","video"].includes(choice)) {
+        await sock.sendMessage(chatId, { text: "कृपया 1 (Audio) या 2 (Video) चुनें।" });
+        return true;
+      }
+      mediaChoices.delete(key);
+      const mode = ["1","audio"].includes(choice) ? "audio" : "video";
+      if (mediaBusy.has(key)) { await sock.sendMessage(chatId,{text:"आपकी पिछली डाउनलोड रिक्वेस्ट अभी चल रही है।"}); return true; }
+      mediaBusy.add(key);
+      const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(),"pradeep-media-"));
+      try {
+        await sock.sendMessage(chatId,{text:"⏳ डाउनलोड शुरू हो रहा है। कृपया प्रतीक्षा करें..."});
+        const output = path.join(dir, mode === "audio" ? "audio.%(ext)s" : "video.%(ext)s");
+        const args = ["--no-playlist","--no-warnings","--no-progress","--max-filesize","45M","--restrict-filenames","-o",output];
+        if (mode === "audio") args.push("-x","--audio-format","mp3","--audio-quality","5");
+        else args.push("-f","bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/b","--merge-output-format","mp4");
+        args.push(pending.url);
+        await execFileAsync("yt-dlp",args,{timeout:180000,maxBuffer:2*1024*1024});
+        const files = await fs.promises.readdir(dir);
+        const file = files.find(name => /\.(mp3|mp4|m4a|webm|mkv)$/i.test(name));
+        if (!file) throw new Error("Downloaded file was not found");
+        const fullPath = path.join(dir,file);
+        const stat = await fs.promises.stat(fullPath);
+        if (stat.size > 45*1024*1024) throw new Error("File is larger than WhatsApp upload limit");
+        const buffer = await fs.promises.readFile(fullPath);
+        if (mode === "audio") await sock.sendMessage(chatId,{audio:buffer,mimetype:"audio/mpeg",fileName:"PRADEEP-Audio.mp3"});
+        else await sock.sendMessage(chatId,{video:buffer,mimetype:"video/mp4",fileName:"PRADEEP-Video.mp4"});
+      } catch (error) {
+        console.error("Media download failed:",error.stderr||error.message);
+        await sock.sendMessage(chatId,{text:"❌ डाउनलोड नहीं हो पाया। यह लिंक समर्थित न हो, निजी/प्रतिबंधित हो, या yt-dlp/ffmpeg उपलब्ध न हो। केवल अपने या डाउनलोड की अनुमति वाले सार्वजनिक वीडियो इस्तेमाल करें।"});
+      } finally {
+        mediaBusy.delete(key);
+        await fs.promises.rm(dir,{recursive:true,force:true}).catch(()=>{});
+      }
+      return true;
+    }
+    const match = incomingText.match(/https?:\/\/[^\s]+/i);
+    if (!match || !/(youtube\.com|youtu\.be|instagram\.com|facebook\.com|fb\.watch|tiktok\.com|x\.com|twitter\.com|vimeo\.com)/i.test(match[0])) return false;
+    if (/chat\.whatsapp\.com|t\.me\//i.test(match[0])) return false;
+    mediaChoices.set(key,{url:match[0].replace(/[),.!?]+$/,"")});
+    await sock.sendMessage(chatId,{text:"आपको क्या चाहिए?\n\n1️⃣ Audio (MP3)\n2️⃣ Video (MP4)\n\nजवाब में 1 या 2 भेजें। केवल अपने या डाउनलोड की अनुमति वाले सार्वजनिक कंटेंट के लिए।"});
+    return true;
   }
 
   sock.ev.on("messages.upsert", async ({ messages, type }) => {
