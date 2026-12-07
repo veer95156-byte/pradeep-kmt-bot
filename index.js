@@ -587,8 +587,13 @@ async function startBot(phone) {
       return true;
     }
 
-    if(imageMessage){
-      try{
+    const retryPhotoPost = /^POST\\s+PHOTOS$/i.test(text);
+    if(retryPhotoPost && photoPool.length<10){
+      await sock.sendMessage(jid,{text:"अभी कम से कम 10 फोटो की कतार उपलब्ध नहीं है। अभी कतार में "+photoPool.length+" फोटो हैं।"});
+      return true;
+    }
+    if(imageMessage || retryPhotoPost){
+      if(imageMessage) try{
         const buffer=await downloadMediaMessage(msg,"buffer",{},{logger:pino({level:"silent"}),reuploadRequest:sock.updateMediaMessage});
         if(!Buffer.isBuffer(buffer)||buffer.length>12*1024*1024){
           await sock.sendMessage(jid,{text:"फोटो 12 MB से कम होनी चाहिए।"});
