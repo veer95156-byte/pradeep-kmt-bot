@@ -177,6 +177,33 @@ button{padding:5px 8px;font-size:9px;border-radius:8px;min-height:27px;box-shado
  .toggle input[type=checkbox]:checked:after{transform:translateX(12px)}
  #thankYouGroups .toggle,#photoTargetGroups .toggle{min-height:52px;padding:5px 3px}
 }
+
+/* Single premium LED dot controls: green = ON, red = OFF */
+.toggle input[type="checkbox"]{
+  appearance:none!important;-webkit-appearance:none!important;
+  width:13px!important;height:13px!important;min-width:13px!important;min-height:13px!important;
+  flex:0 0 13px!important;margin:0 2px!important;padding:0!important;
+  border:1px solid #ff7777!important;border-radius:50%!important;
+  background:radial-gradient(circle at 35% 30%,#ffb0b0,#f04444 58%,#9d1717)!important;
+  box-shadow:0 0 7px #ff3b3b99,0 0 13px #ff303044!important;
+  cursor:pointer;transition:background .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+.toggle input[type="checkbox"]::after{content:none!important;display:none!important}
+.toggle input[type="checkbox"]:checked{
+  border-color:#72ffad!important;
+  background:radial-gradient(circle at 35% 30%,#c6ffd9,#22e879 58%,#07883c)!important;
+  box-shadow:0 0 8px #28f58c,0 0 16px #20e87866!important;
+}
+.toggle input[type="checkbox"]:disabled{opacity:.45;cursor:wait}
+.toggle:has(input[type="checkbox"]:checked){color:#c9ffe0}
+.toggle:has(input[type="checkbox"]:not(:checked)){color:#ffd0d0}
+#thankYouGroups .toggle,#photoTargetGroups .toggle{flex-direction:row!important;min-height:48px!important;justify-content:flex-start!important;gap:8px!important}
+#thankYouGroups .group-name,#photoTargetGroups .group-name{text-align:left!important}
+@media(max-width:720px){
+ .toggle input[type="checkbox"]{width:13px!important;height:13px!important;min-width:13px!important;min-height:13px!important;flex-basis:13px!important}
+ #thankYouGroups .toggle,#photoTargetGroups .toggle{min-height:54px!important;padding:7px!important}
+}
+
 </style>
 </head><body>
 <section id="login" class="login-scene"><div class="login-cloud cloud-one"></div><div class="login-cloud cloud-two"></div><div class="login-card"><div class="login-heart">♥</div><div class="login-heading">Welcome Back</div><div class="login-subtitle">Login to continue your journey</div><div class="login-time"><strong id="loginClock">--:--:--</strong><span id="loginDateText">Loading date…</span></div><div class="login-girl" aria-hidden="true">👧🏻</div><div class="login-form-wrap"><div class="login-brand">✦ PRADEEP KMT BOT</div><form id="form"><div class="login-input"><span>♙</span><input id="pw" type="password" placeholder="Owner password" required autocomplete="current-password"></div><button type="submit">Login</button><p id="err" class="err"></p></form><p class="login-private">🔒 Private owner access only</p></div></div></section>
