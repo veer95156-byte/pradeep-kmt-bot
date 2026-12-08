@@ -176,6 +176,47 @@ input,select{border-radius:13px!important;background:#fffaf5!important;border:1p
 #thankYouGroups .group-name,#photoTargetGroups .group-name{max-width:calc(100% - 30px)!important}
 @media(max-width:520px){.stat-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important}.stat{padding:7px!important;min-height:65px!important}.stat-label{font-size:9px!important}.stat-value{font-size:17px!important}#groups .group{grid-template-columns:repeat(3,minmax(0,1fr))!important}#thankYouGroups,#photoTargetGroups{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 
+
+/* Taller rounded group tiles with continuously moving group names */
+#thankYouGroups .toggle,#photoTargetGroups .toggle{
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:flex-start!important;gap:7px!important;
+ min-height:86px!important;height:86px!important;padding:9px 7px 7px!important;
+ border-radius:19px!important;border:1px solid #fff!important;
+ background:linear-gradient(145deg,#fff,#f0e5f8)!important;
+ box-shadow:0 5px 0 #d9c9e8,0 8px 13px #765b9633,inset 0 2px 5px #fff!important;
+ overflow:hidden!important;
+}
+#thankYouGroups .toggle input[type=checkbox],#photoTargetGroups .toggle input[type=checkbox]{
+ width:43px!important;height:25px!important;flex:0 0 25px!important;margin:0 auto!important;
+}
+#thankYouGroups .toggle input[type=checkbox]::after,#photoTargetGroups .toggle input[type=checkbox]::after{
+ width:19px!important;height:19px!important;margin:3px!important;
+}
+#thankYouGroups .toggle input[type=checkbox]:checked::after,#photoTargetGroups .toggle input[type=checkbox]:checked::after{transform:translateX(18px)!important}
+#thankYouGroups .group-dp,#photoTargetGroups .group-dp{display:none!important}
+#thankYouGroups .group-name,#photoTargetGroups .group-name{
+ display:block!important;position:relative!important;width:100%!important;max-width:100%!important;
+ overflow:hidden!important;white-space:nowrap!important;text-overflow:clip!important;
+ font-family:Georgia,serif!important;font-size:10px!important;font-weight:750!important;
+ text-align:center!important;line-height:1.25!important;color:#665080!important;
+}
+#thankYouGroups .group-name::after,#photoTargetGroups .group-name::after{
+ content:attr(title);display:inline-block;padding-left:28px;
+ animation:groupNameTicker 8s linear infinite;
+}
+#thankYouGroups .group-name,#photoTargetGroups .group-name{font-size:0!important}
+#thankYouGroups .group-name::after,#photoTargetGroups .group-name::after{font-size:10px!important}
+@keyframes groupNameTicker{0%{transform:translateX(100%)}100%{transform:translateX(-100%)}}
+#thankYouGroups .toggle:has(input:checked),#photoTargetGroups .toggle:has(input:checked){
+ background:linear-gradient(145deg,#f5efff,#e6d9fa)!important;
+ box-shadow:0 5px 0 #bca4df,0 8px 13px #765b9633,inset 0 2px 5px #fff!important;
+}
+@media(max-width:520px){
+ #thankYouGroups,#photoTargetGroups{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
+ #thankYouGroups .toggle,#photoTargetGroups .toggle{height:82px!important;min-height:82px!important;border-radius:17px!important}
+}
+
 </style></head><body>
 <section id="login" class="login-scene"><div class="login-cloud cloud-one"></div><div class="login-cloud cloud-two"></div><div class="login-card"><div class="login-heart">♥</div><div class="login-heading">Welcome Back</div><div class="login-subtitle">Login to continue your journey</div><div class="login-girl" aria-hidden="true">👧🏻</div><div class="login-form-wrap"><div class="login-brand">✦ PRADEEP KMT BOT</div><form id="form"><div class="login-input"><span>♙</span><input id="pw" type="password" placeholder="Owner password" required autocomplete="current-password"></div><button type="submit">Login</button><p id="err" class="err"></p></form><p class="login-private">🔒 Private owner access only</p></div></div></section>
 <div id="app" class="app-shell hidden">
