@@ -318,9 +318,10 @@ async function startBot(phone) {
   async function handleThankYouMention(msg,groupId,senderId){
     if(msg?.key?.fromMe)return; const c=getThankYouSettings();if(!c.enabled||!c.groupIds.includes(groupId))return;
     const ctx=contextOf(msg.message), own=[sock.user?.id,sock.user?.jid].filter(Boolean).map(jidNormalizedUser);
-    const tagged=(ctx.mentionedJid||[]).some(id=>own.includes(jidNormalizedUser(id)));
     const tracked=settings.__global?.thankYouOwnPosts?.[groupId]||[];
-    if(tagged||(ctx.stanzaId&&tracked.includes(ctx.stanzaId))) await sendThankYou(groupId,senderId,"mention:"+(msg.key?.id||ctx.stanzaId||Date.now()));
+    const repliedToOwnPost=!!ctx.stanzaId&&tracked.includes(ctx.stanzaId);
+    const tagged=(ctx.mentionedJid||[]).some(id=>own.includes(jidNormalizedUser(id)));
+    if(repliedToOwnPost&&(tagged||ctx.stanzaId)) await sendThankYou(groupId,senderId,"mention:"+(msg.key?.id||ctx.stanzaId||Date.now()));
   }
   sock.ev.on("messages.reaction",async events=>{for(const e of (Array.isArray(events)?events:[events]))try{
     const target=e?.key||e?.reaction?.key, groupId=target?.remoteJid, reactor=e?.reaction?.key?.participant||e?.participant;
