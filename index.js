@@ -52,11 +52,9 @@ function getPhotoCaptionSettings() {
   const saved = settings.__global.savedPhotoCaptions || { shayari: [], jokes: [] };
   const pools = settings.__global.shayariPhotoPools || {};
   const photoQueueCount = Object.values(pools).reduce((total, list) => total + (Array.isArray(list) ? list.length : 0), 0);
-  const photoTargetGroupIds = Array.isArray(settings.__global.photoTargetGroupIds) ? settings.__global.photoTargetGroupIds : [];
-  return { ...settings.__global.photoCaption, photoTargetGroupIds, shayariCount: (saved.shayari || []).length, jokesCount: (saved.jokes || []).length, photoQueueCount };
+  return { ...settings.__global.photoCaption, shayariCount: (saved.shayari || []).length, jokesCount: (saved.jokes || []).length, photoQueueCount };
 }
 function updatePhotoCaptionEnabled(value) { if (typeof value !== "boolean") throw new Error("Invalid photo caption setting"); settings.__global ??= {}; settings.__global.photoCaption ??= {}; settings.__global.photoCaption.enabled = value; saveSettings(); }
-function updatePhotoTargetGroups(ids) { if (!Array.isArray(ids) || ids.length > 200 || ids.some(id => typeof id !== "string" || !id.endsWith("@g.us"))) throw new Error("Invalid group selection"); settings.__global ??= {}; settings.__global.photoTargetGroupIds = [...new Set(ids)]; saveSettings(); }
 function clearSavedShayari() {
   settings.__global ??= {};
   settings.__global.savedPhotoCaptions ??= { shayari: [], jokes: [] };
@@ -924,7 +922,6 @@ try {
     updateMediaAccess,
     getPhotoCaptionSettings,
     updatePhotoCaptionEnabled,
-    updatePhotoTargetGroups,
     clearSavedShayari,
     clearQueuedPhotos,
     getGroups,
