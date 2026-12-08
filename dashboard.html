@@ -163,6 +163,19 @@ input,select{border-radius:13px!important;background:#fffaf5!important;border:1p
 #thankYouGroups .group-name,#photoTargetGroups .group-name{max-width:125px;font-size:10px}
 @media(max-width:520px){#groups .group{gap:5px}#groups .group-title{min-width:100%;margin-bottom:2px}#thankYouGroups .group-name,#photoTargetGroups .group-name{max-width:105px}}
 
+
+/* Three compact columns for tracker tiles and feature switches */
+.stat-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
+.stat{min-height:72px!important;padding:9px 10px!important;border-radius:14px!important}
+.stat-value{font-size:20px!important;margin:4px 0 2px!important}
+#groups .group{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;align-items:center!important}
+#groups .group-title{grid-column:1/-1!important;min-width:0!important;margin:0 0 2px!important}
+#groups .toggle{display:flex!important;justify-content:space-between!important;min-width:0!important;width:100%!important;box-sizing:border-box!important;margin:0!important;padding:6px 7px!important;font-size:10px!important}
+#thankYouGroups,#photoTargetGroups{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+#thankYouGroups .toggle,#photoTargetGroups .toggle{width:100%!important;min-width:0!important;box-sizing:border-box!important;justify-content:flex-start!important;margin:0!important;padding:5px 6px!important;gap:5px!important}
+#thankYouGroups .group-name,#photoTargetGroups .group-name{max-width:calc(100% - 30px)!important}
+@media(max-width:520px){.stat-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important}.stat{padding:7px!important;min-height:65px!important}.stat-label{font-size:9px!important}.stat-value{font-size:17px!important}#groups .group{grid-template-columns:repeat(3,minmax(0,1fr))!important}#thankYouGroups,#photoTargetGroups{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+
 </style></head><body>
 <section id="login" class="login-scene"><div class="login-cloud cloud-one"></div><div class="login-cloud cloud-two"></div><div class="login-card"><div class="login-heart">♥</div><div class="login-heading">Welcome Back</div><div class="login-subtitle">Login to continue your journey</div><div class="login-girl" aria-hidden="true">👧🏻</div><div class="login-form-wrap"><div class="login-brand">✦ PRADEEP KMT BOT</div><form id="form"><div class="login-input"><span>♙</span><input id="pw" type="password" placeholder="Owner password" required autocomplete="current-password"></div><button type="submit">Login</button><p id="err" class="err"></p></form><p class="login-private">🔒 Private owner access only</p></div></div></section>
 <div id="app" class="app-shell hidden">
