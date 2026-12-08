@@ -822,8 +822,10 @@ async function startBot(phone) {
       const timer = photoPostTimers.get(ownerKey);
       if (timer) clearTimeout(timer);
       photoPostTimers.delete(ownerKey);
-      await postQueuedPhotos();
-      return { queued: photoPool.length };
+      // Start delivery in the background so the dashboard HTTP request
+      // returns immediately instead of timing out while photos are sent.
+      postQueuedPhotos().catch(error => console.error("Dashboard photo posting failed:", error.message));
+      return { queued: photoPool.length, started: true };
     };
 
     if (/^(SHAYARI|शायरी|JOKES|JOKE|जोक्स|चुटकुले)$/i.test(text)) {
