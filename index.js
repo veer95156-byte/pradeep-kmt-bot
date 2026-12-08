@@ -89,27 +89,28 @@ async function discoverWebsiteSources() {
   {category:"jokes",q:"Hindi jokes blog"},
   {category:"jokes",q:"Hinglish jokes"}
  ];
- const known=new Set(state.sources.map(s=>s.url));
+ const known=new Set(state.sources.map(s=>{try{return new URL(s.url).hostname.replace(/^www\\./,"")}catch{return s.url}}));
  for(const item of searches){
   try{
    const rssUrl="https://news.google.com/rss/search?q="+encodeURIComponent(item.q)+"&hl=hi&gl=IN&ceid=IN:hi";
    const response=await fetch(rssUrl,{headers:{"User-Agent":"Mozilla/5.0 (compatible; PRADEEP-KMT-BOT/1.0; RSS-discovery)","Accept":"application/rss+xml, application/xml, text/xml"},signal:AbortSignal.timeout(15000),redirect:"follow"});
    if(!response.ok)throw new Error("RSS HTTP "+response.status);
    const xml=await response.text();if(xml.length>1500000)throw new Error("RSS response too large");
-   for(const itemXml of xml.match(/<item\b[\s\S]*?<\/item>/gi)||[]){
-    const title=decodeXmlEntities((itemXml.match(/<title[^>]*>([\s\S]*?)<\/title>/i)||[])[1]||"");
-    const rawLink=decodeXmlEntities((itemXml.match(/<link[^>]*>([\s\S]*?)<\/link>/i)||[])[1]||"").trim();
+   for(const itemXml of xml.match(/<item\\b[\\s\\S]*?<\\/item>/gi)||[]){
+    const title=decodeXmlEntities((itemXml.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i)||[])[1]||"");
+    const sourceTag=(itemXml.match(/<source\\b([^>]*)>([\\s\\S]*?)<\\/source>/i)||[]);
+    const sourceName=decodeXmlEntities(sourceTag[2]||"");
+    const sourceUrlMatch=(sourceTag[1]||"").match(/url=["']([^"']+)["']/i);
+    const rawLink=decodeXmlEntities(sourceUrlMatch?.[1]||"").trim();
     if(!rawLink)continue;
     let target;try{target=new URL(rawLink)}catch{continue}
-    if(!["http:","https:"].includes(target.protocol)||/^(news\.google\.com|google\.com)$/i.test(target.hostname))continue;
-    target.hash="";
-    const url=target.href;
-    if(known.has(url))continue;
-    if(item.category==="shayari"&&!/(shayari|शायरी|poem|poetry|कविता)/i.test(title+" "+url))continue;
-    if(item.category==="jokes"&&!/(joke|चुटकुल|जोक|हास्य|funny)/i.test(title+" "+url))continue;
+    if(!["http:","https:"].includes(target.protocol)||/^(news\\.google\\.com|google\\.com)$/i.test(target.hostname))continue;
+    target.hash="";target.search="";
+    const host=target.hostname.replace(/^www\\./,"");
+    if(known.has(host))continue;
     if(state.sources.length+found.length>=50)break;
-    known.add(url);
-    found.push({url,category:item.category,title:title.slice(0,160)});
+    known.add(host);
+    found.push({url:target.href,category:item.category,title:(title+" · "+sourceName).slice(0,160)});
    }
   }catch(error){errors.push(item.q+": "+String(error.message||error).slice(0,100));}
  }
@@ -117,7 +118,9 @@ async function discoverWebsiteSources() {
   try{addImportSource(item.url,item.category);const source=state.sources[state.sources.length-1];if(source)source.discoveredTitle=item.title;}
   catch{}
  }
- if(found.length){state.discoveryLastRun=new Date().toISOString();state.discoveryFound=(Number(state.discoveryFound)||0)+found.length;saveSettings();}
+ state.discoveryLastRun=new Date().toISOString();
+ state.discoveryFound=(Number(state.discoveryFound)||0)+found.length;
+ saveSettings();
  return {added:found.length,errors:errors.slice(0,4),snapshot:getImportSnapshot()};
 }
 function decodeWebHtml(value) {
