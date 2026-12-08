@@ -225,6 +225,46 @@ function clearSavedShayari() {
   saveSettings();
   return removed;
 }
+function importDashboardPhoto(data) {
+  if (!data || typeof data.base64 !== "string" || data.base64.length > 14 * 1024 * 1024) throw new Error("एक फोटो 10 MB से छोटी होनी चाहिए।");
+  const mime = String(data.mime || "").toLowerCase();
+  const ext = mime === "image/png" ? ".png" : mime === "image/webp" ? ".webp" : mime === "image/jpeg" ? ".jpg" : "";
+  if (!ext) throw new Error("केवल JPG, PNG और WEBP फोटो मान्य हैं।");
+  const buffer = Buffer.from(data.base64, "base64");
+  if (!buffer.length || buffer.length > 10 * 1024 * 1024) throw new Error("एक फोटो 10 MB से छोटी होनी चाहिए।");
+  settings.__global ??= {};
+  settings.__global.shayariPhotoPools ??= {};
+  const ownerKey = jidNormalizedUser(activeSocket?.user?.id || "");
+  if (!ownerKey) throw new Error("पहले WhatsApp bot connect करें।");
+  const pool = settings.__global.shayariPhotoPools[ownerKey] ||= [];
+  fs.mkdirSync("./shayari_photos", { recursive: true });
+  const filename = "imported_" + Date.now() + "_" + crypto.randomBytes(5).toString("hex") + ext;
+  fs.writeFileSync(path.join("./shayari_photos", filename), buffer, { flag: "wx" });
+  pool.push(filename);
+  settings.__global.dashboardImportedPhotos ??= [];
+  settings.__global.dashboardImportedPhotos.push(filename);
+  saveSettings();
+  return { imported: 1, totalImported: settings.__global.dashboardImportedPhotos.length, photoQueueCount: Object.values(settings.__global.shayariPhotoPools).reduce((n, list) => n + (Array.isArray(list) ? list.length : 0), 0) };
+}
+function clearImportedDashboardPhotos() {
+  settings.__global ??= {};
+  const imported = new Set(Array.isArray(settings.__global.dashboardImportedPhotos) ? settings.__global.dashboardImportedPhotos : []);
+  let removed = 0;
+  for (const [owner, files] of Object.entries(settings.__global.shayariPhotoPools || {})) {
+    if (!Array.isArray(files)) continue;
+    settings.__global.shayariPhotoPools[owner] = files.filter(filename => {
+      if (!imported.has(filename)) return true;
+      if (typeof filename === "string" && path.basename(filename) === filename) {
+        try { fs.unlinkSync(path.join("./shayari_photos", filename)); } catch {}
+      }
+      removed++;
+      return false;
+    });
+  }
+  settings.__global.dashboardImportedPhotos = [];
+  saveSettings();
+  return { removed, totalImported: 0 };
+}
 function clearQueuedPhotos() {
   settings.__global ??= {};
   settings.__global.shayariPhotoPools ??= {};
@@ -1403,6 +1443,8 @@ try {
     updatePhotoTargetGroups,
     clearSavedShayari,
     clearQueuedPhotos,
+    importDashboardPhoto,
+    clearImportedDashboardPhotos,
     getGroups,
     updateSetting,
     getInactiveMembers,
