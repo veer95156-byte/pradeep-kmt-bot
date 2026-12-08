@@ -259,7 +259,18 @@ async function warnZeroPostMembers(groupId, memberIds, templateKey = "reminder")
   const zero = await getZeroPostMembers(groupId);
   const selected = memberIds.map(id => zero.find(m => m.id === id));
   if (selected.some(m => !m)) throw new Error("चुने गए सदस्यों की पहचान बदल गई है। 0 POST सूची फिर से लोड करें।");
-  const mentions = selected.map(m => jidNormalizedUser(m.id));
+  const mentions = await Promise.all(selected.map(async m => {
+    let id = jidNormalizedUser(m.id);
+    if (id.endsWith("@lid")) {
+      try {
+        const phoneJid = await activeSocket.signalRepository?.lidMapping?.getPNForLID?.(id);
+        if (phoneJid) id = jidNormalizedUser(phoneJid);
+      } catch (error) {
+        console.error("[0 POST] Could not resolve mention phone JID:", error.message);
+      }
+    }
+    return id;
+  }));
   const tags = mentions.map(id => "@" + id.split("@")[0].split(":")[0]);
   const text = "📣 0 POST MEMBER NOTICE\n\n" + tags.join(" ") + "\n\n" + getWarningText("zero", templateKey) + "\n\n— PRADEEP KMT BOT";
   try {
