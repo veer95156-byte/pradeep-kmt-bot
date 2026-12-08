@@ -111,22 +111,41 @@ function updateMediaAccess(key, value) {
   access[key] = value;
   saveSettings();
 }
-async function getGroups() {
-  if (!activeSocket || connectionStatus !== "connected") return [];
-  const groups = await activeSocket.groupFetchAllParticipating();
-  for (const [id, group] of Object.entries(groups)) {
-    settings[id] ??= { antilink: false, welcome: false };
-    settings[id].name = group.subject || settings[id].name || id;
-    settings[id].canManageMembers = isOwnGroupAdmin(group);
+let cachedGroups = null;
+let cachedGroupsAt = 0;
+let groupsFetchInFlight = null;
+const GROUPS_CACHE_TTL_MS = 5 * 60 * 1000;
+
+async function getGroups({ forceRefresh = false } = {}) {
+  if (!activeSocket || connectionStatus !== "connected") return cachedGroups || [];
+  const cacheFresh = cachedGroups && Date.now() - cachedGroupsAt < GROUPS_CACHE_TTL_MS;
+  if (!forceRefresh && cacheFresh) return cachedGroups;
+  if (groupsFetchInFlight) return groupsFetchInFlight;
+
+  groupsFetchInFlight = (async () => {
+    const groups = await activeSocket.groupFetchAllParticipating();
+    for (const [id, group] of Object.entries(groups)) {
+      settings[id] ??= { antilink: false, welcome: false };
+      settings[id].name = group.subject || settings[id].name || id;
+      settings[id].canManageMembers = isOwnGroupAdmin(group);
+    }
+    saveSettings();
+    cachedGroups = Object.entries(groups).map(([id, group]) => ({
+      id,
+      name: group.subject || settings[id]?.name || id,
+      antilink: !!settings[id]?.antilink,
+      welcome: !!settings[id]?.welcome,
+      canManageMembers: !!settings[id]?.canManageMembers
+    }));
+    cachedGroupsAt = Date.now();
+    return cachedGroups;
+  })();
+
+  try {
+    return await groupsFetchInFlight;
+  } finally {
+    groupsFetchInFlight = null;
   }
-  saveSettings();
-  return Object.entries(groups).map(([id, group]) => ({
-    id,
-    name: group.subject || settings[id]?.name || id,
-    antilink: !!settings[id]?.antilink,
-    welcome: !!settings[id]?.welcome,
-    canManageMembers: !!settings[id]?.canManageMembers
-  }));
 }
 let activeSocket;
 async function getGroupAnalytics(groupId) {
