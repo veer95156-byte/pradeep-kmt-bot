@@ -68,36 +68,37 @@ function getPhotoCaptionSettings() {
   return { ...settings.__global.photoCaption, photoTargetGroupIds, shayariCount: (saved.shayari || []).length, jokesCount: (saved.jokes || []).length, photoQueueCount };
 }
 
-function getImportSettings() { settings.__global ??= {}; settings.__global.telegramImport ??= { sources: [], running: false, totalImported: 0, lastStatus: "idle" }; return settings.__global.telegramImport; }
-function getImportSnapshot() { const state=getImportSettings(); return { running:!!state.running,totalImported:Number(state.totalImported)||0,sources:(state.sources||[]).map(s=>({id:s.id,url:s.url,username:s.username,category:s.category,totalImported:Number(s.totalImported)||0,lastChecked:s.lastChecked||null,status:s.status||"waiting",lastError:s.lastError||""})) }; }
+function getImportSettings() { settings.__global ??= {}; settings.__global.webImport ??= settings.__global.telegramImport || { sources: [], running: false, totalImported: 0, lastStatus: "idle" }; return settings.__global.webImport; }
+function getImportSnapshot() { const state=getImportSettings(); return { running:!!state.running,totalImported:Number(state.totalImported)||0,sources:(state.sources||[]).map(s=>({id:s.id,url:s.url,category:s.category,totalImported:Number(s.totalImported)||0,lastChecked:s.lastChecked||null,status:s.status||"waiting",lastError:s.lastError||""})) }; }
 function addImportSource(url,category) {
- if(typeof url!=="string"||url.length>300||!["shayari","jokes"].includes(category))throw new Error("Invalid source");
- let parsed;try{parsed=new URL(url.trim())}catch{throw new Error("Valid Telegram public channel link डालें।")}
- if(!["t.me","www.t.me"].includes(parsed.hostname.toLowerCase()))throw new Error("अभी केवल Telegram public channel links supported हैं।");
- const parts=parsed.pathname.split("/").filter(Boolean),username=(parts[0]==="s"?parts[1]:parts[0])||"";
- if((parts[0]==="s"&&parts.length<2)||!username||! /^[A-Za-z0-9_]{5,32}$/.test(username))throw new Error("यह valid public Telegram channel link नहीं लग रहा।");
- const state=getImportSettings();if(state.sources.some(s=>s.username.toLowerCase()===username.toLowerCase()))throw new Error("यह source पहले से जुड़ा हुआ है।");
- state.sources.push({id:crypto.randomUUID(),url:"https://t.me/s/"+username,username,category,totalImported:0,lastChecked:null,status:"waiting",lastError:"",seenIds:[]});saveSettings();return getImportSnapshot();
+ if(typeof url!=="string"||url.length>500||!["shayari","jokes"].includes(category))throw new Error("Invalid source");
+ let parsed;try{parsed=new URL(url.trim())}catch{throw new Error("Chrome से कॉपी किया हुआ valid website URL डालें।")}
+ if(!["http:","https:"].includes(parsed.protocol)||!parsed.hostname.includes("."))throw new Error("केवल public website का http/https link मान्य है।");
+ if(["localhost","127.0.0.1","0.0.0.0"].includes(parsed.hostname)||parsed.hostname.endsWith(".local"))throw new Error("यह website address स्वीकार नहीं है।");
+ const state=getImportSettings();if(state.sources.some(s=>s.url===parsed.href))throw new Error("यह website पहले से जुड़ी हुई है।");
+ state.sources.push({id:crypto.randomUUID(),url:parsed.href,category,totalImported:0,lastChecked:null,status:"waiting",lastError:"",seenIds:[]});saveSettings();return getImportSnapshot();
 }
-function decodeTelegramHtml(value) { return value.replace(/<br\s*\/?>/gi,"\n").replace(/<\/(p|div)>/gi,"\n").replace(/<[^>]*>/g,"").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Number(n))).replace(/&#x([0-9a-f]+);/gi,(_,n)=>String.fromCodePoint(parseInt(n,16))).replace(/\r/g,"").replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim(); }
-async function importTelegramSource(source) {
- const response=await fetch(source.url,{headers:{"User-Agent":"Mozilla/5.0 (compatible; PRADEEP-KMT-BOT/1.0; public-channel-preview)","Accept":"text/html"},signal:AbortSignal.timeout(15000)});
- if(response.status===429)throw new Error("Telegram ने अस्थायी rate limit लगाया है; अगली जाँच बाद में होगी।");
- if(!response.ok)throw new Error("Telegram preview unavailable (HTTP "+response.status+").");
- const html=await response.text();if(html.length>5000000)throw new Error("Telegram preview बहुत बड़ा है; import रोक दिया गया।");
- const posts=[...html.matchAll(/data-post="([^"]+)"[\s\S]*?<div class="tgme_widget_message_text[^"]*"[^>]*>([\s\S]*?)<\/div>/g)];
- if(!posts.length)throw new Error("कोई सार्वजनिक text post नहीं मिली। Channel preview उपलब्ध है या नहीं जाँचें।");
- const state=getImportSettings(),saved=settings.__global.savedPhotoCaptions|| (settings.__global.savedPhotoCaptions={shayari:[],jokes:[]});
- saved[source.category] ||= [];const seen=new Set(source.seenIds||[]),contentSeen=new Set((saved[source.category]||[]).map(x=>String(x).replace(/\s+/g," ").trim().toLowerCase()));
- let added=0;const newIds=[];
- for(const match of posts){const postId=String(match[1]||"").split("/").pop(),content=decodeTelegramHtml(match[2]||"");if(!postId||!content||content.length<12||seen.has(postId))continue;newIds.push(postId);seen.add(postId);const key=content.replace(/\s+/g," ").trim().toLowerCase();if(contentSeen.has(key))continue;saved[source.category].push(content);contentSeen.add(key);added++;}
+function decodeWebHtml(value) { return value.replace(/<script[\s\S]*?<\/script>/gi," ").replace(/<style[\s\S]*?<\/style>/gi," ").replace(/<br\s*\/?>/gi,"\n").replace(/<\/(p|div|li|h[1-6]|blockquote)>/gi,"\n").replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/\s+/g," ").trim(); }
+async function importWebsiteSource(source) {
+ const response=await fetch(source.url,{headers:{"User-Agent":"Mozilla/5.0 (compatible; PRADEEP-KMT-BOT/1.0; public-page-reader)","Accept":"text/html,application/xhtml+xml"},signal:AbortSignal.timeout(15000),redirect:"follow"});
+ if(response.status===429)throw new Error("Website ने rate limit लगाया है; अगली जाँच बाद में होगी।");
+ if(!response.ok)throw new Error("Website unavailable (HTTP "+response.status+").");
+ const type=response.headers.get("content-type")||"";if(!type.includes("text/html")&&!type.includes("application/xhtml+xml"))throw new Error("यह HTML webpage नहीं है।");
+ const html=await response.text();if(html.length>3000000)throw new Error("Webpage 3 MB से बड़ा है; import रोक दिया गया।");
+ const matches=[...html.matchAll(/<(p|blockquote|li|h[2-6])\b[^>]*>([\s\S]*?)<\/\1>/gi)];
+ const candidates=matches.map(m=>decodeWebHtml(m[2])).filter(t=>t.length>=25&&t.length<=1800);
+ if(!candidates.length)throw new Error("इस पेज पर पढ़ने योग्य सार्वजनिक टेक्स्ट नहीं मिला।");
+ const state=getImportSettings(),saved=settings.__global.savedPhotoCaptions||(settings.__global.savedPhotoCaptions={shayari:[],jokes:[]});saved[source.category]||=[];
+ const seen=new Set(source.seenIds||[]),contentSeen=new Set(saved[source.category].map(x=>String(x).replace(/\s+/g," ").trim().toLowerCase()));
+ let added=0;const ids=[];
+ for(const content of candidates){const key=content.replace(/\s+/g," ").trim().toLowerCase();const id=crypto.createHash("sha256").update(source.url+"|"+key).digest("hex");if(seen.has(id))continue;ids.push(id);seen.add(id);if(contentSeen.has(key))continue;saved[source.category].push(content);contentSeen.add(key);added++;}
  source.seenIds=[...seen].slice(-3000);source.totalImported=(Number(source.totalImported)||0)+added;source.lastChecked=new Date().toISOString();source.status="active";source.lastError="";
- state.totalImported=(Number(state.totalImported)||0)+added;saveSettings();return {added,checked:posts.length};
+ state.totalImported=(Number(state.totalImported)||0)+added;saveSettings();return {added,checked:candidates.length};
 }
-let telegramImportTimer=null,telegramImportBusy=false;
-async function runTelegramImport(){const state=getImportSettings();if(telegramImportBusy)return {skipped:true};telegramImportBusy=true;let added=0;try{for(const source of state.sources.filter(s=>s.status!=="paused")){try{const result=await importTelegramSource(source);added+=result.added;}catch(error){source.status="error";source.lastError=String(error.message||"Import failed").slice(0,240);source.lastChecked=new Date().toISOString();saveSettings();}await new Promise(resolve=>setTimeout(resolve,2500));}return {added,snapshot:getImportSnapshot()};}finally{telegramImportBusy=false;}}
-function startTelegramImport(){const state=getImportSettings();if(!state.sources.length)throw new Error("पहले Telegram source जोड़ें।");state.running=true;saveSettings();if(telegramImportTimer)clearInterval(telegramImportTimer);runTelegramImport().catch(error=>console.error("[Telegram Import]",error.message));telegramImportTimer=setInterval(()=>{if(getImportSettings().running)runTelegramImport().catch(error=>console.error("[Telegram Import]",error.message));},10*60*1000);return getImportSnapshot();}
-function stopTelegramImport(){const state=getImportSettings();state.running=false;saveSettings();if(telegramImportTimer){clearInterval(telegramImportTimer);telegramImportTimer=null;}return getImportSnapshot();}
+let webImportTimer=null,webImportBusy=false;
+async function runWebsiteImport(){const state=getImportSettings();if(webImportBusy)return {skipped:true};webImportBusy=true;let added=0;try{for(const source of state.sources){try{const result=await importWebsiteSource(source);added+=result.added;}catch(error){source.status="error";source.lastError=String(error.message||"Import failed").slice(0,240);source.lastChecked=new Date().toISOString();saveSettings();}await new Promise(resolve=>setTimeout(resolve,5000));}return {added,snapshot:getImportSnapshot()};}finally{webImportBusy=false;}}
+function startWebsiteImport(){const state=getImportSettings();if(!state.sources.length)throw new Error("पहले Chrome से website link जोड़ें।");state.running=true;saveSettings();if(webImportTimer)clearInterval(webImportTimer);runWebsiteImport().catch(error=>console.error("[Website Import]",error.message));webImportTimer=setInterval(()=>{if(getImportSettings().running)runWebsiteImport().catch(error=>console.error("[Website Import]",error.message));},15*60*1000);return getImportSnapshot();}
+function stopWebsiteImport(){const state=getImportSettings();state.running=false;saveSettings();if(webImportTimer){clearInterval(webImportTimer);webImportTimer=null;}return getImportSnapshot();}
 
 function updatePhotoCaptionEnabled(value) { if (typeof value !== "boolean") throw new Error("Invalid photo caption setting"); settings.__global ??= {}; settings.__global.photoCaption ??= {}; settings.__global.photoCaption.enabled = value; saveSettings(); }
 function updatePhotoTargetGroups(ids) {
@@ -1269,7 +1270,7 @@ async function startBot(phone) {
   });
 }
 
-if (getImportSettings().running) startTelegramImport();
+if (getImportSettings().running) startWebsiteImport();
 
 try {
   await startDashboard({
@@ -1281,8 +1282,8 @@ try {
     getPhotoPostingProgress,
     getImportSnapshot,
     addImportSource,
-    startTelegramImport,
-    stopTelegramImport,
+    startWebsiteImport,
+    stopWebsiteImport,
     getThankYouSettings,
     updateThankYouSettings,
     triggerPhotoPost: async () => {
