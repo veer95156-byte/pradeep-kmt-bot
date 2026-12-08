@@ -299,14 +299,15 @@ async function startBot(phone) {
         }
         // Permanent photo destination requested by the owner:
         // replace the previous Anjali selection with the uniquely matching group.
-        const wantedPhotoGroupName = "ISHQ AUR MOHABBAT";
         const normalizeGroupName = value => String(value || "")
           .normalize("NFKC")
+          .replace(/[\\u200B-\\u200D\\uFEFF]/g, "")
           .toLocaleUpperCase("en")
           .replace(/[^A-Z0-9]+/g, "");
-        const wantedNormalizedGroupName = normalizeGroupName(wantedPhotoGroupName);
+        // The requested group is identified by its distinctive MOHABBAT token;
+        // ignore emoji, decorative separators and other surrounding symbols.
         const matchingPhotoGroups = Object.entries(groups).filter(([, group]) =>
-          normalizeGroupName(group.subject).includes(wantedNormalizedGroupName)
+          normalizeGroupName(group.subject).includes("MOHABBAT")
         );
         settings.__global ??= {};
         if (matchingPhotoGroups.length === 1) {
