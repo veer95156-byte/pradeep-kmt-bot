@@ -78,7 +78,7 @@ function addImportSource(url,category) {
  const state=getImportSettings();if(state.sources.some(s=>s.url===parsed.href))throw new Error("यह website पहले से जुड़ी हुई है।");
  state.sources.push({id:crypto.randomUUID(),url:parsed.href,category,totalImported:0,lastChecked:null,status:"waiting",lastError:"",seenIds:[]});saveSettings();return getImportSnapshot();
 }
-function decodeXmlEntities(value) { return String(value||"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&#(\\d+);/g,(_,n)=>String.fromCodePoint(Number(n)||32)); }
+function decodeXmlEntities(value) { return String(value||"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Number(n)||32)); }
 async function discoverWebsiteSources() {
  const state=getImportSettings(), found=[], errors=[];
  const searches=[
@@ -96,12 +96,12 @@ async function discoverWebsiteSources() {
    const response=await fetch(rssUrl,{headers:{"User-Agent":"Mozilla/5.0 (compatible; PRADEEP-KMT-BOT/1.0; RSS-discovery)","Accept":"application/rss+xml, application/xml, text/xml"},signal:AbortSignal.timeout(15000),redirect:"follow"});
    if(!response.ok)throw new Error("RSS HTTP "+response.status);
    const xml=await response.text();if(xml.length>1500000)throw new Error("RSS response too large");
-   for(const itemXml of xml.match(/<item\\b[\\s\\S]*?<\\/item>/gi)||[]){
-    const title=decodeXmlEntities((itemXml.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i)||[])[1]||"");
-    const rawLink=decodeXmlEntities((itemXml.match(/<link[^>]*>([\\s\\S]*?)<\\/link>/i)||[])[1]||"").trim();
+   for(const itemXml of xml.match(/<item\b[\s\S]*?<\/item>/gi)||[]){
+    const title=decodeXmlEntities((itemXml.match(/<title[^>]*>([\s\S]*?)<\/title>/i)||[])[1]||"");
+    const rawLink=decodeXmlEntities((itemXml.match(/<link[^>]*>([\s\S]*?)<\/link>/i)||[])[1]||"").trim();
     if(!rawLink)continue;
     let target;try{target=new URL(rawLink)}catch{continue}
-    if(!["http:","https:"].includes(target.protocol)||/^(news\\.google\\.com|google\\.com)$/i.test(target.hostname))continue;
+    if(!["http:","https:"].includes(target.protocol)||/^(news\.google\.com|google\.com)$/i.test(target.hostname))continue;
     target.hash="";
     const url=target.href;
     if(known.has(url))continue;
