@@ -107,6 +107,80 @@ button:disabled{opacity:.5}
 #removeZero,#warnZero{min-width:140px;min-height:42px}
 #zeroSelectAll{accent-color:#43d3c5}
 @media(max-width:720px){#zeroList{grid-template-columns:1fr}#zero-section{padding:14px}#removeZero,#warnZero{min-width:0;flex:1}.glass-panel{padding:14px}}
+
+/* Premium 2026 refinement — visual-only overrides, existing controls/IDs untouched */
+:root{
+ --panel:#101b2d;--panel2:#15253b;--line:rgba(148,178,207,.20);
+ --ink:#f4f8ff;--muted:#9fb2c9;--accent:#39d6c4;--accent2:#75aaff;
+ --gold:#d9bd82;
+}
+html{scroll-behavior:smooth}
+body{
+ background:
+  radial-gradient(ellipse at 8% 0%,rgba(39,171,166,.16),transparent 34%),
+  radial-gradient(ellipse at 94% 8%,rgba(83,127,219,.18),transparent 34%),
+  linear-gradient(145deg,#07111f 0%,#0b1728 52%,#0c1a2b 100%);
+ color:var(--ink)
+}
+body:after{
+ display:block;z-index:-1;opacity:.2;filter:blur(90px);
+ background:linear-gradient(135deg,#31c7b6,#4e7fe4)
+}
+.app-shell{max-width:1580px;grid-template-columns:248px minmax(0,1fr);gap:26px}
+.glass,.sidebar,.glass-panel,.stat{
+ background:linear-gradient(150deg,rgba(20,37,59,.96),rgba(11,25,43,.96));
+ border:1px solid var(--line);box-shadow:0 18px 48px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.035)
+}
+.glass{border-radius:22px}
+.sidebar{padding:24px 17px;border-radius:22px}
+.brand{font-size:17px;letter-spacing:2.2px}
+.brand-mark{border-radius:13px;background:linear-gradient(145deg,#2bc8b7,#477de2);color:#061522;font-weight:900;box-shadow:0 8px 25px #28c9b733}
+.nav{gap:7px}
+.nav a{padding:13px 14px;border-radius:13px;color:#b9c9dc;font-weight:600;letter-spacing:.1px}
+.nav a:hover,.nav a.active{background:linear-gradient(100deg,#1c3b4c,#1b3150);border-color:#3a6874;color:#f3ffff;box-shadow:inset 3px 0 var(--accent)}
+.sidebar-foot{background:#12263a;border:1px solid #29435a;color:#dce9f7}
+.sidebar-foot small,.muted,.sub,.stat-label{color:var(--muted)}
+.eyebrow{color:var(--accent);font-weight:800;letter-spacing:2px}
+.topbar{margin:8px 0 26px}
+.topbar h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.7px;font-weight:750}
+#status{background:#102d32;border:1px solid #28645e;color:#a8f4e8;padding:9px 14px}
+.stat-grid{gap:16px}
+.stat{border-radius:19px;padding:21px;min-height:132px;transition:transform .2s,border-color .2s}
+.stat:hover{transform:translateY(-3px);border-color:#3c7780}
+.stat-icon{background:#1a3a4a;color:var(--accent);border:1px solid #2c5963}
+.stat-value{font-size:30px;font-weight:800;letter-spacing:-.5px}
+.stat-note{color:#7bd8cb}
+.glass-panel{padding:22px;border-radius:20px;margin-bottom:19px}
+.section-title{margin-bottom:12px}
+.section-title h2{font-size:18px;font-weight:750;letter-spacing:-.2px}
+.section-title h3{font-size:14px;color:#dce8f7}
+.group,.member{background:rgba(20,39,60,.78);border:1px solid #2a425a;border-radius:15px}
+.group:hover,.member:hover{background:#19334b;border-color:#3d6875}
+input,select{background:#091727;border:1px solid #30465f;border-radius:11px;color:#f4f8ff}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #39d6c422}
+button{background:linear-gradient(120deg,#168e89,#376fc4);border:1px solid #3d9e9a;border-radius:11px;padding:11px 16px;font-weight:750;letter-spacing:.25px;box-shadow:0 7px 18px #02091455}
+button:hover{filter:brightness(1.12);box-shadow:0 10px 24px #02091477}
+button.alt{background:#172b42;border:1px solid #38516b;color:#d9e8f8}
+button:disabled{filter:grayscale(.35);opacity:.48}
+.toggle{color:#d9e7f6}
+.toggle input,.member input,#zeroSelectAll{accent-color:var(--accent)}
+#zero-section{background:linear-gradient(145deg,#122b3d,#0e1d30);border:1px solid #31586a;border-radius:20px;box-shadow:0 18px 42px #02091466}
+#zero-section .section-title h2{font-size:21px}
+#zeroCount{color:var(--accent)}
+#zeroMsg{background:#091827;border:1px solid #29455b;border-radius:12px;padding:12px}
+#login{background:linear-gradient(145deg,#152a43,#0d1c30);border:1px solid #35516b;box-shadow:0 25px 70px #0008}
+#login h1{letter-spacing:-.5px}
+.progress-line{height:8px;background:#24384e;border-radius:30px}
+.progress-line span{background:linear-gradient(90deg,#35d4c1,#6fa9ff)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media(max-width:720px){
+ .app-shell{gap:12px}
+ .sidebar{border-radius:18px}
+ .topbar h1{font-size:25px}
+ .glass-panel{padding:15px}
+ .stat{border-radius:16px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
 <section id="login" class="glass"><div class="brand"><span class="brand-mark">✦</span>PRADEEP KMT BOT</div><p>Owner Login · Secure Dashboard</p><form id="form"><input id="pw" type="password" placeholder="Owner password" required><button>Login</button><p id="err" class="err"></p></form><p class="muted">Private owner access only.</p></section>
 <div id="app" class="app-shell hidden">
