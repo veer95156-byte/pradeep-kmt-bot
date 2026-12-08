@@ -68,7 +68,7 @@ function getPhotoCaptionSettings() {
   return { ...settings.__global.photoCaption, photoTargetGroupIds, shayariCount: (saved.shayari || []).length, jokesCount: (saved.jokes || []).length, photoQueueCount };
 }
 
-function getImportSettings() { settings.__global ??= {}; settings.__global.webImport ??= settings.__global.telegramImport || { sources: [], running: false, totalImported: 0, lastStatus: "idle" }; return settings.__global.webImport; }
+function getImportSettings() { settings.__global ??= {}; settings.__global.webImport ??= { sources: [], running: false, totalImported: 0, lastStatus: "idle" }; return settings.__global.webImport; }
 function getImportSnapshot() { const state=getImportSettings(); return { running:!!state.running,totalImported:Number(state.totalImported)||0,sources:(state.sources||[]).map(s=>({id:s.id,url:s.url,category:s.category,totalImported:Number(s.totalImported)||0,lastChecked:s.lastChecked||null,status:s.status||"waiting",lastError:s.lastError||""})) }; }
 function addImportSource(url,category) {
  if(typeof url!=="string"||url.length>500||!["shayari","jokes"].includes(category))throw new Error("Invalid source");
