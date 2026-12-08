@@ -69,7 +69,7 @@ function getPhotoCaptionSettings() {
 }
 
 function getImportSettings() { settings.__global ??= {}; settings.__global.webImport ??= { sources: [], running: false, totalImported: 0, lastStatus: "idle" }; return settings.__global.webImport; }
-function getImportSnapshot() { const state=getImportSettings(); return { running:!!state.running,totalImported:Number(state.totalImported)||0,sources:(state.sources||[]).map(s=>({id:s.id,url:s.url,category:s.category,totalImported:Number(s.totalImported)||0,lastChecked:s.lastChecked||null,status:s.status||"waiting",lastError:s.lastError||""})) }; }
+function getImportSnapshot() { const state=getImportSettings(); return { running:!!state.running,totalImported:Number(state.totalImported)||0,sources:(state.sources||[]).map(s=>({id:s.id,url:s.url,category:s.category,totalImported:Number(s.totalImported)||0,pagesRead:Number(s.pagesRead)||0,lastChecked:s.lastChecked||null,status:s.status||"waiting",lastError:s.lastError||""})) }; }
 function addImportSource(url,category) {
  if(typeof url!=="string"||url.length>500||!["shayari","jokes"].includes(category))throw new Error("Invalid source");
  let parsed;try{parsed=new URL(url.trim())}catch{throw new Error("Chrome से कॉपी किया हुआ valid website URL डालें।")}
