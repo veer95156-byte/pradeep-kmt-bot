@@ -25,6 +25,7 @@ const AUTH_DIR = "./auth_info";
 const SETTINGS_PATH = "./settings.json";
 const rl = readline.createInterface({ input, output });
 let connectionStatus = "starting";
+let dashboardTextPostTrigger = null;
 let dashboardPhotoPostTrigger = null;
 let dashboardPhotoPostStopTrigger = null;
 const photoPostStopRequests = new Set();
@@ -1044,6 +1045,40 @@ async function startBot(phone) {
         }
       }
     }
+    // Send all saved, owner-authorized text entries to the selected WhatsApp groups.
+    dashboardTextPostTrigger = async () => {
+      if (connectionStatus !== "connected") throw new Error("WhatsApp bot is not connected.");
+      const selectedIds = [...new Set(Array.isArray(globalSettings.photoTargetGroupIds) ? globalSettings.photoTargetGroupIds : [])];
+      if (!selectedIds.length) throw new Error("पहले Photo Posting Groups में WhatsApp groups चुनकर Save करें।");
+      const entries = [
+        ...(globalSettings.savedPhotoCaptions?.shayari || []).map(text => ({ kind: "shayari", text })),
+        ...(globalSettings.savedPhotoCaptions?.jokes || []).map(text => ({ kind: "jokes", text }))
+      ].filter(item => typeof item.text === "string" && item.text.trim());
+      if (!entries.length) throw new Error("अभी कोई saved shayari या joke उपलब्ध नहीं है।");
+      if (entries.length > 500) throw new Error("एक batch में अधिकतम 500 रचनाएँ भेजी जा सकती हैं। पहले batch छोटा करें।");
+      if (dashboardTextPostTrigger.busy) throw new Error("Text posting पहले से चल रही है।");
+      dashboardTextPostTrigger.busy = true;
+      (async () => {
+        try {
+          const groups = await sock.groupFetchAllParticipating();
+          const missing = selectedIds.filter(id => !groups[id]);
+          if (missing.length) throw new Error("कुछ चुने हुए groups WhatsApp पर उपलब्ध नहीं हैं। कोई पोस्ट नहीं भेजी गई।");
+          for (const id of selectedIds) {
+            for (const entry of entries) {
+              const text = entry.text.trim() + "\n\n— PRADEEP KMT";
+              await sock.sendMessage(id, { text });
+              await new Promise(resolve => setTimeout(resolve, 2200));
+            }
+          }
+          console.log("[Text Posting] Completed:", { entries: entries.length, groups: selectedIds.length });
+        } catch (error) {
+          console.error("[Text Posting] Failed:", error.message);
+        } finally {
+          dashboardTextPostTrigger.busy = false;
+        }
+      })();
+      return { started: true, entries: entries.length, groups: selectedIds.length, deliveries: entries.length * selectedIds.length };
+    };
     // Expose the same owner-only queue sender to the authenticated dashboard.
     dashboardPhotoPostTrigger = async () => {
       if (connectionStatus !== "connected") throw new Error("WhatsApp bot is not connected.");
@@ -1279,6 +1314,10 @@ try {
     updateMediaAccess,
     getPhotoCaptionSettings,
     getPhotoPostingProgress,
+    triggerTextPost: async () => {
+      if (typeof dashboardTextPostTrigger !== "function") throw new Error("पहले WhatsApp bot connect करें।");
+      return dashboardTextPostTrigger();
+    },
     getImportSnapshot,
     addImportSource,
     startTelegramImport,
