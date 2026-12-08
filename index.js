@@ -78,6 +78,48 @@ function addImportSource(url,category) {
  const state=getImportSettings();if(state.sources.some(s=>s.url===parsed.href))throw new Error("यह website पहले से जुड़ी हुई है।");
  state.sources.push({id:crypto.randomUUID(),url:parsed.href,category,totalImported:0,lastChecked:null,status:"waiting",lastError:"",seenIds:[]});saveSettings();return getImportSnapshot();
 }
+function decodeXmlEntities(value) { return String(value||"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&#(\\d+);/g,(_,n)=>String.fromCodePoint(Number(n)||32)); }
+async function discoverWebsiteSources() {
+ const state=getImportSettings(), found=[], errors=[];
+ const searches=[
+  {category:"shayari",q:"हिंदी शायरी"},
+  {category:"shayari",q:"Hindi shayari blog"},
+  {category:"shayari",q:"Hinglish shayari"},
+  {category:"jokes",q:"हिंदी चुटकुले"},
+  {category:"jokes",q:"Hindi jokes blog"},
+  {category:"jokes",q:"Hinglish jokes"}
+ ];
+ const known=new Set(state.sources.map(s=>s.url));
+ for(const item of searches){
+  try{
+   const rssUrl="https://news.google.com/rss/search?q="+encodeURIComponent(item.q)+"&hl=hi&gl=IN&ceid=IN:hi";
+   const response=await fetch(rssUrl,{headers:{"User-Agent":"Mozilla/5.0 (compatible; PRADEEP-KMT-BOT/1.0; RSS-discovery)","Accept":"application/rss+xml, application/xml, text/xml"},signal:AbortSignal.timeout(15000),redirect:"follow"});
+   if(!response.ok)throw new Error("RSS HTTP "+response.status);
+   const xml=await response.text();if(xml.length>1500000)throw new Error("RSS response too large");
+   for(const itemXml of xml.match(/<item\\b[\\s\\S]*?<\\/item>/gi)||[]){
+    const title=decodeXmlEntities((itemXml.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i)||[])[1]||"");
+    const rawLink=decodeXmlEntities((itemXml.match(/<link[^>]*>([\\s\\S]*?)<\\/link>/i)||[])[1]||"").trim();
+    if(!rawLink)continue;
+    let target;try{target=new URL(rawLink)}catch{continue}
+    if(!["http:","https:"].includes(target.protocol)||/^(news\\.google\\.com|google\\.com)$/i.test(target.hostname))continue;
+    target.hash="";
+    const url=target.href;
+    if(known.has(url))continue;
+    if(item.category==="shayari"&&!/(shayari|शायरी|poem|poetry|कविता)/i.test(title+" "+url))continue;
+    if(item.category==="jokes"&&!/(joke|चुटकुल|जोक|हास्य|funny)/i.test(title+" "+url))continue;
+    if(state.sources.length+found.length>=50)break;
+    known.add(url);
+    found.push({url,category:item.category,title:title.slice(0,160)});
+   }
+  }catch(error){errors.push(item.q+": "+String(error.message||error).slice(0,100));}
+ }
+ for(const item of found){
+  try{addImportSource(item.url,item.category);const source=state.sources[state.sources.length-1];if(source)source.discoveredTitle=item.title;}
+  catch{}
+ }
+ if(found.length){state.discoveryLastRun=new Date().toISOString();state.discoveryFound=(Number(state.discoveryFound)||0)+found.length;saveSettings();}
+ return {added:found.length,errors:errors.slice(0,4),snapshot:getImportSnapshot()};
+}
 function decodeWebHtml(value) {
  return value.replace(/<script[\s\S]*?<\/script>/gi," ").replace(/<style[\s\S]*?<\/style>/gi," ")
  .replace(/<br\s*\/?>/gi,"\n").replace(/<\/(p|div|li|h[1-6]|blockquote)>/gi,"\n")
@@ -1340,6 +1382,7 @@ try {
     getPhotoPostingProgress,
     getImportSnapshot,
     addImportSource,
+    discoverWebsiteSources,
     startWebsiteImport,
     stopWebsiteImport,
     clearWebsiteImportHistory,
