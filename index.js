@@ -173,19 +173,32 @@ async function getInactiveMembers(groupId) {
     return { id: memberId, label: p.phoneNumber || p.id || p.jid || "Member", lastSeen, warningAt, canWarn: true, canRemove: true };
   }).filter(Boolean);
 }
+async function getParticipantActivityAliases(...ids) {
+  const aliases = new Set(ids.filter(Boolean).map(id => jidNormalizedUser(id)));
+  for (const id of [...aliases]) {
+    if (!id.endsWith("@lid")) continue;
+    try {
+      const phoneJid = await activeSocket?.signalRepository?.lidMapping?.getPNForLID?.(id);
+      if (phoneJid) aliases.add(jidNormalizedUser(phoneJid));
+    } catch (error) {
+      console.error("Could not resolve member activity alias:", error.message);
+    }
+  }
+  return [...aliases];
+}
 async function getZeroPostMembers(groupId) {
   if (!activeSocket || connectionStatus !== "connected") throw new Error("Bot is not connected");
   if (typeof groupId !== "string" || !groupId.endsWith("@g.us")) throw new Error("Select a valid group");
   const metadata = await activeSocket.groupMetadata(groupId);
   if (!isOwnGroupAdmin(metadata)) throw new Error("यह विकल्प केवल उन्हीं ग्रुप में उपलब्ध है जहाँ आपका अकाउंट एडमिन है।");
   const activity = settings[groupId]?.activity || {};
-  const ownIds = [activeSocket.user?.id, activeSocket.user?.jid].filter(Boolean).map(jidNormalizedUser);
-  return metadata.participants.filter(p => {
-    const aliases = [p.phoneNumber, p.id, p.jid].filter(Boolean).map(jidNormalizedUser);
-    return !aliases.some(id => activity[id]);
-  }).map(p => {
+  const ownIds = await getParticipantActivityAliases(activeSocket.user?.id, activeSocket.user?.jid);
+  const checkedMembers = await Promise.all(metadata.participants.map(async p => ({
+    participant: p,
+    aliases: await getParticipantActivityAliases(p.phoneNumber, p.id, p.jid)
+  })));
+  return checkedMembers.filter(({ aliases }) => !aliases.some(id => Number(activity[id] || 0) > 0)).map(({ participant: p, aliases }) => {
     const id = p.phoneNumber || p.id || p.jid;
-    const aliases = [p.phoneNumber,p.id,p.jid].filter(Boolean).map(jidNormalizedUser);
     return { id, label: p.phoneNumber || p.id || p.jid || "Member", isAdmin: isAdmin(p), canRemove: !isAdmin(p) && !aliases.some(id => ownIds.includes(id)) };
   }).filter(m => m.id);
 }
@@ -1072,10 +1085,13 @@ async function startBot(phone) {
         const group = settings[jid];
         const activityId = senderInfo?.phoneNumber || senderInfo?.id || senderInfo?.jid || sender;
         if (activityId) {
-          const activityJid = jidNormalizedUser(activityId);
+          const activityAliases = await getParticipantActivityAliases(senderInfo?.phoneNumber, senderInfo?.id, senderInfo?.jid, sender);
+          const activityAt = Date.now();
           group.activity ??= {};
-          group.activity[activityJid] = Date.now();
-          if (group.inactiveWarnings) delete group.inactiveWarnings[activityJid];
+          for (const activityJid of activityAliases) {
+            group.activity[activityJid] = activityAt;
+            if (group.inactiveWarnings) delete group.inactiveWarnings[activityJid];
+          }
           saveSettings();
         }
 
