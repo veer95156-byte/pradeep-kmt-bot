@@ -69,7 +69,7 @@ function getPhotoCaptionSettings() {
 }
 
 function getImportSettings() { settings.__global ??= {}; settings.__global.webImport ??= { sources: [], running: false, totalImported: 0, lastStatus: "idle" }; return settings.__global.webImport; }
-function getImportSnapshot() { const state=getImportSettings(); return { running:!!state.running,totalImported:Number(state.totalImported)||0,sources:(state.sources||[]).map(s=>({id:s.id,url:s.url,category:s.category,totalImported:Number(s.totalImported)||0,pagesRead:Number(s.pagesRead)||0,lastChecked:s.lastChecked||null,status:s.status||"waiting",lastError:s.lastError||""})) }; }
+function getImportSnapshot() { const state=getImportSettings(); return { running:!!state.running,totalImported:Number(state.totalImported)||0,sources:(state.sources||[]).map(s=>({id:s.id,url:s.url,category:s.category,totalImported:Number(s.totalImported)||0,pagesRead:Number(s.pagesRead)||0,pagesQueued:Number(s.pagesQueued)||0,currentPage:s.currentPage||"",lastChecked:s.lastChecked||null,status:s.status||"waiting",lastError:s.lastError||""})) }; }
 function addImportSource(url,category) {
  if(typeof url!=="string"||url.length>500||!["shayari","jokes"].includes(category))throw new Error("Invalid source");
  let parsed;try{parsed=new URL(url.trim())}catch{throw new Error("Chrome से कॉपी किया हुआ valid website URL डालें।")}
@@ -132,7 +132,7 @@ async function importWebsiteSource(source) {
  while(queue.length&&pagesRead<maxPages){
   const pageUrl=queue.shift();if(visited.has(pageUrl))continue;visited.add(pageUrl);
   let html;try{html=await fetchPublicHtml(pageUrl);}catch(error){if(pagesRead===0)throw error;source.lastError=String(error.message||"Page read failed").slice(0,180);continue;}
-  pagesRead++;
+  pagesRead++;source.pagesRead=pagesRead;source.status="reading";source.lastError="";
   const matches=[...html.matchAll(/<(p|blockquote)\b[^>]*>([\s\S]*?)<\/\1>/gi)];
   const candidates=matches.map(m=>decodeWebHtml(m[2])).filter(t=>isRealContentText(t,source.category));
   matched+=candidates.length;
@@ -143,8 +143,9 @@ async function importWebsiteSource(source) {
    seen.add(id);saved[source.category].push(content);contentSeen.add(key);added++;
   }
   for(const next of extractPaginationUrls(html,pageUrl,host)){if(!visited.has(next)&&!queue.includes(next)&&visited.size+queue.length<maxPages)queue.push(next);}
+  source.pagesQueued=queue.length;source.pagesVisited=pagesRead;source.currentPage=pageUrl;saveSettings();
  }
- source.seenIds=[...seen].slice(-10000);source.totalImported=(Number(source.totalImported)||0)+added;source.pagesRead=pagesRead;source.lastChecked=new Date().toISOString();source.status=queue.length?"partial":"active";
+ source.seenIds=[...seen].slice(-10000);source.totalImported=(Number(source.totalImported)||0)+added;source.pagesRead=pagesRead;source.pagesQueued=queue.length;source.currentPage="";source.lastChecked=new Date().toISOString();source.status=queue.length?"partial":"active";
  if(queue.length)source.lastError="100 पेज की सीमा तक पढ़े; अगली बार आगे के पेज जाँचे जा सकते हैं।";
  else if(!matched)source.lastError=source.category==="shayari"?"पढ़े गए पेजों पर शायरी नहीं मिली।":"पढ़े गए पेजों पर जोक्स नहीं मिले।";
  else source.lastError="";
