@@ -305,6 +305,26 @@ async function startBot(phone) {
           settings[id].canManageMembers = isOwnGroupAdmin(group);
         }
         settings.__global ??= {};
+        // Move any photos queued under older sender/chat keys into the owner's
+        // self-chat queue so existing photos remain sendable after owner-only mode.
+        const ownPhotoOwnerKey = jidNormalizedUser(sock.user?.id || "");
+        if (ownPhotoOwnerKey) {
+          settings.__global.shayariPhotoPools ??= {};
+          const pools = settings.__global.shayariPhotoPools;
+          const legacyPhotos = [];
+          for (const [poolOwner, files] of Object.entries(pools)) {
+            if (Array.isArray(files) && poolOwner !== ownPhotoOwnerKey) legacyPhotos.push(...files);
+          }
+          if (legacyPhotos.length) {
+            const ownPool = Array.isArray(pools[ownPhotoOwnerKey]) ? pools[ownPhotoOwnerKey] : [];
+            pools[ownPhotoOwnerKey] = [...new Set([...ownPool, ...legacyPhotos])];
+            for (const poolOwner of Object.keys(pools)) {
+              if (poolOwner !== ownPhotoOwnerKey) pools[poolOwner] = [];
+            }
+            saveSettings();
+            console.log("Moved existing queued photos into the owner's self-chat queue:", legacyPhotos.length);
+          }
+        }
         if (!settings.__global.photoGroupsDashboardV1) {
           // Clear any legacy hard-coded destination once; the owner now chooses
           // destinations exclusively from the dashboard.
