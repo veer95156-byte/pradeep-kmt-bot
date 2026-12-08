@@ -7,7 +7,6 @@ import makeWASocket, {
   downloadMediaMessage
 } from "@whiskeysockets/baileys";
 import pino from "pino";
-import { Jimp } from "jimp";
 import fs from "node:fs";
 import crypto from "node:crypto";
 import os from "node:os";
@@ -1057,23 +1056,15 @@ async function startBot(phone) {
         // Build the batch before reading prepared.length for live progress.
         const batch = photoPool.slice(0, pairCount);
         const chosen = available.slice(0, pairCount);
-        const dashboardImportedSet = new Set(Array.isArray(globalSettings.dashboardImportedPhotos) ? globalSettings.dashboardImportedPhotos : []);
-        const prepared = await Promise.all(batch.map(async (filename, i) => {
+        const prepared = batch.map((filename, i) => {
           const filePath = path.join("./shayari_photos", filename);
           if (!fs.existsSync(filePath)) throw new Error("Saved photo file is missing: " + filename);
           const caption = chosen[i].split(/\r?\n/).map(line => line.trim() ? "*" + line.replace(/\*/g, "").trim() + "*" : "").join("\n") + "\n\n\nPRADEEP KMT";
-          let mime = filename.toLowerCase().endsWith(".png") ? "image/png" : filename.toLowerCase().endsWith(".webp") ? "image/webp" : "image/jpeg";
-          let buffer = fs.readFileSync(filePath);
+          const mime = filename.toLowerCase().endsWith(".png") ? "image/png" : filename.toLowerCase().endsWith(".webp") ? "image/webp" : "image/jpeg";
+          const buffer = fs.readFileSync(filePath);
           if (!buffer.length) throw new Error("Saved photo is empty: " + filename);
-          // Dashboard-imported WEBP/PNG files are normalized to JPEG before
-          // sending so WhatsApp receives a standard inline image payload.
-          if (dashboardImportedSet.has(filename)) {
-            const decoded = await Jimp.read(buffer);
-            buffer = await decoded.getBuffer("image/jpeg");
-            mime = "image/jpeg";
-          }
           return { filename, filePath, buffer, mime, caption, originalCaption: chosen[i] };
-        }));
+        });
         globalSettings.photoDeliveryProgress ||= {};
         const totalDeliveries = prepared.length * selectedGroups.length;
         const initialGroupCounts = selectedGroups.map(([id, group]) => ({ id, name: group.subject || id, sent: prepared.reduce((n, item) => n + ((globalSettings.photoDeliveryProgress[item.filename] || []).includes(id) ? 1 : 0), 0), total: prepared.length }));
