@@ -24,6 +24,7 @@ const AUTH_DIR = "./auth_info";
 const SETTINGS_PATH = "./settings.json";
 const rl = readline.createInterface({ input, output });
 let connectionStatus = "starting";
+let dashboardPhotoPostTrigger = null;
 
 function loadSettings() {
   try {
@@ -739,7 +740,7 @@ async function startBot(phone) {
           globalSettings.photoRateLimitBackoffMs[ownerKey] = rateLimitRetryDelay;
           saveSettings();
           try {
-            await sock.sendMessage(jid, { text: "WhatsApp ने थोड़ी देर रुकने को कहा है। बाकी फोटो और शायरी सुरक्षित हैं; बॉट " + Math.ceil(rateLimitRetryDelay / 60000) + " मिनट बाद अपने-आप फिर कोशिश करेगा।" });
+            await sock.sendMessage(jid, { text: "WhatsApp ने फोटो भेजने पर अस्थायी rate limit लगाई है। बाकी फोटो और शायरी सुरक्षित हैं। बॉट " + Math.ceil(rateLimitRetryDelay / 60000) + " मिनट बाद अपने-आप फिर कोशिश करेगा। इसी दौरान डैशबोर्ड का POST PHOTOS बटन भी उपलब्ध रहेगा; बार-बार दबाने से rate limit जल्दी नहीं हटेगी।" });
           } catch {}
         } else {
           await sock.sendMessage(jid, { text: "❌ फोटो भेजने में समस्या आई। बाकी फोटो सुरक्षित रखी गई हैं। कारण: " + errorText });
@@ -762,6 +763,17 @@ async function startBot(phone) {
         }
       }
     }
+    // Expose the same owner-only queue sender to the authenticated dashboard.
+    dashboardPhotoPostTrigger = async () => {
+      if (connectionStatus !== "connected") throw new Error("WhatsApp bot is not connected.");
+      if (!photoPool.length) throw new Error("फोटो की कतार खाली है।");
+      if (pendingPhotoPosts.has(ownerKey)) throw new Error("फोटो पोस्ट पहले से चल रही है।");
+      const timer = photoPostTimers.get(ownerKey);
+      if (timer) clearTimeout(timer);
+      photoPostTimers.delete(ownerKey);
+      await postQueuedPhotos();
+      return { queued: photoPool.length };
+    };
 
     if (/^(SHAYARI|शायरी|JOKES|JOKE|जोक्स|चुटकुले)$/i.test(text)) {
       const kind = /^(JOKES|JOKE|जोक्स|चुटकुले)$/i.test(text) ? "jokes" : "shayari";
@@ -940,6 +952,10 @@ try {
     getMediaAccess,
     updateMediaAccess,
     getPhotoCaptionSettings,
+    triggerPhotoPost: async () => {
+      if (typeof dashboardPhotoPostTrigger !== "function") throw new Error("पहले बॉट को WhatsApp से कनेक्ट करें और Self-chat में Photo Caption Assistant चालू रखें।");
+      return dashboardPhotoPostTrigger();
+    },
     updatePhotoCaptionEnabled,
     updatePhotoTargetGroups,
     clearSavedShayari,
