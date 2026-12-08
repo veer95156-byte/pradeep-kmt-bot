@@ -440,3 +440,91 @@ document.querySelectorAll('.member-tab').forEach(tab=>tab.addEventListener('clic
 .owner-banner{margin-top:0!important}
 @media(prefers-reduced-motion:no-preference){#refresh:before{transition:transform .25s ease}#refresh:active:before{transform:rotate(180deg)}}
 </style>
+
+<style>
+/* Full dashboard transparent glassmorphism theme — emerald and champagne gold */
+:root{
+ --glass-bg:rgba(12,34,26,.38);
+ --glass-bg-strong:rgba(8,27,20,.58);
+ --glass-line:rgba(225,190,105,.32);
+ --glass-blur:blur(22px) saturate(155%);
+}
+body{
+ background:
+  radial-gradient(ellipse at 12% 8%,rgba(20,151,91,.24),transparent 38%),
+  radial-gradient(ellipse at 88% 24%,rgba(191,145,57,.15),transparent 34%),
+  linear-gradient(145deg,#030907 0%,#071b13 48%,#050d09 100%)!important;
+ background-attachment:fixed!important;
+}
+.glass,.sidebar,.glass-panel,.stat,#zero-section,.member-tool,
+.group,.member,.login-card,.login-form-wrap,.time-widget,
+.owner-banner,.welcome-hero,.login-time,.section-group-select,
+input,select,textarea,.nav a,.login-input{
+ background-color:var(--glass-bg)!important;
+ -webkit-backdrop-filter:var(--glass-blur)!important;
+ backdrop-filter:var(--glass-blur)!important;
+ border:1px solid var(--glass-line)!important;
+ box-shadow:0 10px 30px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.10)!important;
+}
+.sidebar{
+ background:rgba(5,20,14,.48)!important;
+ -webkit-backdrop-filter:blur(26px) saturate(160%)!important;
+ backdrop-filter:blur(26px) saturate(160%)!important;
+}
+.glass-panel,.stat,#zero-section,.member-tool,.group,.member{
+ background:linear-gradient(135deg,rgba(17,73,49,.38),rgba(5,22,15,.42))!important;
+ border-color:rgba(220,181,89,.28)!important;
+}
+.owner-banner{
+ background:linear-gradient(115deg,rgba(4,25,17,.62),rgba(17,79,52,.42),rgba(7,25,18,.56))!important;
+ border-color:rgba(225,185,88,.62)!important;
+}
+.welcome-hero{
+ background:linear-gradient(110deg,rgba(8,66,43,.52),rgba(21,87,57,.38),rgba(112,78,28,.30))!important;
+}
+.time-widget{
+ background:linear-gradient(120deg,rgba(9,75,49,.52),rgba(20,39,27,.48))!important;
+}
+.login-card{
+ background:linear-gradient(145deg,rgba(16,62,43,.62),rgba(5,22,15,.66))!important;
+ border-color:rgba(221,185,94,.55)!important;
+}
+.login-form-wrap,.login-input,.login-time{
+ background:rgba(3,23,15,.42)!important;
+}
+button,.top-actions button{
+ -webkit-backdrop-filter:blur(16px) saturate(150%)!important;
+ backdrop-filter:blur(16px) saturate(150%)!important;
+}
+button.alt{
+ background:rgba(15,48,33,.42)!important;
+ border-color:rgba(220,185,96,.42)!important;
+}
+.nav a.active,.nav a:hover{
+ background:linear-gradient(120deg,rgba(20,133,82,.48),rgba(184,139,48,.28))!important;
+ border-color:rgba(231,197,112,.58)!important;
+}
+input,select,textarea{
+ background:rgba(4,25,17,.52)!important;
+}
+#status{
+ background:rgba(12,91,57,.42)!important;
+ -webkit-backdrop-filter:blur(14px)!important;
+ backdrop-filter:blur(14px)!important;
+}
+@media(max-width:720px){
+ body{background-attachment:scroll!important}
+ .sidebar{background:rgba(3,17,11,.72)!important}
+ .glass-panel,.stat,#zero-section,.member-tool,.group,.member{
+  -webkit-backdrop-filter:blur(18px) saturate(150%)!important;
+  backdrop-filter:blur(18px) saturate(150%)!important;
+ }
+}
+@media(prefers-reduced-transparency:reduce){
+ .glass,.sidebar,.glass-panel,.stat,#zero-section,.member-tool,.group,.member,
+ .login-card,.login-form-wrap,.time-widget,.owner-banner,.welcome-hero{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  background-color:rgba(7,29,20,.94)!important;
+ }
+}
+</style>
