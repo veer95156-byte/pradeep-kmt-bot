@@ -760,6 +760,7 @@ async function startBot(phone) {
       pendingPhotoPosts.set(ownerKey, true);
       let sentCount = 0;
       let rateLimitRetryDelay = 0;
+      let rateLimitHit = false;
       const progressStartedAt = Date.now();
       photoPostingProgress = { status: "preparing", startedAt: progressStartedAt, finishedAt: null, total: 0, sent: 0, remaining: 0, elapsedMs: 0, etaMs: null, groups: [], message: "चुने हुए ग्रुप और फोटो तैयार किए जा रहे हैं…" };
       try {
@@ -880,23 +881,20 @@ async function startBot(phone) {
         const isRateLimit = /rate.?over.?limit|too many requests|rate.?limit/i.test(errorText);
         console.error("Automatic group photo post failed:", errorText);
         if (isRateLimit) {
+          rateLimitHit = true;
           photoPostingProgress.status = "paused";
           photoPostingProgress.elapsedMs = Date.now() - progressStartedAt;
           photoPostingProgress.etaMs = null;
-          photoPostingProgress.message = "WhatsApp rate limit के कारण पोस्टिंग रुकी है; बाकी पोस्ट सुरक्षित हैं।";
-          globalSettings.photoRateLimitBackoffMs ||= {};
-          const previous = Number(globalSettings.photoRateLimitBackoffMs[ownerKey] || 60000);
-          // Prefer an explicit retry hint if the WhatsApp library exposes one.
-          const retryHint = Number(e?.retryAfterMs || e?.data?.retry_after_ms || 0);
-          rateLimitRetryDelay = retryHint > 0
-            ? Math.min(Math.max(retryHint, 60000), 3600000)
-            : Math.min(Math.max(previous * 2, 120000), 3600000);
-          globalSettings.photoRateLimitBackoffMs[ownerKey] = rateLimitRetryDelay;
-          globalSettings.photoRateLimitRetryAt ||= {};
-          globalSettings.photoRateLimitRetryAt[ownerKey] = Date.now() + rateLimitRetryDelay;
+          photoPostingProgress.remaining = Math.max(0, photoPostingProgress.total - photoPostingProgress.sent);
+          photoPostingProgress.message = "WhatsApp ने अस्थायी rate limit लौटाई है। बाकी फोटो सुरक्षित हैं; WhatsApp की अनुमति मिलने पर Dashboard से एक बार फिर कोशिश करें।";
+          // Do not invent an escalating local cooldown or repeatedly retry against
+          // a WhatsApp server-side restriction. Keep the queue and wait for owner action.
+          if (globalSettings.photoRateLimitBackoffMs) delete globalSettings.photoRateLimitBackoffMs[ownerKey];
+          if (globalSettings.photoRateLimitRetryAt) delete globalSettings.photoRateLimitRetryAt[ownerKey];
+          rateLimitRetryDelay = 0;
           saveSettings();
           try {
-            await sock.sendMessage(jid, { text: "WhatsApp ने फोटो भेजने पर अस्थायी rate limit लगाई है। बाकी फोटो और शायरी सुरक्षित हैं। बॉट " + Math.ceil(rateLimitRetryDelay / 60000) + " मिनट बाद अपने-आप फिर कोशिश करेगा। इसी दौरान डैशबोर्ड का POST PHOTOS बटन भी उपलब्ध रहेगा; बार-बार दबाने से rate limit जल्दी नहीं हटेगी।" });
+            await sock.sendMessage(jid, { text: "WhatsApp ने फोटो भेजने पर अस्थायी रोक लौटाई है। बाकी फोटो सुरक्षित हैं। Bot अब बार-बार अपने-आप retry नहीं करेगा। WhatsApp सामान्य होने पर Dashboard में POST PHOTOS एक बार दबाएँ।" });
           } catch {}
         } else {
           photoPostingProgress.status = "error";
@@ -923,7 +921,7 @@ async function startBot(phone) {
           photoPostingProgress.message = "पोस्टिंग शुरू नहीं हो पाई। ऊपर दिए गए कारण और कतार की स्थिति जाँचें।";
         }
         pendingPhotoPosts.delete(ownerKey);
-        if (!wasStopped && photoPool.length > 0 && !photoPostTimers.has(ownerKey)) {
+        if (!wasStopped && !rateLimitHit && photoPool.length > 0 && !photoPostTimers.has(ownerKey)) {
           const remainingCaptions = (globalSettings.savedPhotoCaptions[globalSettings.photoCaptionModeByOwner[ownerKey] || "shayari"] || []).length;
           if (remainingCaptions > 0 && (sentCount > 0 || rateLimitRetryDelay > 0)) {
             const delay = rateLimitRetryDelay || 15000;
