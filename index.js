@@ -7,7 +7,7 @@ import makeWASocket, {
   downloadMediaMessage
 } from "@whiskeysockets/baileys";
 import pino from "pino";
-import sharp from "sharp";
+import { Jimp } from "jimp";
 import fs from "node:fs";
 import crypto from "node:crypto";
 import os from "node:os";
@@ -1068,10 +1068,8 @@ async function startBot(phone) {
           // Match the earlier working preview fix: normalize Dashboard imports
           // into an oriented, standard JPEG before Baileys creates WhatsApp media.
           if (dashboardImportedSet.has(filename)) {
-            buffer = await sharp(buffer, { failOn: "error" })
-              .rotate()
-              .jpeg({ quality: 90, mozjpeg: true, chromaSubsampling: "4:2:0" })
-              .toBuffer();
+            const decodedImage = await Jimp.read(buffer);
+            buffer = await decodedImage.getBuffer("image/jpeg");
             mime = "image/jpeg";
           }
           return { filename, filePath, buffer, mime, caption, originalCaption: chosen[i] };
