@@ -264,14 +264,67 @@ input::placeholder,textarea::placeholder{color:#a8cbdc!important}
 @keyframes orbitDrift2{0%,100%{transform:translate(0,0) rotate(18deg)}50%{transform:translate(20px,-18px) rotate(4deg)}}
 @media(prefers-reduced-motion:reduce){body::before,body::after{animation:none!important}}
 
+
+/* FUTURISTIC NEON GLASS DESKTOP THEME */
+:root{color-scheme:dark;--ink:#eef4ff;--muted:#aebbd8;--line:#a6d8ff55;--blue:#56c9ff}
+html,body{background:#050714!important;color:#edf5ff!important}
+body{padding:16px!important;background:
+radial-gradient(ellipse at 12% 16%,#542a8266,transparent 34%),
+radial-gradient(ellipse at 88% 24%,#064d9b66,transparent 38%),
+radial-gradient(ellipse at 52% 100%,#092f5e88,transparent 44%),
+linear-gradient(135deg,#050611,#0a1028 48%,#090b1c)!important;background-attachment:fixed!important}
+body:before,body:after{content:"";position:fixed;z-index:0;pointer-events:none;width:55vw;height:2px;opacity:.8;filter:drop-shadow(0 0 7px #36baff);background:linear-gradient(90deg,transparent,#3c8bff,#ff4dbb,transparent);transform:rotate(-18deg);animation:neonSweep 12s ease-in-out infinite}
+body:before{top:22%;left:-8%}body:after{bottom:18%;right:-8%;animation-delay:-6s;transform:rotate(162deg)}
+.app-shell{position:relative;z-index:1;width:min(100%,1600px)!important;grid-template-columns:230px minmax(0,1fr)!important;gap:17px!important}
+.sidebar,.glass,.glass-panel,.stat,#zero-section{background:linear-gradient(145deg,#151d3be8,#0a1029e8)!important;border:1px solid #8fcfff44!important;box-shadow:0 12px 28px #0008,0 0 22px #297bca20,inset 0 1px 0 #d9f5ff24!important;backdrop-filter:blur(24px) saturate(160%)!important;-webkit-backdrop-filter:blur(24px) saturate(160%)!important;color:#edf5ff!important}
+.sidebar{border-radius:24px!important}
+.brand,.brand-mark,.nav a,.sidebar-foot,.topbar h1,.sub,.section-title h2,.section-title h3,.stat-label,.stat-value,.muted,.group-name,.member label,.member small{color:#edf5ff!important}
+.brand-mark{background:linear-gradient(135deg,#27c6ff,#7957ff)!important;box-shadow:0 0 20px #4b9eff88!important}
+.nav a{border:1px solid transparent!important}.nav a:hover,.nav a.active{background:linear-gradient(110deg,#164c83cc,#492b79bb)!important;border-color:#79d8ff88!important;color:#fff!important;box-shadow:0 0 18px #287bff44,inset 0 0 12px #8be4ff18!important}
+.profile-avatar{background:linear-gradient(145deg,#152b58,#422b75)!important;border:2px solid #9be7ff!important;box-shadow:0 0 0 4px #5c55b933,0 0 24px #37bfff66!important}
+.profile-greeting{color:#f3f7ff!important}.profile-caption,.eyebrow{color:#6fe0ff!important}
+.sidebar-foot{background:#101b37!important;border-color:#80d9ff44!important}
+.topbar{align-items:center!important}.topbar h1{color:#f5f8ff!important;text-shadow:0 0 18px #4a9cff44!important}
+.welcome-hero{background:linear-gradient(115deg,#171e43ee,#162b55e8 55%,#351c55e8)!important;border:1px solid #83dfff88!important;box-shadow:0 8px 0 #080d20,0 16px 32px #0009,0 0 24px #348fff33,inset 0 1px 0 #e1faff55!important;color:#fff!important}
+.welcome-copy h2,.welcome-copy p{color:#f4f7ff!important}.hero-chip{background:linear-gradient(110deg,#087ea9,#6346c9)!important;box-shadow:0 0 15px #4cbcff66!important}
+.hero-character{filter:drop-shadow(0 0 13px #60cfff88)!important}
+.glass-panel,.stat,#zero-section{border-radius:20px!important;background:linear-gradient(145deg,#121c39ed,#0b142ceF)!important;border:1px solid #91dfff55!important;box-shadow:0 7px 0 #070c1c,0 13px 25px #0008,0 0 18px #287acb1c,inset 0 1px 0 #e1faff22!important}
+.stat{min-height:95px!important}.stat-icon{background:linear-gradient(145deg,#183d69,#33275f)!important;color:#75e3ff!important;box-shadow:0 0 12px #4a9cff55!important}
+.group,.member{background:#101b36e8!important;border:1px solid #77cfff44!important;box-shadow:0 4px 0 #070d1e,0 8px 15px #0006!important;color:#f0f6ff!important}
+.group:hover,.member:hover{background:#19294c!important;border-color:#71dfff99!important}
+.group-dp{background:linear-gradient(145deg,#13a8d5,#6544c6)!important;border-color:#c5f4ff!important;box-shadow:0 0 13px #39bfff77!important}
+.toggle{color:#eff7ff!important}.toggle input[type=checkbox]{background:#34415f!important}.toggle input[type=checkbox]:checked{background:linear-gradient(90deg,#13c8d9,#5864ff)!important}
+button{background:linear-gradient(110deg,#087eae,#5143b9)!important;color:#fff!important;border:1px solid #9deaff88!important;border-radius:13px!important;box-shadow:0 4px 0 #071329,0 0 15px #327dff44!important}
+button.alt{background:linear-gradient(145deg,#1b2a4d,#111a34)!important;color:#c9efff!important;border-color:#77d7ff55!important}
+input,select,textarea,.login-input{background:#08152deF!important;color:#eff8ff!important;border:1px solid #70cfff55!important;box-shadow:inset 0 2px 8px #0006,0 0 10px #2e8ed022!important}
+input::placeholder,textarea::placeholder{color:#90a9c8!important}select option{background:#101a34!important;color:#fff!important}
+#status{background:#0b3c3c!important;color:#8bffdb!important;border:1px solid #36d9b577!important}
+#zeroMsg{background:#0b1932!important;color:#d7ecff!important;border-color:#70cfff55!important}
+.time-widget{display:flex;align-items:center;gap:10px;min-width:174px;padding:9px 13px;border-radius:15px;background:linear-gradient(145deg,#142b4aee,#10132feF);border:1px solid #78dfff77;box-shadow:0 0 18px #238bdf33,inset 0 1px 0 #fff3;color:#fff}
+.time-widget strong{display:block;font-size:19px;letter-spacing:1px;font-variant-numeric:tabular-nums;color:#8feaff;text-shadow:0 0 12px #34c8ff88}
+.time-widget small{display:block;margin-top:2px;font-size:10px;color:#b5c9e9}
+.time-live-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#46ffc0;box-shadow:0 0 10px #46ffc0;animation:livePulse 1.8s infinite}
+.login-scene{background:radial-gradient(ellipse at 50% 42%,#172b60 0,#090f27 55%,#050611 100%)!important}
+.login-card{background:linear-gradient(145deg,#151d3bf2,#0a1029f2)!important;border:1px solid #8edfff88!important;box-shadow:0 12px 0 #070c1c,0 25px 48px #000b,0 0 30px #347fff44,inset 0 1px 0 #e7faff44!important;color:#f4f8ff!important}
+.login-heading{color:#f1f8ff!important;text-shadow:0 0 18px #5a8fff88!important}.login-subtitle,.login-private{color:#a9c5e5!important}
+.login-heart{color:#ff72cf!important;text-shadow:0 0 16px #ff55c8!important}
+.login-form-wrap{background:#0b1732eF!important;border:1px solid #72d8ff55!important;box-shadow:0 7px 0 #070c1c,0 12px 22px #0008,inset 0 1px 0 #fff2!important}
+.login-input{background:#07142beF!important;border-color:#70dfff55!important}.login-input>span{background:linear-gradient(135deg,#13a9d6,#6244c2)!important;box-shadow:0 0 12px #42baff66!important}
+.login-time{display:flex;flex-direction:column;gap:2px;width:max-content;max-width:100%;margin:13px auto;padding:8px 18px;border-radius:13px;background:#101b39cc;border:1px solid #73dfff55;box-shadow:0 0 16px #287fff2b}
+.login-time strong{font-size:20px;letter-spacing:1.2px;color:#8feaff;font-variant-numeric:tabular-nums}.login-time span{font-size:10px;color:#c0d3ed}
+@keyframes neonSweep{0%,100%{opacity:.35;filter:blur(.2px) drop-shadow(0 0 5px #36baff)}50%{opacity:.95;filter:blur(1px) drop-shadow(0 0 13px #ff55d8)}}
+@keyframes livePulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.72)}}
+@media(max-width:760px){body{padding:8px!important}.app-shell{grid-template-columns:1fr!important}.topbar{align-items:flex-start!important}.time-widget{min-width:145px;padding:7px 9px}.time-widget strong{font-size:16px}.top-actions{justify-content:flex-end}.login-card{padding:21px 18px!important}}
+@media(prefers-reduced-motion:reduce){body:before,body:after,.time-live-dot{animation:none!important}}
+
 </style></head><body>
-<section id="login" class="login-scene"><div class="login-cloud cloud-one"></div><div class="login-cloud cloud-two"></div><div class="login-card"><div class="login-heart">♥</div><div class="login-heading">Welcome Back</div><div class="login-subtitle">Login to continue your journey</div><div class="login-girl" aria-hidden="true">👧🏻</div><div class="login-form-wrap"><div class="login-brand">✦ PRADEEP KMT BOT</div><form id="form"><div class="login-input"><span>♙</span><input id="pw" type="password" placeholder="Owner password" required autocomplete="current-password"></div><button type="submit">Login</button><p id="err" class="err"></p></form><p class="login-private">🔒 Private owner access only</p></div></div></section>
+<section id="login" class="login-scene"><div class="login-cloud cloud-one"></div><div class="login-cloud cloud-two"></div><div class="login-card"><div class="login-heart">♥</div><div class="login-heading">Welcome Back</div><div class="login-subtitle">Login to continue your journey</div><div class="login-time"><strong id="loginClock">--:--:--</strong><span id="loginDateText">Loading date…</span></div><div class="login-girl" aria-hidden="true">👧🏻</div><div class="login-form-wrap"><div class="login-brand">✦ PRADEEP KMT BOT</div><form id="form"><div class="login-input"><span>♙</span><input id="pw" type="password" placeholder="Owner password" required autocomplete="current-password"></div><button type="submit">Login</button><p id="err" class="err"></p></form><p class="login-private">🔒 Private owner access only</p></div></div></section>
 <div id="app" class="app-shell hidden">
 <aside class="sidebar glass"><div class="profile-card"><div class="profile-avatar">👧🏻</div><div><div class="profile-greeting">Hi, Admin! <span>✦</span></div><div class="profile-caption">PRADEEP KMT BOT</div></div></div>
 <nav class="nav"><a class="active" href="#overview"><span class="nav-icon">⌂</span>Overview</a><a href="#download-section"><span class="nav-icon">⇩</span>Downloads</a><a href="#photo-caption-section"><span class="nav-icon">✎</span>Photo Captions</a><a href="#groups-section"><span class="nav-icon">▥</span>Groups</a><a href="#zero-section"><span class="nav-icon">♧</span>0 POST Members</a><a href="#analytics-section"><span class="nav-icon">▤</span>Analytics</a></nav>
 <div class="sidebar-foot">✧ Bot Control Center<small>WhatsApp group management</small></div></aside>
 <main class="main" id="overview">
-<header class="topbar"><div><div class="eyebrow">YOUR CONTROL CENTER</div><h1>Good to see you, Admin! ☀️</h1><p class="sub">Your WhatsApp groups are ready to manage.</p><p id="status">Checking connection…</p></div><div class="top-actions"><button class="alt" id="refresh">↻ Refresh</button><button class="alt" id="logout">Logout</button></div></header><section class="welcome-hero"><div class="welcome-copy"><div class="eyebrow">PRADEEP KMT BOT</div><h2>Welcome to your dashboard</h2><p>Manage your groups, posts and activity — all in one place.</p><span class="hero-chip">✦ Smart Group Control</span></div><div class="hero-character" aria-hidden="true">👧🏻</div><div class="hero-plant" aria-hidden="true">🪴</div></section>
+<header class="topbar"><div><div class="eyebrow">YOUR CONTROL CENTER</div><h1>Good to see you, Admin! ☀️</h1><p class="sub">Your WhatsApp groups are ready to manage.</p><p id="status">Checking connection…</p></div><div class="top-actions"><div class="time-widget"><span class="time-live-dot"></span><div><strong id="dashClock">--:--:--</strong><small id="dashDate">Loading date…</small></div></div><button class="alt" id="refresh">↻ Refresh</button><button class="alt" id="logout">Logout</button></div></header><section class="welcome-hero"><div class="welcome-copy"><div class="eyebrow">PRADEEP KMT BOT</div><h2>Welcome to your dashboard</h2><p>Manage your groups, posts and activity — all in one place.</p><span class="hero-chip">✦ Smart Group Control</span></div><div class="hero-character" aria-hidden="true">👧🏻</div><div class="hero-plant" aria-hidden="true">🪴</div></section>
 <div class="stat-grid">
 <div class="stat glass"><span class="stat-icon">▥</span><div class="stat-label">Connected Groups</div><div class="stat-value" id="statGroups">—</div><div class="stat-note">Groups discovered by bot</div></div>
 <div class="stat glass"><span class="stat-icon">◉</span><div class="stat-label">Bot Status</div><div class="stat-value" id="statStatus" style="font-size:20px">Checking</div><div class="stat-note">Live connection status</div></div>
@@ -392,4 +445,9 @@ document.querySelectorAll('.member-tab').forEach(tab=>tab.addEventListener('clic
 })();
 </script>
 
+
+<script>
+/* Local India clock for login and dashboard */
+(()=>{const timeFmt=new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});const dateFmt=new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',weekday:'long',day:'2-digit',month:'short',year:'numeric'});function tick(){const now=new Date(),t=timeFmt.format(now),d=dateFmt.format(now);for(const id of ['dashClock','loginClock']){const n=document.getElementById(id);if(n)n.textContent=t}for(const id of ['dashDate','loginDateText']){const n=document.getElementById(id);if(n)n.textContent=d}}tick();setInterval(tick,1000)})();
+</script>
 </body></html>
