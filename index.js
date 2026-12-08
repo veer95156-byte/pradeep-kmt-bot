@@ -1307,6 +1307,7 @@ try {
     addImportSource,
     startWebsiteImport,
     stopWebsiteImport,
+    clearWebsiteImportHistory,
     getThankYouSettings,
     updateThankYouSettings,
     triggerPhotoPost: async () => {
