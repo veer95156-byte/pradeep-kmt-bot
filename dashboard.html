@@ -273,6 +273,38 @@ button{padding:5px 8px;font-size:9px;border-radius:8px;min-height:27px;box-shado
 @keyframes ledRedBlink{0%,100%{opacity:1;filter:brightness(1.12)}50%{opacity:.58;filter:brightness(.78)}}
 @media(prefers-reduced-motion:reduce){.toggle input[type=checkbox]{animation:none!important}}
 
+
+/* Final compact LED-only controls and compact group labels */
+.toggle input[type="checkbox"]{
+ width:10px!important;height:10px!important;min-width:10px!important;min-height:10px!important;
+ flex:0 0 10px!important;margin:0 2px 0 0!important;
+}
+.toggle input[type="checkbox"]::before,
+.toggle input[type="checkbox"]::after{content:none!important;display:none!important}
+.toggle input[type="checkbox"]:checked::before,
+.toggle input[type="checkbox"]:checked::after{content:none!important;display:none!important}
+.toggle:before,.toggle:after{content:none!important}
+#thankYouGroups .toggle,#photoTargetGroups .toggle{
+ gap:5px!important;min-height:38px!important;padding:5px 6px!important;
+ align-items:center!important;
+}
+#thankYouGroups .toggle input[type="checkbox"],#photoTargetGroups .toggle input[type="checkbox"]{
+ width:10px!important;height:10px!important;min-width:10px!important;min-height:10px!important;
+ flex:0 0 10px!important;margin:0 4px 0 0!important;
+}
+#thankYouGroups .toggle .group-dp,#photoTargetGroups .toggle .group-dp{
+ width:20px!important;height:20px!important;flex:0 0 20px!important;margin-right:5px!important;
+}
+#thankYouGroups .toggle .group-name,#photoTargetGroups .toggle .group-name{
+ font-size:9px!important;font-weight:500!important;line-height:1.15!important;
+ letter-spacing:0!important;overflow-wrap:anywhere!important;word-break:break-word!important;
+ min-width:0!important;max-width:100%!important;
+}
+@media(max-width:720px){
+ #thankYouGroups .toggle,#photoTargetGroups .toggle{min-height:36px!important;padding:4px 5px!important}
+ #thankYouGroups .toggle .group-name,#photoTargetGroups .toggle .group-name{font-size:9px!important}
+}
+
 </style>
 </head><body>
 <section id="login" class="login-scene"><div class="login-cloud cloud-one"></div><div class="login-cloud cloud-two"></div><div class="login-card"><div class="login-heart">♥</div><div class="login-heading">Welcome Back</div><div class="login-subtitle">Login to continue your journey</div><div class="login-time"><strong id="loginClock">--:--:--</strong><span id="loginDateText">Loading date…</span></div><div class="login-girl" aria-hidden="true">👧🏻</div><div class="login-form-wrap"><div class="login-brand">✦ PRADEEP KMT BOT</div><form id="form"><div class="login-input"><span>♙</span><input id="pw" type="password" placeholder="Owner password" required autocomplete="current-password"></div><button type="submit">Login</button><p id="err" class="err"></p></form><p class="login-private">🔒 Private owner access only</p></div></div></section>
