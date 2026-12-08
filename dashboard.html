@@ -263,6 +263,117 @@ button:disabled{opacity:.48}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
 
+
+/* iOS-inspired frosted glass interface — preserves existing controls and API handlers */
+:root{
+ color-scheme:light;
+ --ios-ink:#202638;--ios-muted:#667085;--ios-blue:#2878f0;
+ --ios-line:rgba(255,255,255,.62);
+}
+html{scroll-behavior:smooth;scroll-padding-top:22px}
+body{
+ color:var(--ios-ink)!important;
+ font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif!important;
+ background:
+  radial-gradient(ellipse at 8% 4%,rgba(145,190,255,.62),transparent 34%),
+  radial-gradient(ellipse at 92% 16%,rgba(213,190,255,.58),transparent 36%),
+  radial-gradient(ellipse at 76% 92%,rgba(166,220,232,.55),transparent 38%),
+  linear-gradient(145deg,#dce7f7,#eee9f8 48%,#dcebf1)!important;
+ background-attachment:fixed;
+}
+body:before,body:after{display:block!important;opacity:.24!important;filter:blur(95px)!important;pointer-events:none}
+body:before{background:#91b9ff!important}body:after{background:#c3a4ed!important}
+.app-shell{max-width:1600px;grid-template-columns:252px minmax(0,1fr);gap:22px}
+.glass,.sidebar,.glass-panel,.stat,#login{
+ background:linear-gradient(135deg,rgba(255,255,255,.70),rgba(255,255,255,.34))!important;
+ border:1px solid rgba(255,255,255,.78)!important;
+ box-shadow:0 18px 48px rgba(55,76,112,.13),inset 0 1px 0 rgba(255,255,255,.88)!important;
+ backdrop-filter:blur(28px) saturate(170%)!important;
+ -webkit-backdrop-filter:blur(28px) saturate(170%)!important;
+ color:var(--ios-ink)!important;
+}
+.glass{border-radius:26px!important}
+.sidebar{padding:22px 16px;border-radius:26px!important;background:rgba(246,249,255,.52)!important}
+.brand{color:#29364c!important;letter-spacing:1.1px}
+.brand-mark{background:linear-gradient(145deg,#6ca7ff,#9b8cf3)!important;color:white!important;box-shadow:0 7px 20px #7199db55!important;border-radius:14px}
+.nav{gap:7px}
+.nav a{color:#4f5d73!important;border:1px solid transparent;border-radius:15px;font-weight:600;transition:background .2s,transform .2s,box-shadow .2s}
+.nav a:hover,.nav a.active{color:#1765d1!important;background:rgba(255,255,255,.74)!important;border-color:rgba(255,255,255,.9)!important;box-shadow:0 5px 16px rgba(60,86,130,.12)!important;transform:translateX(2px)}
+.nav-icon{color:#5289d9}
+.sidebar-foot{background:rgba(255,255,255,.52)!important;border:1px solid #ffffffa8!important;color:#4d5a70!important;border-radius:18px}
+.sidebar-foot small,.sub,.muted,.stat-label{color:var(--ios-muted)!important}
+.eyebrow{color:#397bd2!important;font-weight:750;letter-spacing:1.5px}
+.topbar h1,.section-title h2,.section-title h3{color:#202b3d!important}
+.topbar h1{font-weight:760;letter-spacing:-.7px}
+#status{background:rgba(226,247,236,.82)!important;border:1px solid #c9ead7!important;color:#26734a!important;box-shadow:inset 0 1px #fff}
+.stat-grid{gap:15px}
+.stat{border-radius:22px!important;min-height:128px}
+.stat:nth-child(1){background:linear-gradient(140deg,rgba(255,255,255,.82),rgba(222,237,255,.58))!important}
+.stat:nth-child(2){background:linear-gradient(140deg,rgba(255,255,255,.82),rgba(249,229,239,.58))!important}
+.stat:nth-child(3){background:linear-gradient(140deg,rgba(255,255,255,.82),rgba(255,242,215,.62))!important}
+.stat:nth-child(4){background:linear-gradient(140deg,rgba(255,255,255,.82),rgba(222,244,241,.62))!important}
+.stat-value{color:#202b3d!important;font-weight:780}
+.stat-note{color:#398466!important}
+.stat-icon{background:rgba(255,255,255,.66)!important;color:#347bd7!important;border:1px solid #fff!important;border-radius:14px}
+.glass-panel{border-radius:23px!important;padding:21px}
+.group,.member{
+ background:rgba(255,255,255,.48)!important;
+ border:1px solid rgba(255,255,255,.76)!important;
+ border-radius:17px!important;color:#344156!important;
+ box-shadow:0 5px 18px rgba(68,87,119,.08),inset 0 1px #fff!important;
+ backdrop-filter:blur(18px) saturate(155%)!important;
+}
+.group:hover,.member:hover{background:rgba(255,255,255,.72)!important;border-color:#fff!important;transform:translateY(-2px);box-shadow:0 10px 22px rgba(68,87,119,.12)!important}
+input,select{
+ background:rgba(255,255,255,.66)!important;color:#263348!important;
+ border:1px solid rgba(255,255,255,.92)!important;border-radius:13px!important;
+ box-shadow:inset 0 1px 3px rgba(45,61,89,.07),0 2px 7px rgba(60,80,115,.04)!important;
+}
+input::placeholder{color:#8792a5!important}
+select option{background:#fff;color:#263348}
+input:focus,select:focus{border-color:#75a9f6!important;box-shadow:0 0 0 4px rgba(48,126,239,.13)!important}
+button{
+ color:white!important;background:linear-gradient(180deg,#4c9aff,#2474e8)!important;
+ border:1px solid rgba(255,255,255,.65)!important;border-radius:14px!important;
+ box-shadow:0 6px 15px rgba(38,111,218,.22),inset 0 1px rgba(255,255,255,.35)!important;
+ font-weight:700;transition:transform .18s,filter .18s,box-shadow .18s;
+}
+button:hover{filter:brightness(1.04);transform:translateY(-1px);box-shadow:0 9px 20px rgba(38,111,218,.26)!important}
+button:active{transform:scale(.98)}
+button.alt{background:rgba(255,255,255,.68)!important;color:#3c5f91!important;border:1px solid #fff!important;box-shadow:0 4px 12px rgba(58,77,110,.09)!important}
+button:disabled{opacity:.48;filter:saturate(.5);cursor:not-allowed}
+.toggle{color:#46556d!important}
+.toggle input,.member input,#zeroSelectAll{accent-color:#2878f0}
+#zero-section{background:rgba(255,255,255,.55)!important;border:1px solid #ffffffc9!important;border-radius:24px!important;box-shadow:0 16px 38px rgba(55,76,112,.12)!important;backdrop-filter:blur(25px) saturate(165%)}
+#zero-section .section-title h2,#zeroCount{color:#246ed0!important}
+#zeroBatchInfo{color:#6b7890!important}
+#zeroMsg{background:rgba(255,255,255,.65)!important;border:1px solid #ffffff!important;color:#4a5870!important;border-radius:14px!important}
+#login{border-radius:30px!important;padding:32px!important}
+#login .brand{justify-content:center;font-size:19px}
+#login p{color:#6c7890!important}
+#login input{width:100%;padding:15px 16px;border-radius:15px!important}
+#login button{width:100%;padding:14px;font-size:14px}
+#login .err{color:#c04460!important}
+.progress-line{background:rgba(77,105,151,.15)!important}
+.progress-line span{background:linear-gradient(90deg,#5b9fff,#72c9d7)!important;box-shadow:0 0 12px #75b5ed66!important}
+.member-tabs{gap:8px}
+.member-tab{background:rgba(255,255,255,.55)!important;color:#52627a!important;border:1px solid #ffffff!important}
+.member-tab.active{background:linear-gradient(180deg,#4c9aff,#2474e8)!important;color:#fff!important;box-shadow:0 5px 14px #2878f033!important}
+.member-tool{background:rgba(255,255,255,.4)!important;border:1px solid #ffffffb8!important;border-radius:18px!important}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(40,120,240,.35)!important;outline-offset:3px}
+@media(max-width:720px){
+ body{padding:9px!important}
+ .app-shell{display:flex;flex-direction:column;gap:12px}
+ .sidebar{padding:12px!important;border-radius:20px!important}
+ .nav{gap:6px}
+ .nav a{padding:10px 12px}
+ .glass-panel{padding:14px!important;border-radius:19px!important}
+ .stat{border-radius:18px!important}
+ .topbar h1{font-size:24px}
+ #login{margin:6vh auto!important;padding:24px!important}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
+
 </style></head><body>
 <section id="login" class="glass"><div class="brand"><span class="brand-mark">✦</span>PRADEEP KMT BOT</div><p>Owner Login · Secure Dashboard</p><form id="form"><input id="pw" type="password" placeholder="Owner password" required><button>Login</button><p id="err" class="err"></p></form><p class="muted">Private owner access only.</p></section>
 <div id="app" class="app-shell hidden">
