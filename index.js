@@ -310,8 +310,17 @@ async function startBot(phone) {
   async function sendThankYou(groupId,senderId,eventKey){
     const c=getThankYouSettings(); if(!c.enabled||!c.groupIds.includes(groupId)||!senderId)return;
     const g=settings.__global||{}, seen=g.thankYouSentKeys||[], key=[groupId,senderId,eventKey].join("|"); if(seen.includes(key))return;
+    let mentionJid=jidNormalizedUser(senderId);
+    if(mentionJid.endsWith("@lid")){
+      try{
+        const mapped=await sock.signalRepository?.lidMapping?.getPNForLID?.(mentionJid);
+        if(mapped)mentionJid=jidNormalizedUser(mapped);
+      }catch(err){console.error("Thank You mention JID mapping:",err.message);}
+    }
+    const mentionNumber=mentionJid.split("@")[0].split(":")[0];
     const seed=[...key].reduce((n,ch)=>(n*31+ch.charCodeAt(0))>>>0,7);
-    await sock.sendMessage(groupId,{text:thankYouLines[seed%thankYouLines.length]});
+    const text="@"+mentionNumber+" "+thankYouLines[seed%thankYouLines.length];
+    await sock.sendMessage(groupId,{text,mentions:[mentionJid]});
     g.thankYouSentKeys=seen; seen.push(key); if(seen.length>1000)g.thankYouSentKeys=seen.slice(-800); saveSettings();
   }
   function contextOf(message){let m=message;while(m?.ephemeralMessage?.message)m=m.ephemeralMessage.message;while(m?.viewOnceMessage?.message)m=m.viewOnceMessage.message;return m?.extendedTextMessage?.contextInfo||m?.imageMessage?.contextInfo||m?.videoMessage?.contextInfo||{};}
@@ -321,7 +330,7 @@ async function startBot(phone) {
     const tracked=settings.__global?.thankYouOwnPosts?.[groupId]||[];
     const repliedToOwnPost=!!ctx.stanzaId&&tracked.includes(ctx.stanzaId);
     const tagged=(ctx.mentionedJid||[]).some(id=>own.includes(jidNormalizedUser(id)));
-    if(repliedToOwnPost&&(tagged||ctx.stanzaId)) await sendThankYou(groupId,senderId,"mention:"+(msg.key?.id||ctx.stanzaId||Date.now()));
+    if(tagged||repliedToOwnPost) await sendThankYou(groupId,senderId,"mention:"+(msg.key?.id||ctx.stanzaId||Date.now()));
   }
   sock.ev.on("messages.reaction",async events=>{for(const e of (Array.isArray(events)?events:[events]))try{
     const target=e?.key||e?.reaction?.key, groupId=target?.remoteJid, reactor=e?.reaction?.key?.participant||e?.participant;
