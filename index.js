@@ -8,6 +8,7 @@ import makeWASocket, {
 } from "@whiskeysockets/baileys";
 import pino from "pino";
 import fs from "node:fs";
+import crypto from "node:crypto";
 import os from "node:os";
 import path from "node:path";
 import { execFile } from "node:child_process";
@@ -87,7 +88,7 @@ async function importTelegramSource(source) {
  const posts=[...html.matchAll(/data-post="([^"]+)"[\s\S]*?<div class="tgme_widget_message_text[^"]*"[^>]*>([\s\S]*?)<\/div>/g)];
  if(!posts.length)throw new Error("कोई सार्वजनिक text post नहीं मिली। Channel preview उपलब्ध है या नहीं जाँचें।");
  const state=getImportSettings(),saved=settings.__global.savedPhotoCaptions|| (settings.__global.savedPhotoCaptions={shayari:[],jokes:[]});
- const seen=new Set(source.seenIds||[]),contentSeen=new Set((saved[source.category]||[]).map(x=>String(x).replace(/\s+/g," ").trim().toLowerCase()));
+ saved[source.category] ||= [];const seen=new Set(source.seenIds||[]),contentSeen=new Set((saved[source.category]||[]).map(x=>String(x).replace(/\s+/g," ").trim().toLowerCase()));
  let added=0;const newIds=[];
  for(const match of posts){const postId=String(match[1]||"").split("/").pop(),content=decodeTelegramHtml(match[2]||"");if(!postId||!content||content.length<12||seen.has(postId))continue;newIds.push(postId);seen.add(postId);const key=content.replace(/\s+/g," ").trim().toLowerCase();if(contentSeen.has(key))continue;saved[source.category].push(content);contentSeen.add(key);added++;}
  source.seenIds=[...seen].slice(-3000);source.totalImported=(Number(source.totalImported)||0)+added;source.lastChecked=new Date().toISOString();source.status="active";source.lastError="";
@@ -1267,6 +1268,8 @@ async function startBot(phone) {
     }
   });
 }
+
+if (getImportSettings().running) startTelegramImport();
 
 try {
   await startDashboard({
