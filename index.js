@@ -25,6 +25,8 @@ const SETTINGS_PATH = "./settings.json";
 const rl = readline.createInterface({ input, output });
 let connectionStatus = "starting";
 let dashboardPhotoPostTrigger = null;
+let photoPostingProgress = { status: "idle", startedAt: null, finishedAt: null, total: 0, sent: 0, remaining: 0, elapsedMs: 0, etaMs: null, groups: [], message: "अभी कोई पोस्टिंग नहीं चल रही।" };
+function getPhotoPostingProgress() { return { ...photoPostingProgress, groups: photoPostingProgress.groups.map(group => ({ ...group })) }; }
 
 function loadSettings() {
   try {
@@ -662,6 +664,8 @@ async function startBot(phone) {
       pendingPhotoPosts.set(ownerKey, true);
       let sentCount = 0;
       let rateLimitRetryDelay = 0;
+      const progressStartedAt = Date.now();
+      photoPostingProgress = { status: "preparing", startedAt: progressStartedAt, finishedAt: null, total: 0, sent: 0, remaining: 0, elapsedMs: 0, etaMs: null, groups: [], message: "चुने हुए ग्रुप और फोटो तैयार किए जा रहे हैं…" };
       try {
         const kind = globalSettings.photoCaptionModeByOwner[ownerKey] || "shayari";
         const captions = globalSettings.savedPhotoCaptions[kind] || [];
@@ -688,6 +692,10 @@ async function startBot(phone) {
         }
         const selectedGroups = selectedIds.map(id => [id, groups[id]]);
         const destinationNames = selectedGroups.map(([id, group]) => group.subject || id);
+        const totalDeliveries = prepared.length * selectedGroups.length;
+        const initialGroupCounts = selectedGroups.map(([id, group]) => ({ id, name: group.subject || id, sent: prepared.reduce((n, item) => n + ((globalSettings.photoDeliveryProgress[item.filename] || []).includes(id) ? 1 : 0), 0), total: prepared.length }));
+        const alreadySent = initialGroupCounts.reduce((n, group) => n + group.sent, 0);
+        photoPostingProgress = { status: "sending", startedAt: progressStartedAt, finishedAt: null, total: totalDeliveries, sent: alreadySent, remaining: Math.max(0, totalDeliveries - alreadySent), elapsedMs: Date.now() - progressStartedAt, etaMs: null, groups: initialGroupCounts, message: "फोटो चुने हुए ग्रुपों में भेजी जा रही हैं…" };
         console.log("STRICT dashboard photo destinations:", selectedGroups.map(([id, group]) => ({ id, name: group.subject || id })));
         const batch = photoPool.slice(0, pairCount);
         const chosen = available.slice(0, pairCount);
@@ -717,6 +725,14 @@ async function startBot(phone) {
             globalSettings.photoDeliveryProgress[item.filename] = [...delivered];
             saveSettings();
             sentCount++;
+            const progressGroup = photoPostingProgress.groups.find(group => group.id === groupId);
+            if (progressGroup) progressGroup.sent++;
+            photoPostingProgress.sent++;
+            photoPostingProgress.remaining = Math.max(0, photoPostingProgress.total - photoPostingProgress.sent);
+            photoPostingProgress.elapsedMs = Date.now() - progressStartedAt;
+            const averageDeliveryMs = photoPostingProgress.sent > alreadySent ? photoPostingProgress.elapsedMs / (photoPostingProgress.sent - alreadySent) : null;
+            photoPostingProgress.etaMs = averageDeliveryMs === null ? null : Math.round(photoPostingProgress.remaining * averageDeliveryMs);
+            photoPostingProgress.message = "फोटो चुने हुए ग्रुपों में भेजी जा रही हैं…";
             console.log("Photo delivery accepted:", { groupId, groupName: targetGroup.subject || groupId, filename: item.filename, returnedRemoteJid: confirmedRemoteJid || "not-provided" });
           }
           delete globalSettings.photoDeliveryProgress[item.filename];
@@ -728,12 +744,22 @@ async function startBot(phone) {
           saveSettings();
           if (fs.existsSync(item.filePath)) fs.unlinkSync(item.filePath);
         }
+        photoPostingProgress.status = "completed";
+        photoPostingProgress.finishedAt = Date.now();
+        photoPostingProgress.elapsedMs = photoPostingProgress.finishedAt - progressStartedAt;
+        photoPostingProgress.remaining = 0;
+        photoPostingProgress.etaMs = 0;
+        photoPostingProgress.message = "सभी चुनी हुई पोस्टिंग पूरी हो गई।";
         await sock.sendMessage(jid, { text: "✅ " + prepared.length + " फोटो डैशबोर्ड में चुने गए सभी " + selectedGroups.length + " ग्रुप में भेजने के लिए स्वीकार हुईं।\n\nग्रुप: " + destinationNames.join("、 ") + "\n\nहर फोटो पर एक अलग सेव की हुई " + (kind === "shayari" ? "शायरी" : "जोक") + " लगाई गई है।" });
       } catch (e) {
         const errorText = String(e?.message || e || "");
         const isRateLimit = /rate.?over.?limit|too many requests|rate.?limit/i.test(errorText);
         console.error("Automatic group photo post failed:", errorText);
         if (isRateLimit) {
+          photoPostingProgress.status = "paused";
+          photoPostingProgress.elapsedMs = Date.now() - progressStartedAt;
+          photoPostingProgress.etaMs = null;
+          photoPostingProgress.message = "WhatsApp rate limit के कारण पोस्टिंग रुकी है; बाकी पोस्ट सुरक्षित हैं।";
           globalSettings.photoRateLimitBackoffMs ||= {};
           const previous = Number(globalSettings.photoRateLimitBackoffMs[ownerKey] || 60000);
           rateLimitRetryDelay = Math.min(Math.max(previous * 2, 120000), 900000);
@@ -743,6 +769,10 @@ async function startBot(phone) {
             await sock.sendMessage(jid, { text: "WhatsApp ने फोटो भेजने पर अस्थायी rate limit लगाई है। बाकी फोटो और शायरी सुरक्षित हैं। बॉट " + Math.ceil(rateLimitRetryDelay / 60000) + " मिनट बाद अपने-आप फिर कोशिश करेगा। इसी दौरान डैशबोर्ड का POST PHOTOS बटन भी उपलब्ध रहेगा; बार-बार दबाने से rate limit जल्दी नहीं हटेगी।" });
           } catch {}
         } else {
+          photoPostingProgress.status = "error";
+          photoPostingProgress.elapsedMs = Date.now() - progressStartedAt;
+          photoPostingProgress.etaMs = null;
+          photoPostingProgress.message = "पोस्टिंग में त्रुटि आई: " + errorText;
           await sock.sendMessage(jid, { text: "❌ फोटो भेजने में समस्या आई। बाकी फोटो सुरक्षित रखी गई हैं। कारण: " + errorText });
         }
       } finally {
@@ -952,6 +982,7 @@ try {
     getMediaAccess,
     updateMediaAccess,
     getPhotoCaptionSettings,
+    getPhotoPostingProgress,
     triggerPhotoPost: async () => {
       if (typeof dashboardPhotoPostTrigger !== "function") throw new Error("पहले बॉट को WhatsApp से कनेक्ट करें और Self-chat में Photo Caption Assistant चालू रखें।");
       return dashboardPhotoPostTrigger();
