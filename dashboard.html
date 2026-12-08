@@ -181,6 +181,88 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  .stat{border-radius:16px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* PASTEL CLAY UI — visual refresh only; keep existing markup, IDs and handlers */
+:root{
+ color-scheme:light;
+ --ink:#554b68;--muted:#8b809b;--line:#e9dff2;
+ --accent:#9b78d5;--accent2:#b9a0e8;
+}
+html,body{background:#eee5f8!important;color:var(--ink)!important}
+body{
+ background:
+  radial-gradient(ellipse at 12% 8%,#d9c7f0 0,transparent 38%),
+  radial-gradient(ellipse at 90% 85%,#f7d9e6 0,transparent 34%),
+  linear-gradient(145deg,#e8dcf5,#f7eff2 52%,#e6dcf4)!important;
+ background-attachment:fixed;
+}
+body:before,body:after{display:none!important}
+.app-shell{max-width:1540px;grid-template-columns:250px minmax(0,1fr);gap:22px}
+.glass,.sidebar,.glass-panel,.stat{
+ background:linear-gradient(145deg,rgba(255,252,255,.94),rgba(246,237,250,.94))!important;
+ border:1px solid rgba(255,255,255,.95)!important;
+ border-radius:25px!important;
+ box-shadow:10px 10px 24px rgba(154,130,179,.16),-7px -7px 18px rgba(255,255,255,.8),inset 1px 1px 2px #fff!important;
+ color:#594d6c!important;
+ backdrop-filter:blur(16px);
+}
+.sidebar{background:linear-gradient(160deg,#cbb7eb,#b9a3df)!important;min-height:calc(100vh - 44px)}
+.brand{color:#514267!important}
+.brand-mark{background:linear-gradient(145deg,#ad8ce1,#d6b9ee)!important;color:#fff!important;box-shadow:5px 5px 12px #8e77b966,-3px -3px 8px #ffffff88!important}
+.nav a{color:#57476e!important;border:1px solid transparent}
+.nav a:hover,.nav a.active{background:linear-gradient(145deg,#f7efff,#e5d8f7)!important;border-color:#fff!important;color:#7256a2!important;box-shadow:4px 4px 10px #927eb544,-3px -3px 8px #ffffffaa!important}
+.sidebar-foot{background:#f6eaf8!important;border:1px solid #fff!important;color:#655477!important}
+.sidebar-foot small,.muted,.sub,.stat-label{color:#8c809a!important}
+.eyebrow{color:#9674c4!important}
+.topbar h1,.section-title h2,.section-title h3{color:#574b69!important}
+#status{background:#e4f5ed!important;border:1px solid #c8e9d8!important;color:#4d8a6a!important}
+.stat{background:linear-gradient(145deg,#fff9ff,#f2e8fa)!important}
+.stat:nth-child(2){background:linear-gradient(145deg,#fff8f5,#f9e6e5)!important}
+.stat:nth-child(3){background:linear-gradient(145deg,#fffaf0,#f8efd9)!important}
+.stat:nth-child(4){background:linear-gradient(145deg,#f5f9ff,#e6edf9)!important}
+.stat-icon{background:#e7d9f6!important;color:#8b6bb8!important;border:1px solid #fff}
+.stat-value{color:#554766!important}
+.stat-note{color:#68a88c!important}
+.glass-panel{background:linear-gradient(145deg,#fffaff,#f5edf8)!important}
+.group,.member{background:linear-gradient(145deg,#fffaff,#f0e8f6)!important;border:1px solid #fff!important;color:#5d526e!important;box-shadow:5px 5px 13px #cbbbd844,-3px -3px 9px #fff!important}
+.group:hover,.member:hover{background:#fff!important;transform:translateY(-2px);box-shadow:7px 7px 16px #c5b5d655,-3px -3px 8px #fff!important}
+input,select{background:#f9f3fb!important;border:1px solid #e7d9ef!important;color:#5b5069!important;box-shadow:inset 3px 3px 7px #e6dbea,inset -3px -3px 7px #fff!important}
+input::placeholder{color:#a89bb2!important}
+select option{background:#fff;color:#5b5069}
+input:focus,select:focus{border-color:#b99cde!important;box-shadow:0 0 0 3px #b99cde33!important}
+button{background:linear-gradient(145deg,#b99be5,#9876ce)!important;border:1px solid #d8c7f0!important;color:#fff!important;border-radius:15px!important;box-shadow:5px 5px 12px #c6b4d8,-3px -3px 8px #fff!important}
+button:hover{filter:brightness(1.04);transform:translateY(-2px);box-shadow:7px 7px 15px #bca9d2,-3px -3px 8px #fff!important}
+button.alt{background:linear-gradient(145deg,#fff,#eee5f5)!important;color:#78648e!important;border-color:#fff!important}
+button:disabled{opacity:.48}
+.toggle{color:#695b7b!important}
+.toggle input,.member input,#zeroSelectAll{accent-color:#9c7aca}
+#zero-section{background:linear-gradient(145deg,#fffaff,#f1e8f8)!important;border:1px solid #fff!important;box-shadow:8px 8px 20px #c7b8d744,-4px -4px 10px #fff!important}
+#zero-section .section-title h2,#zeroCount{color:#77599d!important}
+#zeroBatchInfo{color:#8b809b!important}
+#zeroMsg{background:#f8f1fa!important;border:1px solid #e8ddef!important;color:#665875!important}
+#login{
+ width:min(460px,calc(100% - 24px));margin:8vh auto;padding:32px;
+ background:linear-gradient(145deg,#fffaff,#f1e7f6)!important;
+ border:1px solid #fff!important;border-radius:34px!important;
+ box-shadow:16px 16px 34px #c6b5d8,-10px -10px 25px #fff!important;
+ color:#5d506f!important;
+}
+#login .brand{justify-content:center;font-size:20px;letter-spacing:1.5px}
+#login h1{color:#65527f!important}
+#login p{color:#8d809b!important}
+#login input{width:100%;margin:7px 0;padding:15px 17px;border-radius:18px!important}
+#login button{width:100%;padding:14px;font-size:15px}
+#login .err{color:#c66c86!important}
+.progress-line{background:#e8ddef!important}
+.progress-line span{background:linear-gradient(90deg,#b99be5,#8fcfc5)!important}
+@media(max-width:720px){
+ .app-shell{grid-template-columns:minmax(0,1fr);gap:12px}
+ .sidebar{background:linear-gradient(145deg,#cdb8eb,#bca6df)!important}
+ .glass-panel{padding:14px!important}
+ #login{margin:6vh auto;padding:24px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
+
 </style></head><body>
 <section id="login" class="glass"><div class="brand"><span class="brand-mark">✦</span>PRADEEP KMT BOT</div><p>Owner Login · Secure Dashboard</p><form id="form"><input id="pw" type="password" placeholder="Owner password" required><button>Login</button><p id="err" class="err"></p></form><p class="muted">Private owner access only.</p></section>
 <div id="app" class="app-shell hidden">
