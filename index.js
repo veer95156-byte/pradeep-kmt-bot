@@ -655,14 +655,21 @@ async function startBot(phone) {
           if (!buffer.length) throw new Error("Saved photo is empty: " + filename);
           return { filename, filePath, buffer, mime, caption, originalCaption: chosen[i] };
         });
+        globalSettings.photoDeliveryProgress ||= {};
         for (const item of prepared) {
+          const delivered = new Set(globalSettings.photoDeliveryProgress[item.filename] || []);
           for (const [groupId, targetGroup] of selectedGroups) {
+            if (delivered.has(groupId)) continue;
             // Short, paced delivery: immediate first send, then a 3-second gap.
             if (sentCount > 0) await new Promise(resolve => setTimeout(resolve, 3000));
             await sock.sendMessage(groupId, { image: item.buffer, mimetype: item.mime, caption: item.caption });
+            delivered.add(groupId);
+            globalSettings.photoDeliveryProgress[item.filename] = [...delivered];
+            saveSettings();
             sentCount++;
             console.log("Photo sent to group:", targetGroup.subject || groupId);
           }
+          delete globalSettings.photoDeliveryProgress[item.filename];
           const index = photoPool.indexOf(item.filename);
           if (index !== -1) photoPool.splice(index, 1);
           globalSettings.usedSavedPhotoCaptions[kind].push(item.originalCaption);
