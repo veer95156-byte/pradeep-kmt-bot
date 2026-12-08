@@ -299,6 +299,25 @@ async function startBot(phone) {
           settings[id].name = group.subject || settings[id].name || id;
           settings[id].canManageMembers = isOwnGroupAdmin(group);
         }
+        // Permanent photo destination requested by the owner:
+        // replace the previous Anjali selection with the uniquely matching group.
+        const wantedPhotoGroupPrefix = "ISHQ AUR MOHABBAT";
+        const matchingPhotoGroups = Object.entries(groups).filter(([, group]) =>
+          String(group.subject || "").trim().toLocaleUpperCase("en").startsWith(wantedPhotoGroupPrefix)
+        );
+        settings.__global ??= {};
+        if (matchingPhotoGroups.length === 1) {
+          const [photoGroupId, photoGroup] = matchingPhotoGroups[0];
+          settings.__global.photoTargetGroupIds = [photoGroupId];
+          console.log("Permanent photo destination set:", photoGroup.subject || photoGroupId);
+        } else {
+          settings.__global.photoTargetGroupIds = [];
+          console.error(
+            matchingPhotoGroups.length === 0
+              ? "Permanent photo destination not found. Photo posting disabled until the target group is available."
+              : "More than one group matches the permanent photo destination prefix. Photo posting disabled to avoid sending to the wrong group."
+          );
+        }
         saveSettings();
       } catch (error) { console.error("Could not load group list:", error.message); }
     }
