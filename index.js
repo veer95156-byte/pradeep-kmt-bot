@@ -89,24 +89,24 @@ async function discoverWebsiteSources() {
   {category:"jokes",q:"Hindi jokes blog"},
   {category:"jokes",q:"Hinglish jokes"}
  ];
- const known=new Set(state.sources.map(s=>{try{return new URL(s.url).hostname.replace(/^www\\./,"")}catch{return s.url}}));
+ const known=new Set(state.sources.map(s=>{try{return new URL(s.url).hostname.replace(/^www\./,"")}catch{return s.url}}));
  for(const item of searches){
   try{
    const rssUrl="https://news.google.com/rss/search?q="+encodeURIComponent(item.q)+"&hl=hi&gl=IN&ceid=IN:hi";
    const response=await fetch(rssUrl,{headers:{"User-Agent":"Mozilla/5.0 (compatible; PRADEEP-KMT-BOT/1.0; RSS-discovery)","Accept":"application/rss+xml, application/xml, text/xml"},signal:AbortSignal.timeout(15000),redirect:"follow"});
    if(!response.ok)throw new Error("RSS HTTP "+response.status);
    const xml=await response.text();if(xml.length>1500000)throw new Error("RSS response too large");
-   for(const itemXml of xml.match(/<item\\b[\\s\\S]*?<\\/item>/gi)||[]){
-    const title=decodeXmlEntities((itemXml.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i)||[])[1]||"");
-    const sourceTag=(itemXml.match(/<source\\b([^>]*)>([\\s\\S]*?)<\\/source>/i)||[]);
+   for(const itemXml of xml.match(/<item\b[\s\S]*?<\/item>/gi)||[]){
+    const title=decodeXmlEntities((itemXml.match(/<title[^>]*>([\s\S]*?)<\/title>/i)||[])[1]||"");
+    const sourceTag=(itemXml.match(/<source\b([^>]*)>([\s\S]*?)<\/source>/i)||[]);
     const sourceName=decodeXmlEntities(sourceTag[2]||"");
     const sourceUrlMatch=(sourceTag[1]||"").match(/url=["']([^"']+)["']/i);
     const rawLink=decodeXmlEntities(sourceUrlMatch?.[1]||"").trim();
     if(!rawLink)continue;
     let target;try{target=new URL(rawLink)}catch{continue}
-    if(!["http:","https:"].includes(target.protocol)||/^(news\\.google\\.com|google\\.com)$/i.test(target.hostname))continue;
+    if(!["http:","https:"].includes(target.protocol)||/^(news\.google\.com|google\.com)$/i.test(target.hostname))continue;
     target.hash="";target.search="";
-    const host=target.hostname.replace(/^www\\./,"");
+    const host=target.hostname.replace(/^www\./,"");
     if(known.has(host))continue;
     if(state.sources.length+found.length>=50)break;
     known.add(host);
