@@ -216,7 +216,8 @@ el('removeBtn').onclick=async()=>{const ids=selected(),groupId=el('inactiveGroup
 document.querySelectorAll('.member-tab').forEach(tab=>tab.addEventListener('click',()=>{document.querySelectorAll('.member-tab').forEach(x=>x.classList.toggle('active',x===tab));document.querySelectorAll('.member-panel').forEach(panel=>panel.classList.toggle('hidden',panel.id!==tab.dataset.panel))}));
 (async()=>{try{await api('/api/state');show();refreshPhotoProgress()}catch{}})();setInterval(()=>{if(!el('app').classList.contains('hidden'))load()},15000);setInterval(refreshPhotoProgress,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPhotoProgress()});window.addEventListener('focus',refreshPhotoProgress);
 </script>
-<script>\n/* Independent 0-POST controller */
+<script>
+/* Independent 0-POST controller */
 /* Independent 0-POST controller: does not depend on the legacy inline handlers. */
 (()=>{
  const $=id=>document.getElementById(id);
@@ -267,7 +268,7 @@ document.querySelectorAll('.member-tab').forEach(tab=>tab.addEventListener('clic
    try{
      const d=await api(isRemove?"/api/remove-zero-post":"/api/warn-zero",isRemove?{groupId:id,memberIds:ids}:{groupId:id,memberIds:ids,templateKey:$("zeroTemplate")?.value||"reminder"});
      if(!d.count)throw new Error("WhatsApp ने कार्रवाई की पुष्टि नहीं की।");
-     if(isRemove){setMsg(d.count+" सदस्यों को WhatsApp ने हटाने की पुष्टि की। अगला बैच लोड हो रहा है…","success");selected.clear();await load();}
+     if(isRemove){setMsg(d.count+" सदस्यों को WhatsApp ने हटाने की पुष्टि की। अगला बैच लोड हो रहा है…","success");selected.clear();busy=false;await load();return;}
      else{if(!d.messageId)throw new Error("Message ID नहीं मिला; warning की पुष्टि नहीं हुई।");setMsg(d.count+" सदस्यों को @mention के साथ warning भेजी गई। अब चाहें तो Remove Selected दबाएँ।","success");}
    }catch(e){setMsg((isRemove?"Remove नहीं हुआ: ":"Warning नहीं भेजी गई: ")+e.message,"error");}
    finally{busy=false;if(btn){btn.disabled=false;btn.textContent=isRemove?"Remove Selected":"Send Warning";}if(other)other.disabled=selected.size===0;render();}
