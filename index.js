@@ -299,9 +299,14 @@ async function startBot(phone) {
         }
         // Permanent photo destination requested by the owner:
         // replace the previous Anjali selection with the uniquely matching group.
-        const wantedPhotoGroupPrefix = "ISHQ AUR MOHABBAT";
+        const wantedPhotoGroupName = "ISHQ AUR MOHABBAT";
+        const normalizeGroupName = value => String(value || "")
+          .normalize("NFKC")
+          .toLocaleUpperCase("en")
+          .replace(/[^A-Z0-9]+/g, "");
+        const wantedNormalizedGroupName = normalizeGroupName(wantedPhotoGroupName);
         const matchingPhotoGroups = Object.entries(groups).filter(([, group]) =>
-          String(group.subject || "").trim().toLocaleUpperCase("en").startsWith(wantedPhotoGroupPrefix)
+          normalizeGroupName(group.subject).includes(wantedNormalizedGroupName)
         );
         settings.__global ??= {};
         if (matchingPhotoGroups.length === 1) {
@@ -312,8 +317,8 @@ async function startBot(phone) {
           settings.__global.photoTargetGroupIds = [];
           console.error(
             matchingPhotoGroups.length === 0
-              ? "Permanent photo destination not found. Photo posting disabled until the target group is available."
-              : "More than one group matches the permanent photo destination prefix. Photo posting disabled to avoid sending to the wrong group."
+              ? "Permanent photo destination not found. Photo posting disabled. WhatsApp groups currently visible to this bot: " + Object.values(groups).map(group => group.subject || "(unnamed)").join(" | ")
+              : "More than one group matches the permanent photo destination. Photo posting disabled to avoid sending to the wrong group. Matches: " + matchingPhotoGroups.map(([, group]) => group.subject || "(unnamed)").join(" | ")
           );
         }
         saveSettings();
