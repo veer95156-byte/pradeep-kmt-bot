@@ -33,7 +33,7 @@ export async function startDashboard({getStatus,getSettings,getMediaAccess,updat
    const writeCounts=()=>{try{const counts=typeof getPhotoCaptionSettings==="function"?getPhotoCaptionSettings():{};res.write("data: "+JSON.stringify({shayariCount:Number(counts.shayariCount)||0,photoQueueCount:Number(counts.photoQueueCount)||0})+"\n\n");}catch{}};
    writeCounts();
    const timer=setInterval(writeCounts,1000);
-   req.on("close",()=>clearInterval(timer));
+   res.on("close",()=>clearInterval(timer));
    return;
   }
   if(req.method==="GET"&&url.pathname==="/api/photo-progress"){if(!authed)return send(res,401,{error:"Unauthorized"});return send(res,200,typeof getPhotoPostingProgress==="function"?getPhotoPostingProgress():{status:"idle",sent:0,total:0,remaining:0,groups:[],message:"Progress unavailable"});}
