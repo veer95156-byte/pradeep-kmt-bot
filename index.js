@@ -25,6 +25,8 @@ const SETTINGS_PATH = "./settings.json";
 const rl = readline.createInterface({ input, output });
 let connectionStatus = "starting";
 let dashboardPhotoPostTrigger = null;
+let dashboardPhotoPostStopTrigger = null;
+const photoPostStopRequests = new Set();
 let photoPostingProgress = { status: "idle", startedAt: null, finishedAt: null, total: 0, sent: 0, remaining: 0, elapsedMs: 0, etaMs: null, groups: [], message: "अभी कोई पोस्टिंग नहीं चल रही।" };
 function getPhotoPostingProgress() {
   const now = Date.now();
@@ -794,12 +796,15 @@ async function startBot(phone) {
         photoPostingProgress = { status: "sending", startedAt: progressStartedAt, finishedAt: null, total: totalDeliveries, sent: alreadySent, remaining: Math.max(0, totalDeliveries - alreadySent), elapsedMs: Date.now() - progressStartedAt, etaMs: null, groups: initialGroupCounts, message: "तैयारी पूरी; फोटो चुने हुए ग्रुपों में भेजी जा रही हैं…" };
         console.log("[Photo Posting] Sending started:", { totalDeliveries, alreadySent, photos: prepared.length, groups: selectedGroups.length });
         console.log("STRICT dashboard photo destinations:", selectedGroups.map(([id, group]) => ({ id, name: group.subject || id })));
-        for (const item of prepared) {
+        postingLoop: for (const item of prepared) {
+          if (photoPostStopRequests.has(ownerKey)) break postingLoop;
           const delivered = new Set(globalSettings.photoDeliveryProgress[item.filename] || []);
           for (const [groupId, targetGroup] of selectedGroups) {
+            if (photoPostStopRequests.has(ownerKey)) break postingLoop;
             if (delivered.has(groupId)) continue;
             // Conservative pacing to reduce WhatsApp rate-limit responses.
             if (sentCount > 0) await new Promise(resolve => setTimeout(resolve, 12000));
+            if (photoPostStopRequests.has(ownerKey)) break postingLoop;
             const sendResult = await sock.sendMessage(groupId, { image: item.buffer, mimetype: item.mime, caption: item.caption });
             if(sendResult?.key?.id){globalSettings.thankYouOwnPosts??={};globalSettings.thankYouOwnPosts[groupId]??=[];const ids=globalSettings.thankYouOwnPosts[groupId];if(!ids.includes(sendResult.key.id))ids.push(sendResult.key.id);if(ids.length>100)ids.splice(0,ids.length-100);saveSettings();}
             const confirmedRemoteJid = sendResult?.key?.remoteJid;
@@ -830,6 +835,13 @@ async function startBot(phone) {
           saveSettings();
           if (fs.existsSync(item.filePath)) fs.unlinkSync(item.filePath);
         }
+        if (photoPostStopRequests.has(ownerKey)) {
+          photoPostingProgress.status = "stopped";
+          photoPostingProgress.finishedAt = Date.now();
+          photoPostingProgress.elapsedMs = photoPostingProgress.finishedAt - progressStartedAt;
+          photoPostingProgress.etaMs = null;
+          photoPostingProgress.message = "आपके कहने पर पोस्टिंग रोक दी गई। बाकी फोटो कतार में सुरक्षित हैं।";
+        } else {
         photoPostingProgress.status = "completed";
         photoPostingProgress.finishedAt = Date.now();
         photoPostingProgress.elapsedMs = photoPostingProgress.finishedAt - progressStartedAt;
@@ -837,6 +849,7 @@ async function startBot(phone) {
         photoPostingProgress.etaMs = 0;
         photoPostingProgress.message = "सभी चुनी हुई पोस्टिंग पूरी हो गई।";
         await sock.sendMessage(jid, { text: "✅ " + prepared.length + " फोटो डैशबोर्ड में चुने गए सभी " + selectedGroups.length + " ग्रुप में भेजने के लिए स्वीकार हुईं।\n\nग्रुप: " + destinationNames.join("、 ") + "\n\nहर फोटो पर एक अलग सेव की हुई " + (kind === "shayari" ? "शायरी" : "जोक") + " लगाई गई है।" });
+        }
       } catch (e) {
         const errorText = String(e?.message || e || "");
         const isRateLimit = /rate.?over.?limit|too many requests|rate.?limit/i.test(errorText);
@@ -864,6 +877,16 @@ async function startBot(phone) {
           await sock.sendMessage(jid, { text: "❌ फोटो भेजने में समस्या आई। बाकी फोटो सुरक्षित रखी गई हैं। कारण: " + errorText });
         }
       } finally {
+        const wasStopped = photoPostStopRequests.has(ownerKey);
+        if (wasStopped) {
+          photoPostingProgress.status = "stopped";
+          photoPostingProgress.finishedAt = Date.now();
+          photoPostingProgress.elapsedMs = photoPostingProgress.finishedAt - progressStartedAt;
+          photoPostingProgress.etaMs = null;
+          photoPostingProgress.remaining = Math.max(0, photoPostingProgress.total - photoPostingProgress.sent);
+          photoPostingProgress.message = "पोस्टिंग रोक दी गई। बाकी फोटो कतार में सुरक्षित हैं।";
+          photoPostStopRequests.delete(ownerKey);
+        }
         if (photoPostingProgress.status === "preparing") {
           photoPostingProgress.status = "error";
           photoPostingProgress.finishedAt = Date.now();
@@ -871,7 +894,7 @@ async function startBot(phone) {
           photoPostingProgress.message = "पोस्टिंग शुरू नहीं हो पाई। ऊपर दिए गए कारण और कतार की स्थिति जाँचें।";
         }
         pendingPhotoPosts.delete(ownerKey);
-        if (photoPool.length > 0 && !photoPostTimers.has(ownerKey)) {
+        if (!wasStopped && photoPool.length > 0 && !photoPostTimers.has(ownerKey)) {
           const remainingCaptions = (globalSettings.savedPhotoCaptions[globalSettings.photoCaptionModeByOwner[ownerKey] || "shayari"] || []).length;
           if (remainingCaptions > 0 && (sentCount > 0 || rateLimitRetryDelay > 0)) {
             const delay = rateLimitRetryDelay || 15000;
@@ -905,6 +928,21 @@ async function startBot(phone) {
       // returns immediately instead of timing out while photos are sent.
       postQueuedPhotos().catch(error => console.error("Dashboard photo posting failed:", error.message));
       return { queued: photoPool.length, started: true };
+    };
+    dashboardPhotoPostStopTrigger = async () => {
+      const timer = photoPostTimers.get(ownerKey);
+      if (timer) { clearTimeout(timer); photoPostTimers.delete(ownerKey); }
+      if (!pendingPhotoPosts.has(ownerKey)) {
+        photoPostingProgress.status = "stopped";
+        photoPostingProgress.finishedAt = Date.now();
+        photoPostingProgress.etaMs = null;
+        photoPostingProgress.message = "अगली फोटो पोस्टिंग रोक दी गई। कतार सुरक्षित है।";
+        return { stopped: true, active: false };
+      }
+      photoPostStopRequests.add(ownerKey);
+      photoPostingProgress.status = "stopping";
+      photoPostingProgress.message = "रोकने का अनुरोध मिला है; चल रही WhatsApp भेजने की प्रक्रिया पूरी होते ही अगली पोस्ट रोक दी जाएगी…";
+      return { stopped: true, active: true };
     };
 
     if (/^(SHAYARI|शायरी|JOKES|JOKE|जोक्स|चुटकुले)$/i.test(text)) {
@@ -1105,6 +1143,10 @@ try {
     triggerPhotoPost: async () => {
       if (typeof dashboardPhotoPostTrigger !== "function") throw new Error("पहले बॉट को WhatsApp से कनेक्ट करें और Self-chat में Photo Caption Assistant चालू रखें।");
       return dashboardPhotoPostTrigger();
+    },
+    triggerPhotoPostStop: async () => {
+      if (typeof dashboardPhotoPostStopTrigger !== "function") throw new Error("पहले बॉट को WhatsApp से कनेक्ट करें और Self-chat में Photo Caption Assistant चालू रखें।");
+      return dashboardPhotoPostStopTrigger();
     },
     updatePhotoCaptionEnabled,
     updatePhotoTargetGroups,
