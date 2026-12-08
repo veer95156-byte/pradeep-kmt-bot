@@ -66,6 +66,38 @@ function getPhotoCaptionSettings() {
   const photoTargetGroupIds = Array.isArray(settings.__global.photoTargetGroupIds) ? settings.__global.photoTargetGroupIds : [];
   return { ...settings.__global.photoCaption, photoTargetGroupIds, shayariCount: (saved.shayari || []).length, jokesCount: (saved.jokes || []).length, photoQueueCount };
 }
+
+function getImportSettings() { settings.__global ??= {}; settings.__global.telegramImport ??= { sources: [], running: false, totalImported: 0, lastStatus: "idle" }; return settings.__global.telegramImport; }
+function getImportSnapshot() { const state=getImportSettings(); return { running:!!state.running,totalImported:Number(state.totalImported)||0,sources:(state.sources||[]).map(s=>({id:s.id,url:s.url,username:s.username,category:s.category,totalImported:Number(s.totalImported)||0,lastChecked:s.lastChecked||null,status:s.status||"waiting",lastError:s.lastError||""})) }; }
+function addImportSource(url,category) {
+ if(typeof url!=="string"||url.length>300||!["shayari","jokes"].includes(category))throw new Error("Invalid source");
+ let parsed;try{parsed=new URL(url.trim())}catch{throw new Error("Valid Telegram public channel link डालें।")}
+ if(!["t.me","www.t.me"].includes(parsed.hostname.toLowerCase()))throw new Error("अभी केवल Telegram public channel links supported हैं।");
+ const parts=parsed.pathname.split("/").filter(Boolean),username=(parts[0]==="s"?parts[1]:parts[0])||"";
+ if((parts[0]==="s"&&parts.length<2)||!username||! /^[A-Za-z0-9_]{5,32}$/.test(username))throw new Error("यह valid public Telegram channel link नहीं लग रहा।");
+ const state=getImportSettings();if(state.sources.some(s=>s.username.toLowerCase()===username.toLowerCase()))throw new Error("यह source पहले से जुड़ा हुआ है।");
+ state.sources.push({id:crypto.randomUUID(),url:"https://t.me/s/"+username,username,category,totalImported:0,lastChecked:null,status:"waiting",lastError:"",seenIds:[]});saveSettings();return getImportSnapshot();
+}
+function decodeTelegramHtml(value) { return value.replace(/<br\s*\/?>/gi,"\n").replace(/<\/(p|div)>/gi,"\n").replace(/<[^>]*>/g,"").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Number(n))).replace(/&#x([0-9a-f]+);/gi,(_,n)=>String.fromCodePoint(parseInt(n,16))).replace(/\r/g,"").replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim(); }
+async function importTelegramSource(source) {
+ const response=await fetch(source.url,{headers:{"User-Agent":"Mozilla/5.0 (compatible; PRADEEP-KMT-BOT/1.0; public-channel-preview)","Accept":"text/html"},signal:AbortSignal.timeout(15000)});
+ if(response.status===429)throw new Error("Telegram ने अस्थायी rate limit लगाया है; अगली जाँच बाद में होगी।");
+ if(!response.ok)throw new Error("Telegram preview unavailable (HTTP "+response.status+").");
+ const html=await response.text();if(html.length>5000000)throw new Error("Telegram preview बहुत बड़ा है; import रोक दिया गया।");
+ const posts=[...html.matchAll(/data-post="([^"]+)"[\s\S]*?<div class="tgme_widget_message_text[^"]*"[^>]*>([\s\S]*?)<\/div>/g)];
+ if(!posts.length)throw new Error("कोई सार्वजनिक text post नहीं मिली। Channel preview उपलब्ध है या नहीं जाँचें।");
+ const state=getImportSettings(),saved=settings.__global.savedPhotoCaptions|| (settings.__global.savedPhotoCaptions={shayari:[],jokes:[]});
+ const seen=new Set(source.seenIds||[]),contentSeen=new Set((saved[source.category]||[]).map(x=>String(x).replace(/\s+/g," ").trim().toLowerCase()));
+ let added=0;const newIds=[];
+ for(const match of posts){const postId=String(match[1]||"").split("/").pop(),content=decodeTelegramHtml(match[2]||"");if(!postId||!content||content.length<12||seen.has(postId))continue;newIds.push(postId);seen.add(postId);const key=content.replace(/\s+/g," ").trim().toLowerCase();if(contentSeen.has(key))continue;saved[source.category].push(content);contentSeen.add(key);added++;}
+ source.seenIds=[...seen].slice(-3000);source.totalImported=(Number(source.totalImported)||0)+added;source.lastChecked=new Date().toISOString();source.status="active";source.lastError="";
+ state.totalImported=(Number(state.totalImported)||0)+added;saveSettings();return {added,checked:posts.length};
+}
+let telegramImportTimer=null,telegramImportBusy=false;
+async function runTelegramImport(){const state=getImportSettings();if(telegramImportBusy)return {skipped:true};telegramImportBusy=true;let added=0;try{for(const source of state.sources.filter(s=>s.status!=="paused")){try{const result=await importTelegramSource(source);added+=result.added;}catch(error){source.status="error";source.lastError=String(error.message||"Import failed").slice(0,240);source.lastChecked=new Date().toISOString();saveSettings();}await new Promise(resolve=>setTimeout(resolve,2500));}return {added,snapshot:getImportSnapshot()};}finally{telegramImportBusy=false;}}
+function startTelegramImport(){const state=getImportSettings();if(!state.sources.length)throw new Error("पहले Telegram source जोड़ें।");state.running=true;saveSettings();if(telegramImportTimer)clearInterval(telegramImportTimer);runTelegramImport().catch(error=>console.error("[Telegram Import]",error.message));telegramImportTimer=setInterval(()=>{if(getImportSettings().running)runTelegramImport().catch(error=>console.error("[Telegram Import]",error.message));},10*60*1000);return getImportSnapshot();}
+function stopTelegramImport(){const state=getImportSettings();state.running=false;saveSettings();if(telegramImportTimer){clearInterval(telegramImportTimer);telegramImportTimer=null;}return getImportSnapshot();}
+
 function updatePhotoCaptionEnabled(value) { if (typeof value !== "boolean") throw new Error("Invalid photo caption setting"); settings.__global ??= {}; settings.__global.photoCaption ??= {}; settings.__global.photoCaption.enabled = value; saveSettings(); }
 function updatePhotoTargetGroups(ids) {
   if (!Array.isArray(ids) || ids.length > 200 || ids.some(id => typeof id !== "string" || !id.endsWith("@g.us"))) throw new Error("Invalid group selection");
@@ -1244,6 +1276,10 @@ try {
     updateMediaAccess,
     getPhotoCaptionSettings,
     getPhotoPostingProgress,
+    getImportSnapshot,
+    addImportSource,
+    startTelegramImport,
+    stopTelegramImport,
     getThankYouSettings,
     updateThankYouSettings,
     triggerPhotoPost: async () => {
