@@ -552,4 +552,20 @@ document.querySelectorAll('.member-tab').forEach(tab=>tab.addEventListener('clic
  window.addEventListener("DOMContentLoaded",()=>{render();});
 })();
 </script>
+
+<script>
+/* iOS-style section navigation feedback; does not replace feature/API handlers. */
+(()=> {
+ const links=[...document.querySelectorAll('.nav a[href^="#"]')];
+ if(!links.length)return;
+ const activate=link=>links.forEach(item=>item.classList.toggle('active',item===link));
+ links.forEach(link=>link.addEventListener('click',()=>{
+   activate(link);
+   const target=document.querySelector(link.getAttribute('href'));
+   if(target)target.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+ }));
+ if(location.hash){const current=links.find(link=>link.getAttribute('href')===location.hash);if(current)activate(current);}
+})();
+</script>
+
 </body></html>
