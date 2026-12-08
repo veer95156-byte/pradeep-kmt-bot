@@ -17,6 +17,76 @@ input,select,textarea{padding:9px 11px;border:1px solid #83cfff44;border-radius:
 @media(max-width:1100px){.content-grid{grid-template-columns:1fr}.sidebar{min-height:auto}.app-shell{grid-template-columns:190px minmax(0,1fr)}}
 @media(max-width:720px){body{padding:8px}.app-shell{grid-template-columns:1fr;gap:10px}.sidebar{position:relative;top:auto;min-height:0;padding:10px}.profile-card{padding:8px}.nav{display:flex;overflow-x:auto;padding-bottom:3px}.nav a{white-space:nowrap;padding:9px}.sidebar-foot{display:none}.topbar{align-items:flex-start;flex-direction:column}.top-actions{width:100%;justify-content:space-between}.welcome-hero{min-height:120px;padding:18px}.hero-character,.hero-plant{font-size:39px}.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.content-grid{grid-template-columns:1fr}.glass-panel{padding:12px}#thankYouGroups,#photoTargetGroups{grid-template-columns:repeat(3,minmax(0,1fr))}.login-scene{min-height:calc(100vh - 16px)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* Mobile-app layout: compact header, touch-first controls, fixed bottom navigation */
+@media(max-width:720px){
+ html{scroll-padding-top:12px;scroll-behavior:smooth}
+ body{padding:0 0 calc(76px + env(safe-area-inset-bottom));min-height:100dvh;background-attachment:scroll}
+ .app-shell{display:block;width:100%;padding:10px 11px 18px}
+ .sidebar{position:fixed;z-index:50;left:0;right:0;bottom:0;top:auto;width:100%;min-height:0;height:auto;padding:7px 8px calc(7px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;border:1px solid #7bdfff44;border-bottom:0;background:rgba(7,14,33,.94);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 -10px 30px #0008;display:block}
+ .sidebar .profile-card,.sidebar .sidebar-foot{display:none}
+ .nav{display:flex;gap:5px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;align-items:stretch;padding:0 1px}
+ .nav::-webkit-scrollbar{display:none}
+ .nav a{flex:0 0 auto;min-width:62px;max-width:86px;min-height:51px;padding:6px 8px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;border-radius:12px;font-size:9px;line-height:1.1;text-align:center;white-space:normal}
+ .nav-icon{width:auto;font-size:17px;line-height:1.1}
+ .main{width:100%;min-width:0}
+ .topbar{margin:2px 0 10px;gap:8px}
+ .topbar h1{font-size:21px;line-height:1.2}
+ .sub{font-size:10px}
+ .top-actions{display:grid;grid-template-columns:1fr auto auto;gap:6px;width:100%;align-items:center}
+ .time-widget{padding:7px 9px;min-width:0}
+ .time-widget strong{font-size:15px}
+ .time-widget small{font-size:8px}
+ .top-actions button{margin:0;padding:9px 10px;min-height:38px}
+ .welcome-hero{min-height:108px;padding:15px 16px;border-radius:18px;margin-bottom:10px}
+ .welcome-copy h2{font-size:18px;margin:6px 0}
+ .welcome-copy p{font-size:10px;max-width:220px;line-height:1.4}
+ .hero-character,.hero-plant{font-size:32px}
+ .hero-plant{display:none}
+ .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:9px}
+ .stat{min-height:69px;padding:9px 10px;border-radius:14px}
+ .stat-value{font-size:19px;margin:4px 0 1px}
+ .stat-label{font-size:9px}
+ .stat-note{font-size:8px}
+ .content-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+ .glass-panel,#zero-section,.member-tool{padding:12px;margin-bottom:9px;border-radius:15px}
+ .section-title{align-items:flex-start;flex-wrap:wrap;margin-bottom:8px}
+ .section-title h2{font-size:13px}
+ .muted{font-size:9px}
+ input,select,textarea{font-size:14px;min-height:42px;width:auto}
+ select{width:100%;margin:5px 0}
+ button{font-size:11px;min-height:40px;padding:10px 12px;border-radius:12px;touch-action:manipulation}
+ .toggle{min-height:38px;font-size:11px;margin:4px 8px 4px 0}
+ .toggle input[type=checkbox]{width:43px;height:25px;flex-basis:43px}
+ .toggle input[type=checkbox]:after{width:19px;height:19px}
+ .toggle input[type=checkbox]:checked:after{transform:translateX(18px)}
+ #thankYouGroups,#photoTargetGroups{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ #thankYouGroups .toggle,#photoTargetGroups .toggle{min-height:76px;padding:7px 4px;gap:7px;border-radius:13px}
+ #thankYouGroups .group-name,#photoTargetGroups .group-name{font-size:9px;white-space:normal;overflow-wrap:anywhere}
+ .row{gap:6px}
+ .row>div{display:flex;flex-wrap:wrap;gap:5px}
+ .row button{margin:0}
+ .member{padding:9px;margin:5px 0}
+ .login-scene{min-height:100dvh;height:auto;padding:18px 14px;border-radius:0}
+ .login-card{width:min(100%,390px);padding:22px 17px;border-radius:23px}
+ .login-heading{font-size:27px}
+ .login-girl{font-size:58px;margin:7px auto 10px}
+ .login-form-wrap{padding:12px}
+ .login-input{min-height:48px}
+ .login-input input{font-size:16px;min-height:36px}
+ #form button{min-height:48px;font-size:14px}
+ .login-cloud{width:90px;height:90px}
+}
+@media(max-width:380px){
+ .app-shell{padding-left:8px;padding-right:8px}
+ .top-actions{grid-template-columns:1fr auto}
+ .top-actions #logout{grid-column:2}
+ .top-actions #refresh{grid-column:2}
+ .hero-character{font-size:28px}
+ #thankYouGroups,#photoTargetGroups{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .nav a{min-width:57px;padding:6px}
+}
+@media(hover:none){button:hover,.nav a:hover{transform:none;filter:none}}
 </style>
 </head><body>
 <section id="login" class="login-scene"><div class="login-cloud cloud-one"></div><div class="login-cloud cloud-two"></div><div class="login-card"><div class="login-heart">♥</div><div class="login-heading">Welcome Back</div><div class="login-subtitle">Login to continue your journey</div><div class="login-time"><strong id="loginClock">--:--:--</strong><span id="loginDateText">Loading date…</span></div><div class="login-girl" aria-hidden="true">👧🏻</div><div class="login-form-wrap"><div class="login-brand">✦ PRADEEP KMT BOT</div><form id="form"><div class="login-input"><span>♙</span><input id="pw" type="password" placeholder="Owner password" required autocomplete="current-password"></div><button type="submit">Login</button><p id="err" class="err"></p></form><p class="login-private">🔒 Private owner access only</p></div></div></section>
