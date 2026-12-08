@@ -586,6 +586,9 @@ async function startBot(phone) {
   }
   function getImageMessage(message){let m=message;while(m?.ephemeralMessage?.message)m=m.ephemeralMessage.message;while(m?.viewOnceMessage?.message)m=m.viewOnceMessage.message;return m?.imageMessage||null;}
   async function handlePhotoCaptionMessage(msg,jid,sender,incomingText){
+    // Photo queue and saved captions are owner-only: accept only messages
+    // sent by this WhatsApp account itself (self-chat / fromMe messages).
+    if (!msg?.key?.fromMe) return false;
     if(!getPhotoCaptionSettings().enabled||jid.endsWith("@g.us"))return false;
     const text=(incomingText||"").trim();
     const imageMessage=getImageMessage(msg.message);
