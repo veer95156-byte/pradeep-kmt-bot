@@ -26,7 +26,13 @@ const rl = readline.createInterface({ input, output });
 let connectionStatus = "starting";
 let dashboardPhotoPostTrigger = null;
 let photoPostingProgress = { status: "idle", startedAt: null, finishedAt: null, total: 0, sent: 0, remaining: 0, elapsedMs: 0, etaMs: null, groups: [], message: "अभी कोई पोस्टिंग नहीं चल रही।" };
-function getPhotoPostingProgress() { return { ...photoPostingProgress, groups: photoPostingProgress.groups.map(group => ({ ...group })) }; }
+function getPhotoPostingProgress() {
+  const now = Date.now();
+  const elapsedMs = photoPostingProgress.startedAt ? Math.max(0, (photoPostingProgress.finishedAt || now) - photoPostingProgress.startedAt) : 0;
+  const avgMs = photoPostingProgress.sent > 0 ? elapsedMs / photoPostingProgress.sent : null;
+  const etaMs = photoPostingProgress.status === "completed" ? 0 : photoPostingProgress.status === "sending" && avgMs !== null ? Math.round(photoPostingProgress.remaining * avgMs) : photoPostingProgress.etaMs;
+  return { ...photoPostingProgress, elapsedMs, etaMs, groups: photoPostingProgress.groups.map(group => ({ ...group })) };
+}
 
 function loadSettings() {
   try {
@@ -776,6 +782,12 @@ async function startBot(phone) {
           await sock.sendMessage(jid, { text: "❌ फोटो भेजने में समस्या आई। बाकी फोटो सुरक्षित रखी गई हैं। कारण: " + errorText });
         }
       } finally {
+        if (photoPostingProgress.status === "preparing") {
+          photoPostingProgress.status = "error";
+          photoPostingProgress.finishedAt = Date.now();
+          photoPostingProgress.elapsedMs = photoPostingProgress.finishedAt - progressStartedAt;
+          photoPostingProgress.message = "पोस्टिंग शुरू नहीं हो पाई। ऊपर दिए गए कारण और कतार की स्थिति जाँचें।";
+        }
         pendingPhotoPosts.delete(ownerKey);
         if (photoPool.length > 0 && !photoPostTimers.has(ownerKey)) {
           const remainingCaptions = (globalSettings.savedPhotoCaptions[globalSettings.photoCaptionModeByOwner[ownerKey] || "shayari"] || []).length;
