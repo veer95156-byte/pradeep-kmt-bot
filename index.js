@@ -1111,7 +1111,7 @@ async function startBot(phone) {
           if (hasLink) { group.analytics.links[analyticsId] = (group.analytics.links[analyticsId] || 0) + 1; group.analytics.linkTotal = (group.analytics.linkTotal || 0) + 1; }
           saveSettings();
         }
-        if (hasLink && !senderIsAdmin) {
+        if (group.antilink && hasLink && !senderIsAdmin) {
           try {
             await sock.sendMessage(jid, { delete: msg.key });
             if (analyticsId) { group.analytics.deletedLinks[analyticsId] = (group.analytics.deletedLinks[analyticsId] || 0) + 1; group.analytics.deletedLinkTotal = (group.analytics.deletedLinkTotal || 0) + 1; saveSettings(); }
