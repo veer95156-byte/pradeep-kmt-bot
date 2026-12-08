@@ -720,8 +720,8 @@ async function startBot(phone) {
           const delivered = new Set(globalSettings.photoDeliveryProgress[item.filename] || []);
           for (const [groupId, targetGroup] of selectedGroups) {
             if (delivered.has(groupId)) continue;
-            // Short, paced delivery: immediate first send, then a 3-second gap.
-            if (sentCount > 0) await new Promise(resolve => setTimeout(resolve, 3000));
+            // Conservative pacing to reduce WhatsApp rate-limit responses.
+            if (sentCount > 0) await new Promise(resolve => setTimeout(resolve, 12000));
             const sendResult = await sock.sendMessage(groupId, { image: item.buffer, mimetype: item.mime, caption: item.caption });
             const confirmedRemoteJid = sendResult?.key?.remoteJid;
             if (confirmedRemoteJid && confirmedRemoteJid !== groupId) {
@@ -771,6 +771,8 @@ async function startBot(phone) {
           const previous = Number(globalSettings.photoRateLimitBackoffMs[ownerKey] || 60000);
           rateLimitRetryDelay = Math.min(Math.max(previous * 2, 120000), 900000);
           globalSettings.photoRateLimitBackoffMs[ownerKey] = rateLimitRetryDelay;
+          globalSettings.photoRateLimitRetryAt ||= {};
+          globalSettings.photoRateLimitRetryAt[ownerKey] = Date.now() + rateLimitRetryDelay;
           saveSettings();
           try {
             await sock.sendMessage(jid, { text: "WhatsApp ने फोटो भेजने पर अस्थायी rate limit लगाई है। बाकी फोटो और शायरी सुरक्षित हैं। बॉट " + Math.ceil(rateLimitRetryDelay / 60000) + " मिनट बाद अपने-आप फिर कोशिश करेगा। इसी दौरान डैशबोर्ड का POST PHOTOS बटन भी उपलब्ध रहेगा; बार-बार दबाने से rate limit जल्दी नहीं हटेगी।" });
@@ -802,6 +804,7 @@ async function startBot(phone) {
           }
         } else if (photoPool.length === 0 && globalSettings.photoRateLimitBackoffMs?.[ownerKey]) {
           delete globalSettings.photoRateLimitBackoffMs[ownerKey];
+          if (globalSettings.photoRateLimitRetryAt) delete globalSettings.photoRateLimitRetryAt[ownerKey];
           saveSettings();
         }
       }
@@ -811,6 +814,11 @@ async function startBot(phone) {
       if (connectionStatus !== "connected") throw new Error("WhatsApp bot is not connected.");
       if (!photoPool.length) throw new Error("फोटो की कतार खाली है।");
       if (pendingPhotoPosts.has(ownerKey)) throw new Error("फोटो पोस्ट पहले से चल रही है।");
+      const retryAt = Number(globalSettings.photoRateLimitRetryAt?.[ownerKey] || 0);
+      if (retryAt > Date.now()) {
+        const minutes = Math.max(1, Math.ceil((retryAt - Date.now()) / 60000));
+        throw new Error("WhatsApp की अस्थायी रोक अभी लागू है। बाकी फोटो सुरक्षित हैं; " + minutes + " मिनट बाद अपने-आप फिर कोशिश होगी।");
+      }
       const timer = photoPostTimers.get(ownerKey);
       if (timer) clearTimeout(timer);
       photoPostTimers.delete(ownerKey);
@@ -828,6 +836,12 @@ async function startBot(phone) {
 
     const retryPhotoPost = /^POST\s+PHOTOS$/i.test(text);
     if (retryPhotoPost) {
+      const retryAt = Number(globalSettings.photoRateLimitRetryAt?.[ownerKey] || 0);
+      if (retryAt > Date.now()) {
+        const minutes = Math.max(1, Math.ceil((retryAt - Date.now()) / 60000));
+        await sock.sendMessage(jid, { text: "WhatsApp की अस्थायी रोक अभी लागू है। बाकी फोटो सुरक्षित हैं; " + minutes + " मिनट बाद अपने-आप फिर कोशिश होगी।" });
+        return true;
+      }
       const timer = photoPostTimers.get(ownerKey);
       if (timer) clearTimeout(timer);
       photoPostTimers.delete(ownerKey);
