@@ -52,9 +52,16 @@ function getPhotoCaptionSettings() {
   const saved = settings.__global.savedPhotoCaptions || { shayari: [], jokes: [] };
   const pools = settings.__global.shayariPhotoPools || {};
   const photoQueueCount = Object.values(pools).reduce((total, list) => total + (Array.isArray(list) ? list.length : 0), 0);
-  return { ...settings.__global.photoCaption, shayariCount: (saved.shayari || []).length, jokesCount: (saved.jokes || []).length, photoQueueCount };
+  const photoTargetGroupIds = Array.isArray(settings.__global.photoTargetGroupIds) ? settings.__global.photoTargetGroupIds : [];
+  return { ...settings.__global.photoCaption, photoTargetGroupIds, shayariCount: (saved.shayari || []).length, jokesCount: (saved.jokes || []).length, photoQueueCount };
 }
 function updatePhotoCaptionEnabled(value) { if (typeof value !== "boolean") throw new Error("Invalid photo caption setting"); settings.__global ??= {}; settings.__global.photoCaption ??= {}; settings.__global.photoCaption.enabled = value; saveSettings(); }
+function updatePhotoTargetGroups(ids) {
+  if (!Array.isArray(ids) || ids.length > 200 || ids.some(id => typeof id !== "string" || !id.endsWith("@g.us"))) throw new Error("Invalid group selection");
+  settings.__global ??= {};
+  settings.__global.photoTargetGroupIds = [...new Set(ids)];
+  saveSettings();
+}
 function clearSavedShayari() {
   settings.__global ??= {};
   settings.__global.savedPhotoCaptions ??= { shayari: [], jokes: [] };
@@ -297,32 +304,8 @@ async function startBot(phone) {
           settings[id].name = group.subject || settings[id].name || id;
           settings[id].canManageMembers = isOwnGroupAdmin(group);
         }
-        // Permanent photo destination requested by the owner:
-        // replace the previous Anjali selection with the uniquely matching group.
-        const normalizeGroupName = value => String(value || "")
-          .normalize("NFKC")
-          .replace(/[\\u200B-\\u200D\\uFEFF]/g, "")
-          .toLocaleUpperCase("en")
-          .replace(/[^A-Z0-9]+/g, "");
-        // The requested group is identified by its distinctive MOHABBAT token;
-        // ignore emoji, decorative separators and other surrounding symbols.
-        const matchingPhotoGroups = Object.entries(groups).filter(([, group]) =>
-          normalizeGroupName(group.subject).includes("MOHABBAT")
-        );
         settings.__global ??= {};
-        if (matchingPhotoGroups.length === 1) {
-          const [photoGroupId, photoGroup] = matchingPhotoGroups[0];
-          settings.__global.photoTargetGroupIds = [photoGroupId];
-          console.log("Permanent photo destination set:", photoGroup.subject || photoGroupId);
-        } else {
-          settings.__global.photoTargetGroupIds = [];
-          console.error(
-            matchingPhotoGroups.length === 0
-              ? "Permanent photo destination not found. Photo posting disabled. WhatsApp groups currently visible to this bot: " + Object.values(groups).map(group => group.subject || "(unnamed)").join(" | ")
-              : "More than one group matches the permanent photo destination. Photo posting disabled to avoid sending to the wrong group. Matches: " + matchingPhotoGroups.map(([, group]) => group.subject || "(unnamed)").join(" | ")
-          );
-        }
-        saveSettings();
+        console.log("WhatsApp groups refreshed for dashboard photo destination selection:", Object.keys(groups).length);
       } catch (error) { console.error("Could not load group list:", error.message); }
     }
     if (connection === "connecting") connectionStatus = "connecting";
@@ -928,6 +911,7 @@ try {
     updateMediaAccess,
     getPhotoCaptionSettings,
     updatePhotoCaptionEnabled,
+    updatePhotoTargetGroups,
     clearSavedShayari,
     clearQueuedPhotos,
     getGroups,
