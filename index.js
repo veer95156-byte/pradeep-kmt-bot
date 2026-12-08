@@ -1016,11 +1016,10 @@ async function startBot(phone) {
       if (connectionStatus !== "connected") throw new Error("WhatsApp bot is not connected.");
       if (!photoPool.length) throw new Error("फोटो की कतार खाली है।");
       if (pendingPhotoPosts.has(ownerKey)) throw new Error("फोटो पोस्ट पहले से चल रही है।");
-      const retryAt = Number(globalSettings.photoRateLimitRetryAt?.[ownerKey] || 0);
-      if (retryAt > Date.now()) {
-        const minutes = Math.max(1, Math.ceil((retryAt - Date.now()) / 60000));
-        return { queued: photoPool.length, started: false, scheduled: true, retryInMinutes: minutes };
-      }
+      // Ignore legacy locally-saved cooldown timestamps from older versions.
+      // WhatsApp's actual rate-limit response is still handled safely in postQueuedPhotos().
+      if (globalSettings.photoRateLimitRetryAt) delete globalSettings.photoRateLimitRetryAt[ownerKey];
+      if (globalSettings.photoRateLimitBackoffMs) delete globalSettings.photoRateLimitBackoffMs[ownerKey];
       const timer = photoPostTimers.get(ownerKey);
       if (timer) clearTimeout(timer);
       photoPostTimers.delete(ownerKey);
@@ -1057,12 +1056,10 @@ async function startBot(phone) {
 
     const retryPhotoPost = /^POST\s+PHOTOS$/i.test(text);
     if (retryPhotoPost) {
-      const retryAt = Number(globalSettings.photoRateLimitRetryAt?.[ownerKey] || 0);
-      if (retryAt > Date.now()) {
-        const minutes = Math.max(1, Math.ceil((retryAt - Date.now()) / 60000));
-        await sock.sendMessage(jid, { text: "WhatsApp की अस्थायी रोक अभी लागू है। बाकी फोटो सुरक्षित हैं; " + minutes + " मिनट बाद अपने-आप फिर कोशिश होगी।" });
-        return true;
-      }
+      // Clear legacy local cooldown state; do not impose an invented waiting timer.
+      if (globalSettings.photoRateLimitRetryAt) delete globalSettings.photoRateLimitRetryAt[ownerKey];
+      if (globalSettings.photoRateLimitBackoffMs) delete globalSettings.photoRateLimitBackoffMs[ownerKey];
+      saveSettings();
       const timer = photoPostTimers.get(ownerKey);
       if (timer) clearTimeout(timer);
       photoPostTimers.delete(ownerKey);
