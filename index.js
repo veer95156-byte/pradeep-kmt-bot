@@ -71,6 +71,11 @@ function updatePhotoTargetGroups(ids) {
   settings.__global.photoTargetGroupIds = [...new Set(ids)];
   saveSettings();
 }
+function getThankYouSettings() { settings.__global ??= {}; const c=settings.__global.thankYouAutoReply||{}; return {enabled:!!c.enabled,groupIds:Array.isArray(c.groupIds)?c.groupIds:[]}; }
+function updateThankYouSettings(enabled,groupIds) {
+  if(typeof enabled!=="boolean"||!Array.isArray(groupIds)||groupIds.length>200||groupIds.some(id=>typeof id!=="string"||!id.endsWith("@g.us"))) throw new Error("Invalid Thank You settings");
+  settings.__global??={}; settings.__global.thankYouAutoReply={enabled,groupIds:[...new Set(groupIds)]}; saveSettings();
+}
 function clearSavedShayari() {
   settings.__global ??= {};
   settings.__global.savedPhotoCaptions ??= { shayari: [], jokes: [] };
@@ -301,6 +306,28 @@ async function startBot(phone) {
   });
   activeSocket = sock;
   sock.ev.on("creds.update", saveCreds);
+  const thankYouLines=["बहुत-बहुत धन्यवाद! आपकी प्रतिक्रिया की कद्र है 🙏","पोस्ट पर प्यार देने के लिए शुक्रिया! ✨","आपके सपोर्ट के लिए दिल से धन्यवाद 🤍","रिएक्शन और प्यार के लिए आभार! 😊","आपका साथ और सराहना बहुत मायने रखती है 🙏","पोस्ट पसंद करने के लिए धन्यवाद! 🌟","इतना प्यार देने के लिए शुक्रिया! 🤗","आपकी प्रतिक्रिया के लिए बहुत आभार! 💐"];
+  async function sendThankYou(groupId,senderId,eventKey){
+    const c=getThankYouSettings(); if(!c.enabled||!c.groupIds.includes(groupId)||!senderId)return;
+    const g=settings.__global||{}, seen=g.thankYouSentKeys||[], key=[groupId,senderId,eventKey].join("|"); if(seen.includes(key))return;
+    const seed=[...key].reduce((n,ch)=>(n*31+ch.charCodeAt(0))>>>0,7);
+    await sock.sendMessage(groupId,{text:thankYouLines[seed%thankYouLines.length]});
+    g.thankYouSentKeys=seen; seen.push(key); if(seen.length>1000)g.thankYouSentKeys=seen.slice(-800); saveSettings();
+  }
+  function contextOf(message){let m=message;while(m?.ephemeralMessage?.message)m=m.ephemeralMessage.message;while(m?.viewOnceMessage?.message)m=m.viewOnceMessage.message;return m?.extendedTextMessage?.contextInfo||m?.imageMessage?.contextInfo||m?.videoMessage?.contextInfo||{};}
+  async function handleThankYouMention(msg,groupId,senderId){
+    if(msg?.key?.fromMe)return; const c=getThankYouSettings();if(!c.enabled||!c.groupIds.includes(groupId))return;
+    const ctx=contextOf(msg.message), own=[sock.user?.id,sock.user?.jid].filter(Boolean).map(jidNormalizedUser);
+    const tagged=(ctx.mentionedJid||[]).some(id=>own.includes(jidNormalizedUser(id)));
+    const tracked=settings.__global?.thankYouOwnPosts?.[groupId]||[];
+    if(tagged||(ctx.stanzaId&&tracked.includes(ctx.stanzaId))) await sendThankYou(groupId,senderId,"mention:"+(msg.key?.id||ctx.stanzaId||Date.now()));
+  }
+  sock.ev.on("messages.reaction",async events=>{for(const e of (Array.isArray(events)?events:[events]))try{
+    const target=e?.key||e?.reaction?.key, groupId=target?.remoteJid, reactor=e?.reaction?.key?.participant||e?.participant;
+    if(!target?.fromMe||!groupId?.endsWith("@g.us")||!reactor)continue;
+    const tracked=settings.__global?.thankYouOwnPosts?.[groupId]||[];
+    if(target.id&&tracked.includes(target.id))await sendThankYou(groupId,reactor,"reaction:"+target.id+":"+jidNormalizedUser(reactor));
+  }catch(err){console.error("Thank You reaction handler:",err.message)}});
 
   sock.ev.on("connection.update", async ({ connection, lastDisconnect }) => {
     if (connection === "open") {
@@ -723,6 +750,7 @@ async function startBot(phone) {
             // Conservative pacing to reduce WhatsApp rate-limit responses.
             if (sentCount > 0) await new Promise(resolve => setTimeout(resolve, 12000));
             const sendResult = await sock.sendMessage(groupId, { image: item.buffer, mimetype: item.mime, caption: item.caption });
+            if(sendResult?.key?.id){globalSettings.thankYouOwnPosts??={};globalSettings.thankYouOwnPosts[groupId]??=[];const ids=globalSettings.thankYouOwnPosts[groupId];if(!ids.includes(sendResult.key.id))ids.push(sendResult.key.id);if(ids.length>100)ids.splice(0,ids.length-100);saveSettings();}
             const confirmedRemoteJid = sendResult?.key?.remoteJid;
             if (confirmedRemoteJid && confirmedRemoteJid !== groupId) {
               throw new Error("WhatsApp delivery target mismatch. Selected: " + groupId + "; returned: " + confirmedRemoteJid);
@@ -902,6 +930,7 @@ async function startBot(phone) {
       }
       const command = text.toLowerCase();
       try {
+        await handleThankYouMention(msg,jid,sender);
         const metadata = await sock.groupMetadata(jid);
         const normalizedSender = sender ? jidNormalizedUser(sender) : "";
         const senderInfo = metadata.participants.find(p => {
@@ -1012,6 +1041,8 @@ try {
     updateMediaAccess,
     getPhotoCaptionSettings,
     getPhotoPostingProgress,
+    getThankYouSettings,
+    updateThankYouSettings,
     triggerPhotoPost: async () => {
       if (typeof dashboardPhotoPostTrigger !== "function") throw new Error("पहले बॉट को WhatsApp से कनेक्ट करें और Self-chat में Photo Caption Assistant चालू रखें।");
       return dashboardPhotoPostTrigger();
