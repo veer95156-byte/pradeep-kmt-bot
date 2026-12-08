@@ -78,20 +78,42 @@ function addImportSource(url,category) {
  const state=getImportSettings();if(state.sources.some(s=>s.url===parsed.href))throw new Error("यह website पहले से जुड़ी हुई है।");
  state.sources.push({id:crypto.randomUUID(),url:parsed.href,category,totalImported:0,lastChecked:null,status:"waiting",lastError:"",seenIds:[]});saveSettings();return getImportSnapshot();
 }
-function decodeWebHtml(value) { return value.replace(/<script[\s\S]*?<\/script>/gi," ").replace(/<style[\s\S]*?<\/style>/gi," ").replace(/<br\s*\/?>/gi,"\n").replace(/<\/(p|div|li|h[1-6]|blockquote)>/gi,"\n").replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/\s+/g," ").trim(); }
+function decodeWebHtml(value) {
+ return value.replace(/<script[\s\S]*?<\/script>/gi," ").replace(/<style[\s\S]*?<\/style>/gi," ")
+ .replace(/<br\s*\/?>/gi,"\n").replace(/<\/(p|div|li|h[1-6]|blockquote)>/gi,"\n")
+ .replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&lt;/g,"<")
+ .replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'")
+ .replace(/[ \t]+/g," ").replace(/ *\n */g,"\n").replace(/\n{3,}/g,"\n\n").trim();
+}
+function isRealContentText(text,category) {
+ const clean=text.replace(/\s+/g," ").trim(), lower=clean.toLowerCase();
+ if(clean.length<35||clean.length>1000)return false;
+ if(/(love shayari|shayari in hindi|shayari for girlfriend|best shayari|sad shayari|hindi shayari|romantic shayari|latest shayari|read more|click here|share this|follow us|subscribe|privacy policy|terms and conditions)/i.test(clean))return false;
+ if(/^(home|about us|contact us|menu|search|categories|archives|next|previous)\b/i.test(clean))return false;
+ if(category==="shayari"){
+  const lines=text.split(/\n+/).map(x=>x.trim()).filter(x=>x.length>=3);
+  const hasPoetryBreaks=lines.length>=2&&lines.length<=8;
+  const hasPoeticPunctuation=(clean.match(/[।!?]/g)||[]).length>=1;
+  const hasDevanagari=/[\u0900-\u097F]/.test(clean);
+  return hasPoetryBreaks&&(hasDevanagari||hasPoeticPunctuation||clean.length<260);
+ }
+ const jokeSignals=/(एक बार|एक आदमी|एक दिन|पति|पत्नी|डॉक्टर|टीचर|चुटकुला|जोक|प्रश्न|सवाल|जवाब|फिर बोला|फिर कह)/i.test(clean);
+ const dialogue=/(?:^|\s)(?:प्रश्न|उत्तर|टीचर|छात्र|डॉक्टर|मरीज|पति|पत्नी)\s*:/i.test(clean);
+ return jokeSignals||dialogue;
+}
 async function importWebsiteSource(source) {
  const response=await fetch(source.url,{headers:{"User-Agent":"Mozilla/5.0 (compatible; PRADEEP-KMT-BOT/1.0; public-page-reader)","Accept":"text/html,application/xhtml+xml"},signal:AbortSignal.timeout(15000),redirect:"follow"});
  if(response.status===429)throw new Error("Website ने rate limit लगाया है; अगली जाँच बाद में होगी।");
  if(!response.ok)throw new Error("Website unavailable (HTTP "+response.status+").");
  const type=response.headers.get("content-type")||"";if(!type.includes("text/html")&&!type.includes("application/xhtml+xml"))throw new Error("यह HTML webpage नहीं है।");
  const html=await response.text();if(html.length>3000000)throw new Error("Webpage 3 MB से बड़ा है; import रोक दिया गया।");
- const matches=[...html.matchAll(/<(p|blockquote|li|h[2-6])\b[^>]*>([\s\S]*?)<\/\1>/gi)];
- const candidates=matches.map(m=>decodeWebHtml(m[2])).filter(t=>t.length>=25&&t.length<=1800);
- if(!candidates.length)throw new Error("इस पेज पर पढ़ने योग्य सार्वजनिक टेक्स्ट नहीं मिला।");
+ const matches=[...html.matchAll(/<(p|blockquote)\b[^>]*>([\s\S]*?)<\/\1>/gi)];
+ const candidates=matches.map(m=>decodeWebHtml(m[2])).filter(t=>isRealContentText(t,source.category));
+ if(!candidates.length)throw new Error(source.category==="shayari"?"इस पेज पर साफ़ शायरी की 2 या अधिक पंक्तियाँ नहीं मिलीं। सही शायरी वाले पेज का लिंक दें।":"इस पेज पर पहचाने जा सकने वाले जोक्स नहीं मिले। सही जोक्स वाले पेज का लिंक दें।");
  const state=getImportSettings(),saved=settings.__global.savedPhotoCaptions||(settings.__global.savedPhotoCaptions={shayari:[],jokes:[]});saved[source.category]||=[];
  const seen=new Set(source.seenIds||[]),contentSeen=new Set(saved[source.category].map(x=>String(x).replace(/\s+/g," ").trim().toLowerCase()));
- let added=0;const ids=[];
- for(const content of candidates){const key=content.replace(/\s+/g," ").trim().toLowerCase();const id=crypto.createHash("sha256").update(source.url+"|"+key).digest("hex");if(seen.has(id))continue;ids.push(id);seen.add(id);if(contentSeen.has(key))continue;saved[source.category].push(content);contentSeen.add(key);added++;}
+ let added=0;
+ for(const content of candidates){const key=content.replace(/\s+/g," ").trim().toLowerCase();const id=crypto.createHash("sha256").update(source.url+"|"+key).digest("hex");if(seen.has(id))continue;seen.add(id);if(contentSeen.has(key))continue;saved[source.category].push(content);contentSeen.add(key);added++;}
  source.seenIds=[...seen].slice(-3000);source.totalImported=(Number(source.totalImported)||0)+added;source.lastChecked=new Date().toISOString();source.status="active";source.lastError="";
  state.totalImported=(Number(state.totalImported)||0)+added;saveSettings();return {added,checked:candidates.length};
 }
