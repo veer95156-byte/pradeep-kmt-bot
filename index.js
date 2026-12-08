@@ -583,7 +583,6 @@ async function startBot(phone) {
     globalSettings.usedSavedPhotoCaptions ||= {shayari:[],jokes:[]};
     globalSettings.photoCaptionModeByOwner ||= {};
     const photoPool=globalSettings.shayariPhotoPools[ownerKey] ||= [];
-    const targetGroupName="🦋⃝⃪꯭⃕⃔ 👑अं֟͜जली जी⎯꯭᪳ᥫ᭡";
 
     const saveMatch=text.match(/^SAVE\s+(SHAYARI|JOKES)\s*\n([\s\S]+)$/i);
     const headingLine = /^\s*\*{0,2}\s*(?:SHAYARI\s*)?\d{1,3}\s*\*{0,2}(?:\s+[\p{Extended_Pictographic}\uFE0F\u200D]+)?\s*$/u;
@@ -637,13 +636,22 @@ async function startBot(phone) {
           return;
         }
         const groups = await sock.groupFetchAllParticipating();
-        const selectedIds = Array.isArray(globalSettings.photoTargetGroupIds) ? globalSettings.photoTargetGroupIds : [];
-        const selectedGroups = selectedIds.map(id => [id, groups[id]]).filter(([, group]) => !!group);
-        if (!selectedGroups.length) {
-          await sock.sendMessage(jid, { text: "Dashboard में Photo Posting Groups चुनकर Save करें। अभी कोई वैध ग्रुप चुना नहीं गया है; फोटो कतार में सुरक्षित हैं।" });
+        const selectedIds = [...new Set(Array.isArray(globalSettings.photoTargetGroupIds) ? globalSettings.photoTargetGroupIds : [])];
+        if (!selectedIds.length) {
+          await sock.sendMessage(jid, { text: "Dashboard में Photo Posting Groups चुनकर Save करें। अभी कोई ग्रुप चुना नहीं गया है; फोटो कतार में सुरक्षित हैं।" });
           return;
         }
-        console.log("Automatic photo destinations:", selectedGroups.map(([id, group]) => group.subject || id));
+        // Never silently drop a dashboard-selected group. If even one selected
+        // group is unavailable to this WhatsApp session, stop before sending.
+        const missingGroupIds = selectedIds.filter(id => !groups[id]);
+        if (missingGroupIds.length) {
+          console.error("Selected photo destination(s) unavailable:", missingGroupIds);
+          await sock.sendMessage(jid, { text: "❌ डैशबोर्ड में चुने गए सभी ग्रुप इस WhatsApp अकाउंट में उपलब्ध नहीं हैं। कोई फोटो नहीं भेजी गई। बॉट को हर चुने हुए ग्रुप में जोड़ें, फिर डैशबोर्ड में चयन दोबारा Save करें। अनुपलब्ध ग्रुप ID: " + missingGroupIds.join(", ") + "। फोटो कतार में सुरक्षित हैं।" });
+          return;
+        }
+        const selectedGroups = selectedIds.map(id => [id, groups[id]]);
+        const destinationNames = selectedGroups.map(([id, group]) => group.subject || id);
+        console.log("STRICT dashboard photo destinations:", selectedGroups.map(([id, group]) => ({ id, name: group.subject || id })));
         const batch = photoPool.slice(0, pairCount);
         const chosen = available.slice(0, pairCount);
         const prepared = batch.map((filename, i) => {
@@ -662,12 +670,17 @@ async function startBot(phone) {
             if (delivered.has(groupId)) continue;
             // Short, paced delivery: immediate first send, then a 3-second gap.
             if (sentCount > 0) await new Promise(resolve => setTimeout(resolve, 3000));
-            await sock.sendMessage(groupId, { image: item.buffer, mimetype: item.mime, caption: item.caption });
+            const sendResult = await sock.sendMessage(groupId, { image: item.buffer, mimetype: item.mime, caption: item.caption });
+            const confirmedRemoteJid = sendResult?.key?.remoteJid;
+            if (confirmedRemoteJid && confirmedRemoteJid !== groupId) {
+              throw new Error("WhatsApp delivery target mismatch. Selected: " + groupId + "; returned: " + confirmedRemoteJid);
+            }
+            // Mark a group complete only after its own sendMessage call resolves.
             delivered.add(groupId);
             globalSettings.photoDeliveryProgress[item.filename] = [...delivered];
             saveSettings();
             sentCount++;
-            console.log("Photo sent to group:", targetGroup.subject || groupId);
+            console.log("Photo delivery accepted:", { groupId, groupName: targetGroup.subject || groupId, filename: item.filename, returnedRemoteJid: confirmedRemoteJid || "not-provided" });
           }
           delete globalSettings.photoDeliveryProgress[item.filename];
           const index = photoPool.indexOf(item.filename);
@@ -678,7 +691,7 @@ async function startBot(phone) {
           saveSettings();
           if (fs.existsSync(item.filePath)) fs.unlinkSync(item.filePath);
         }
-        await sock.sendMessage(jid, { text: "✅ " + prepared.length + " फोटो चुने हुए " + selectedGroups.length + " ग्रुप में भेजी गईं। हर फोटो पर एक अलग सेव की हुई " + (kind === "shayari" ? "शायरी" : "जोक") + " लगाई गई है।" });
+        await sock.sendMessage(jid, { text: "✅ " + prepared.length + " फोटो डैशबोर्ड में चुने गए सभी " + selectedGroups.length + " ग्रुप में भेजने के लिए स्वीकार हुईं।\n\nग्रुप: " + destinationNames.join("、 ") + "\n\nहर फोटो पर एक अलग सेव की हुई " + (kind === "shayari" ? "शायरी" : "जोक") + " लगाई गई है।" });
       } catch (e) {
         const errorText = String(e?.message || e || "");
         const isRateLimit = /rate.?over.?limit|too many requests|rate.?limit/i.test(errorText);
