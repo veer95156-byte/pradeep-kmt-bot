@@ -371,6 +371,12 @@ async function startBot(phone) {
     if (connection === "open") {
       connectionStatus = "connected";
       console.log("PRADEEP KMT BOT connected successfully.");
+      // Initialize dashboard photo queue actions immediately on WhatsApp connection.
+      // This uses a harmless synthetic self-chat event and sends no WhatsApp message.
+      try {
+        const ownerJid = sock.user?.id;
+        if (ownerJid) await handlePhotoCaptionMessage({ key: { fromMe: true }, message: {} }, ownerJid, ownerJid, "");
+      } catch (initError) { console.error("Photo dashboard initialization failed:", initError.message); }
       try {
         const groups = await sock.groupFetchAllParticipating();
         for (const [id, group] of Object.entries(groups)) {
@@ -683,7 +689,7 @@ async function startBot(phone) {
     // Photo queue and saved captions are owner-only: accept only messages
     // sent by this WhatsApp account itself (self-chat / fromMe messages).
     if (!msg?.key?.fromMe) return false;
-    if(!getPhotoCaptionSettings().enabled||jid.endsWith("@g.us"))return false;
+    if(jid.endsWith("@g.us"))return false;
     const text=(incomingText||"").trim();
     const imageMessage=getImageMessage(msg.message);
     const ownerKey=jidNormalizedUser(sender||jid);
@@ -944,6 +950,8 @@ async function startBot(phone) {
       photoPostingProgress.message = "रोकने का अनुरोध मिला है; चल रही WhatsApp भेजने की प्रक्रिया पूरी होते ही अगली पोस्ट रोक दी जाएगी…";
       return { stopped: true, active: true };
     };
+
+    if (!getPhotoCaptionSettings().enabled) return false;
 
     if (/^(SHAYARI|शायरी|JOKES|JOKE|जोक्स|चुटकुले)$/i.test(text)) {
       const kind = /^(JOKES|JOKE|जोक्स|चुटकुले)$/i.test(text) ? "jokes" : "shayari";
