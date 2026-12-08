@@ -7,6 +7,7 @@ import makeWASocket, {
   downloadMediaMessage
 } from "@whiskeysockets/baileys";
 import pino from "pino";
+import sharp from "sharp";
 import fs from "node:fs";
 import crypto from "node:crypto";
 import os from "node:os";
@@ -1056,15 +1057,25 @@ async function startBot(phone) {
         // Build the batch before reading prepared.length for live progress.
         const batch = photoPool.slice(0, pairCount);
         const chosen = available.slice(0, pairCount);
-        const prepared = batch.map((filename, i) => {
+        const dashboardImportedSet = new Set(Array.isArray(globalSettings.dashboardImportedPhotos) ? globalSettings.dashboardImportedPhotos : []);
+        const prepared = await Promise.all(batch.map(async (filename, i) => {
           const filePath = path.join("./shayari_photos", filename);
           if (!fs.existsSync(filePath)) throw new Error("Saved photo file is missing: " + filename);
           const caption = chosen[i].split(/\r?\n/).map(line => line.trim() ? "*" + line.replace(/\*/g, "").trim() + "*" : "").join("\n") + "\n\n\nPRADEEP KMT";
-          const mime = filename.toLowerCase().endsWith(".png") ? "image/png" : filename.toLowerCase().endsWith(".webp") ? "image/webp" : "image/jpeg";
-          const buffer = fs.readFileSync(filePath);
+          let mime = filename.toLowerCase().endsWith(".png") ? "image/png" : filename.toLowerCase().endsWith(".webp") ? "image/webp" : "image/jpeg";
+          let buffer = fs.readFileSync(filePath);
           if (!buffer.length) throw new Error("Saved photo is empty: " + filename);
+          // Match the earlier working preview fix: normalize Dashboard imports
+          // into an oriented, standard JPEG before Baileys creates WhatsApp media.
+          if (dashboardImportedSet.has(filename)) {
+            buffer = await sharp(buffer, { failOn: "error" })
+              .rotate()
+              .jpeg({ quality: 90, mozjpeg: true, chromaSubsampling: "4:2:0" })
+              .toBuffer();
+            mime = "image/jpeg";
+          }
           return { filename, filePath, buffer, mime, caption, originalCaption: chosen[i] };
-        });
+        }));
         globalSettings.photoDeliveryProgress ||= {};
         const totalDeliveries = prepared.length * selectedGroups.length;
         const initialGroupCounts = selectedGroups.map(([id, group]) => ({ id, name: group.subject || id, sent: prepared.reduce((n, item) => n + ((globalSettings.photoDeliveryProgress[item.filename] || []).includes(id) ? 1 : 0), 0), total: prepared.length }));
@@ -1081,7 +1092,7 @@ async function startBot(phone) {
             // Conservative pacing to reduce WhatsApp rate-limit responses.
             if (sentCount > 0) await new Promise(resolve => setTimeout(resolve, 6000));
             if (photoPostStopRequests.has(ownerKey)) break postingLoop;
-            const sendResult = await sock.sendMessage(groupId, { image: { url: item.filePath }, caption: item.caption });
+            const sendResult = await sock.sendMessage(groupId, { image: item.buffer, mimetype: item.mime, caption: item.caption });
             if(sendResult?.key?.id){globalSettings.thankYouOwnPosts??={};globalSettings.thankYouOwnPosts[groupId]??=[];const ids=globalSettings.thankYouOwnPosts[groupId];if(!ids.includes(sendResult.key.id))ids.push(sendResult.key.id);if(ids.length>100)ids.splice(0,ids.length-100);saveSettings();}
             const confirmedRemoteJid = sendResult?.key?.remoteJid;
             if (confirmedRemoteJid && confirmedRemoteJid !== groupId) {
