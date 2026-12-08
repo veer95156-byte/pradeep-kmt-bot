@@ -306,8 +306,29 @@ async function startBot(phone) {
   });
   activeSocket = sock;
   sock.ev.on("creds.update", saveCreds);
-  const thankYouLines=["बहुत-बहुत धन्यवाद! आपकी प्रतिक्रिया की कद्र है 🙏","पोस्ट पर प्यार देने के लिए शुक्रिया! ✨","आपके सपोर्ट के लिए दिल से धन्यवाद 🤍","रिएक्शन और प्यार के लिए आभार! 😊","आपका साथ और सराहना बहुत मायने रखती है 🙏","पोस्ट पसंद करने के लिए धन्यवाद! 🌟","इतना प्यार देने के लिए शुक्रिया! 🤗","आपकी प्रतिक्रिया के लिए बहुत आभार! 💐"];
-  async function sendThankYou(groupId,senderId,eventKey){
+  const thankYouLines=[
+    "आपके प्यारे जवाब के लिए दिल से धन्यवाद! ❤️🙏",
+    "इतना सारा प्यार देने के लिए बहुत शुक्रिया! 🥰✨",
+    "आपकी प्रतिक्रिया ने दिल खुश कर दिया, धन्यवाद! 💖",
+    "आपका साथ और अपनापन हमेशा खास है! बहुत आभार 🤗🌸",
+    "मेरे मैसेज पर इतना प्यारा जवाब देने के लिए शुक्रिया! ❤️",
+    "आपकी सराहना मेरे लिए बहुत मायने रखती है! 🙏💐",
+    "दिल से आभार! ऐसे ही अपना प्यार बनाए रखिएगा 😊💕",
+    "आपके खूबसूरत एहसास और जवाब के लिए धन्यवाद! 🌹",
+    "इतनी प्यारी प्रतिक्रिया के लिए बहुत-बहुत शुक्रिया! 😍",
+    "आपका प्यार मिला, यही बहुत है! दिल से धन्यवाद 🤍✨",
+    "जवाब में इतना अपनापन देने के लिए आभारी हूँ! 🫶",
+    "आपकी मौजूदगी और प्यार दोनों अनमोल हैं! धन्यवाद 🌷",
+    "मेरे शब्दों को इतना प्यार देने के लिए शुक्रिया! 💝",
+    "आपका ये प्यारा जवाब याद रहेगा, बहुत धन्यवाद! 😊❤️",
+    "स्नेह और सम्मान के लिए दिल से आभार! 🙏🌼",
+    "आपकी एक प्रतिक्रिया भी बहुत खुशी दे जाती है! शुक्रिया 🥳",
+    "इतना खूबसूरत साथ देने के लिए धन्यवाद! 💗🤗",
+    "आपके प्यार भरे जवाब के लिए बहुत सारा आभार! 🌺",
+    "दिल खुश कर दिया आपने! बहुत-बहुत धन्यवाद 😄❤️",
+    "आपकी कद्र और प्यार के लिए दिल से शुक्रिया! ✨🙏"
+  ];
+  async function sendThankYou(groupId,senderId,eventKey,quotedMsg){
     const c=getThankYouSettings(); if(!c.enabled||!c.groupIds.includes(groupId)||!senderId)return;
     const g=settings.__global||{}, seen=g.thankYouSentKeys||[], key=[groupId,senderId,eventKey].join("|"); if(seen.includes(key))return;
     let mentionJid=jidNormalizedUser(senderId);
@@ -318,9 +339,14 @@ async function startBot(phone) {
       }catch(err){console.error("Thank You mention JID mapping:",err.message);}
     }
     const mentionNumber=mentionJid.split("@")[0].split(":")[0];
-    const seed=[...key].reduce((n,ch)=>(n*31+ch.charCodeAt(0))>>>0,7);
-    const text="@"+mentionNumber+" "+thankYouLines[seed%thankYouLines.length];
-    await sock.sendMessage(groupId,{text,mentions:[mentionJid]});
+    g.thankYouLastLineIndex ||= {};
+    const lineKey=groupId+"|"+jidNormalizedUser(senderId);
+    const previous=g.thankYouLastLineIndex[lineKey];
+    let lineIndex=Math.floor(Math.random()*thankYouLines.length);
+    if(thankYouLines.length>1)while(lineIndex===previous)lineIndex=Math.floor(Math.random()*thankYouLines.length);
+    const text="@"+mentionNumber+" "+thankYouLines[lineIndex];
+    await sock.sendMessage(groupId,{text,mentions:[mentionJid]},{quoted:quotedMsg});
+    g.thankYouLastLineIndex[lineKey]=lineIndex;
     g.thankYouSentKeys=seen; seen.push(key); if(seen.length>1000)g.thankYouSentKeys=seen.slice(-800); saveSettings();
   }
   function contextOf(message){let m=message;while(m?.ephemeralMessage?.message)m=m.ephemeralMessage.message;while(m?.viewOnceMessage?.message)m=m.viewOnceMessage.message;return m?.extendedTextMessage?.contextInfo||m?.imageMessage?.contextInfo||m?.videoMessage?.contextInfo||{};}
@@ -330,7 +356,7 @@ async function startBot(phone) {
     const tracked=settings.__global?.thankYouOwnPosts?.[groupId]||[];
     const repliedToOwnPost=!!ctx.stanzaId&&tracked.includes(ctx.stanzaId);
     const tagged=(ctx.mentionedJid||[]).some(id=>own.includes(jidNormalizedUser(id)));
-    if(tagged||repliedToOwnPost) await sendThankYou(groupId,senderId,"mention:"+(msg.key?.id||ctx.stanzaId||Date.now()));
+    if(repliedToOwnPost) await sendThankYou(groupId,senderId,"reply:"+(msg.key?.id||ctx.stanzaId||Date.now()),msg);
   }
   sock.ev.on("messages.reaction",async events=>{for(const e of (Array.isArray(events)?events:[events]))try{
     const target=e?.key||e?.reaction?.key, groupId=target?.remoteJid, reactor=e?.reaction?.key?.participant||e?.participant;
@@ -940,6 +966,14 @@ async function startBot(phone) {
       }
       const command = text.toLowerCase();
       try {
+        if(msg.key.fromMe&&msg.key.id){
+          const globalSettings=settings.__global ||= {};
+          globalSettings.thankYouOwnPosts ||= {};
+          const ownPosts=globalSettings.thankYouOwnPosts[jid] ||= [];
+          if(!ownPosts.includes(msg.key.id))ownPosts.push(msg.key.id);
+          if(ownPosts.length>300)ownPosts.splice(0,ownPosts.length-250);
+          saveSettings();
+        }
         await handleThankYouMention(msg,jid,sender);
         const metadata = await sock.groupMetadata(jid);
         const normalizedSender = sender ? jidNormalizedUser(sender) : "";
