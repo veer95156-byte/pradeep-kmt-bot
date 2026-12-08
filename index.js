@@ -198,8 +198,10 @@ async function getZeroPostMembers(groupId) {
     aliases: await getParticipantActivityAliases(p.phoneNumber, p.id, p.jid)
   })));
   return checkedMembers.filter(({ aliases }) => !aliases.some(id => Number(activity[id] || 0) > 0)).map(({ participant: p, aliases }) => {
-    const id = p.phoneNumber || p.id || p.jid;
-    return { id, label: p.phoneNumber || p.id || p.jid || "Member", isAdmin: isAdmin(p), canRemove: !isAdmin(p) && !aliases.some(id => ownIds.includes(id)) };
+    // Use WhatsApp's canonical participant JID for actions; phoneNumber is display-only.
+    const id = p.id || p.jid || p.phoneNumber;
+    const label = p.phoneNumber || p.id || p.jid || "Member";
+    return { id, label, isAdmin: isAdmin(p), canRemove: !isAdmin(p) && !aliases.some(alias => ownIds.includes(alias)) };
   }).filter(m => m.id);
 }
 async function removeZeroPostMembers(groupId, memberIds) {
