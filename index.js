@@ -698,11 +698,7 @@ async function startBot(phone) {
         }
         const selectedGroups = selectedIds.map(id => [id, groups[id]]);
         const destinationNames = selectedGroups.map(([id, group]) => group.subject || id);
-        const totalDeliveries = prepared.length * selectedGroups.length;
-        const initialGroupCounts = selectedGroups.map(([id, group]) => ({ id, name: group.subject || id, sent: prepared.reduce((n, item) => n + ((globalSettings.photoDeliveryProgress[item.filename] || []).includes(id) ? 1 : 0), 0), total: prepared.length }));
-        const alreadySent = initialGroupCounts.reduce((n, group) => n + group.sent, 0);
-        photoPostingProgress = { status: "sending", startedAt: progressStartedAt, finishedAt: null, total: totalDeliveries, sent: alreadySent, remaining: Math.max(0, totalDeliveries - alreadySent), elapsedMs: Date.now() - progressStartedAt, etaMs: null, groups: initialGroupCounts, message: "फोटो चुने हुए ग्रुपों में भेजी जा रही हैं…" };
-        console.log("STRICT dashboard photo destinations:", selectedGroups.map(([id, group]) => ({ id, name: group.subject || id })));
+        // Build the batch before reading prepared.length for live progress.
         const batch = photoPool.slice(0, pairCount);
         const chosen = available.slice(0, pairCount);
         const prepared = batch.map((filename, i) => {
@@ -715,6 +711,11 @@ async function startBot(phone) {
           return { filename, filePath, buffer, mime, caption, originalCaption: chosen[i] };
         });
         globalSettings.photoDeliveryProgress ||= {};
+        const totalDeliveries = prepared.length * selectedGroups.length;
+        const initialGroupCounts = selectedGroups.map(([id, group]) => ({ id, name: group.subject || id, sent: prepared.reduce((n, item) => n + ((globalSettings.photoDeliveryProgress[item.filename] || []).includes(id) ? 1 : 0), 0), total: prepared.length }));
+        const alreadySent = initialGroupCounts.reduce((n, group) => n + group.sent, 0);
+        photoPostingProgress = { status: "sending", startedAt: progressStartedAt, finishedAt: null, total: totalDeliveries, sent: alreadySent, remaining: Math.max(0, totalDeliveries - alreadySent), elapsedMs: Date.now() - progressStartedAt, etaMs: null, groups: initialGroupCounts, message: "फोटो चुने हुए ग्रुपों में भेजी जा रही हैं…" };
+        console.log("STRICT dashboard photo destinations:", selectedGroups.map(([id, group]) => ({ id, name: group.subject || id })));
         for (const item of prepared) {
           const delivered = new Set(globalSettings.photoDeliveryProgress[item.filename] || []);
           for (const [groupId, targetGroup] of selectedGroups) {
