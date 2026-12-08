@@ -101,24 +101,58 @@ function isRealContentText(text,category) {
  const dialogue=/(?:^|\s)(?:प्रश्न|उत्तर|टीचर|छात्र|डॉक्टर|मरीज|पति|पत्नी)\s*:/i.test(clean);
  return jokeSignals||dialogue;
 }
-async function importWebsiteSource(source) {
- const response=await fetch(source.url,{headers:{"User-Agent":"Mozilla/5.0 (compatible; PRADEEP-KMT-BOT/1.0; public-page-reader)","Accept":"text/html,application/xhtml+xml"},signal:AbortSignal.timeout(15000),redirect:"follow"});
- if(response.status===429)throw new Error("Website ने rate limit लगाया है; अगली जाँच बाद में होगी।");
+function extractPaginationUrls(html,pageUrl,host) {
+ const found=new Set(),base=new URL(pageUrl);
+ for(const match of html.matchAll(/<a\b([^>]*?)href\s*=\s*["']([^"']+)["']([^>]*)>([\s\S]*?)<\/a>/gi)){
+  const attrs=(match[1]+" "+match[3]).toLowerCase(),label=decodeWebHtml(match[4]).toLowerCase(),href=match[2];
+  let u;try{u=new URL(href,pageUrl)}catch{continue}
+  if(u.hostname!==host||!["http:","https:"].includes(u.protocol))continue;
+  if(/\.(jpg|jpeg|png|gif|webp|pdf|zip|mp4)(?:$|\?)/i.test(u.pathname))continue;
+  const isNext=/rel\s*=\s*["'][^"']*\bnext\b/i.test(attrs)||/\b(next|older|अगला|पुराना)\b/i.test(label)||/\/page\/\d+\/?$/i.test(u.pathname)||/[?&](page|paged|p)=\d+/i.test(u.search);
+  const isPageNumber=/^\d{1,4}$/.test(label)&&(/[?&](page|paged|p)=\d+/i.test(u.search)||/\/page\/\d+\/?$/i.test(u.pathname)||/pagination|page-numbers/i.test(attrs));
+  if(isNext||isPageNumber){u.hash="";found.add(u.href);}
+ }
+ return [...found];
+}
+async function fetchPublicHtml(url) {
+ const response=await fetch(url,{headers:{"User-Agent":"Mozilla/5.0 (compatible; PRADEEP-KMT-BOT/1.0; public-page-reader)","Accept":"text/html,application/xhtml+xml"},signal:AbortSignal.timeout(15000),redirect:"follow"});
+ if(response.status===429)throw new Error("Website ने rate limit लगाया है; कुछ देर बाद दोबारा कोशिश करें।");
  if(!response.ok)throw new Error("Website unavailable (HTTP "+response.status+").");
  const type=response.headers.get("content-type")||"";if(!type.includes("text/html")&&!type.includes("application/xhtml+xml"))throw new Error("यह HTML webpage नहीं है।");
  const html=await response.text();if(html.length>3000000)throw new Error("Webpage 3 MB से बड़ा है; import रोक दिया गया।");
- const matches=[...html.matchAll(/<(p|blockquote)\b[^>]*>([\s\S]*?)<\/\1>/gi)];
- const candidates=matches.map(m=>decodeWebHtml(m[2])).filter(t=>isRealContentText(t,source.category));
- if(!candidates.length)throw new Error(source.category==="shayari"?"इस पेज पर साफ़ शायरी की 2 या अधिक पंक्तियाँ नहीं मिलीं। सही शायरी वाले पेज का लिंक दें।":"इस पेज पर पहचाने जा सकने वाले जोक्स नहीं मिले। सही जोक्स वाले पेज का लिंक दें।");
- const state=getImportSettings(),saved=settings.__global.savedPhotoCaptions||(settings.__global.savedPhotoCaptions={shayari:[],jokes:[]});saved[source.category]||=[];
+ return html;
+}
+async function importWebsiteSource(source) {
+ const first=new URL(source.url),host=first.hostname;
+ const queue=[first.href],visited=new Set(),saved=settings.__global.savedPhotoCaptions||(settings.__global.savedPhotoCaptions={shayari:[],jokes:[]});
+ saved[source.category]||=[];
  const seen=new Set(source.seenIds||[]),contentSeen=new Set(saved[source.category].map(x=>String(x).replace(/\s+/g," ").trim().toLowerCase()));
- let added=0;
- for(const content of candidates){const key=content.replace(/\s+/g," ").trim().toLowerCase();const id=crypto.createHash("sha256").update(source.url+"|"+key).digest("hex");if(seen.has(id))continue;seen.add(id);if(contentSeen.has(key))continue;saved[source.category].push(content);contentSeen.add(key);added++;}
- source.seenIds=[...seen].slice(-3000);source.totalImported=(Number(source.totalImported)||0)+added;source.lastChecked=new Date().toISOString();source.status="active";source.lastError="";
- state.totalImported=(Number(state.totalImported)||0)+added;saveSettings();return {added,checked:candidates.length};
+ let added=0,matched=0,pagesRead=0;
+ const maxPages=100;
+ while(queue.length&&pagesRead<maxPages){
+  const pageUrl=queue.shift();if(visited.has(pageUrl))continue;visited.add(pageUrl);
+  let html;try{html=await fetchPublicHtml(pageUrl);}catch(error){if(pagesRead===0)throw error;source.lastError=String(error.message||"Page read failed").slice(0,180);continue;}
+  pagesRead++;
+  const matches=[...html.matchAll(/<(p|blockquote)\b[^>]*>([\s\S]*?)<\/\1>/gi)];
+  const candidates=matches.map(m=>decodeWebHtml(m[2])).filter(t=>isRealContentText(t,source.category));
+  matched+=candidates.length;
+  for(const content of candidates){
+   const key=content.replace(/\s+/g," ").trim().toLowerCase();
+   const id=crypto.createHash("sha256").update(source.category+"|"+key).digest("hex");
+   if(seen.has(id)||contentSeen.has(key))continue;
+   seen.add(id);saved[source.category].push(content);contentSeen.add(key);added++;
+  }
+  for(const next of extractPaginationUrls(html,pageUrl,host)){if(!visited.has(next)&&!queue.includes(next)&&visited.size+queue.length<maxPages)queue.push(next);}
+ }
+ source.seenIds=[...seen].slice(-10000);source.totalImported=(Number(source.totalImported)||0)+added;source.pagesRead=pagesRead;source.lastChecked=new Date().toISOString();source.status=queue.length?"partial":"active";
+ if(queue.length)source.lastError="100 पेज की सीमा तक पढ़े; अगली बार आगे के पेज जाँचे जा सकते हैं।";
+ else if(!matched)source.lastError=source.category==="shayari"?"पढ़े गए पेजों पर शायरी नहीं मिली।":"पढ़े गए पेजों पर जोक्स नहीं मिले।";
+ else source.lastError="";
+ const state=getImportSettings();state.totalImported=(Number(state.totalImported)||0)+added;saveSettings();
+ return {added,checked:matched,pagesRead,remaining:queue.length};
 }
 let webImportTimer=null,webImportBusy=false;
-async function runWebsiteImport(){const state=getImportSettings();if(webImportBusy)return {skipped:true};webImportBusy=true;let added=0;try{for(const source of state.sources){try{const result=await importWebsiteSource(source);added+=result.added;}catch(error){source.status="error";source.lastError=String(error.message||"Import failed").slice(0,240);source.lastChecked=new Date().toISOString();saveSettings();}await new Promise(resolve=>setTimeout(resolve,5000));}return {added,snapshot:getImportSnapshot()};}finally{webImportBusy=false;}}
+async function runWebsiteImport(){const state=getImportSettings();if(webImportBusy)return {skipped:true};webImportBusy=true;let added=0;try{for(const source of state.sources){try{const result=await importWebsiteSource(source);added+=result.added;}catch(error){source.status="error";source.lastError=String(error.message||"Import failed").slice(0,240);source.lastChecked=new Date().toISOString();saveSettings();}}return {added,snapshot:getImportSnapshot()};}finally{webImportBusy=false;}}
 function startWebsiteImport(){const state=getImportSettings();if(!state.sources.length)throw new Error("पहले Chrome से website link जोड़ें।");state.running=true;saveSettings();if(webImportTimer)clearInterval(webImportTimer);runWebsiteImport().catch(error=>console.error("[Website Import]",error.message));webImportTimer=setInterval(()=>{if(getImportSettings().running)runWebsiteImport().catch(error=>console.error("[Website Import]",error.message));},15*60*1000);return getImportSnapshot();}
 function clearWebsiteImportHistory(){const state=getImportSettings();for(const source of state.sources){source.seenIds=[];source.totalImported=0;source.lastError="";source.status="waiting";}state.totalImported=0;saveSettings();return getImportSnapshot();}
 function stopWebsiteImport(){const state=getImportSettings();state.running=false;saveSettings();if(webImportTimer){clearInterval(webImportTimer);webImportTimer=null;}return getImportSnapshot();}
