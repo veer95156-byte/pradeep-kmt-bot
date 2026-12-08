@@ -52,9 +52,11 @@ function getPhotoCaptionSettings() {
   const saved = settings.__global.savedPhotoCaptions || { shayari: [], jokes: [] };
   const pools = settings.__global.shayariPhotoPools || {};
   const photoQueueCount = Object.values(pools).reduce((total, list) => total + (Array.isArray(list) ? list.length : 0), 0);
-  return { ...settings.__global.photoCaption, shayariCount: (saved.shayari || []).length, jokesCount: (saved.jokes || []).length, photoQueueCount };
+  const photoTargetGroupIds = Array.isArray(settings.__global.photoTargetGroupIds) ? settings.__global.photoTargetGroupIds : [];
+  return { ...settings.__global.photoCaption, photoTargetGroupIds, shayariCount: (saved.shayari || []).length, jokesCount: (saved.jokes || []).length, photoQueueCount };
 }
 function updatePhotoCaptionEnabled(value) { if (typeof value !== "boolean") throw new Error("Invalid photo caption setting"); settings.__global ??= {}; settings.__global.photoCaption ??= {}; settings.__global.photoCaption.enabled = value; saveSettings(); }
+function updatePhotoTargetGroups(ids) { if (!Array.isArray(ids) || ids.length > 200 || ids.some(id => typeof id !== "string" || !id.endsWith("@g.us"))) throw new Error("Invalid group selection"); settings.__global ??= {}; settings.__global.photoTargetGroupIds = [...new Set(ids)]; saveSettings(); }
 function clearSavedShayari() {
   settings.__global ??= {};
   settings.__global.savedPhotoCaptions ??= { shayari: [], jokes: [] };
@@ -635,23 +637,13 @@ async function startBot(phone) {
           return;
         }
         const groups = await sock.groupFetchAllParticipating();
-        const normalizeGroupName = value => String(value || "").normalize("NFKC").toLocaleLowerCase("hi")
-          .replace(/[\p{M}\p{Cf}\s\p{P}\p{S}]/gu, "");
-        const wantedGroupName = normalizeGroupName(targetGroupName);
-        const groupEntries = Object.entries(groups);
-        const match = groupEntries.find(([, group]) => normalizeGroupName(group.subject) === wantedGroupName)
-          || groupEntries.find(([, group]) => {
-            const name = normalizeGroupName(group.subject);
-            return name.includes("अंजलीजी") || name.includes("अंजलिजी");
-          });
-        if (!match) {
-          const availableNames = groupEntries.map(([, group]) => group.subject).filter(Boolean);
-          console.error("Target WhatsApp group not found. Available groups:", availableNames);
-          await sock.sendMessage(jid, { text: "❌ अंजलि जी ग्रुप नहीं मिला। " + photoPool.length + " फोटो कतार में सुरक्षित हैं।" });
+        const selectedIds = Array.isArray(globalSettings.photoTargetGroupIds) ? globalSettings.photoTargetGroupIds : [];
+        const selectedGroups = selectedIds.map(id => [id, groups[id]]).filter(([, group]) => !!group);
+        if (!selectedGroups.length) {
+          await sock.sendMessage(jid, { text: "Dashboard में Photo Posting Groups चुनकर Save करें। अभी कोई वैध ग्रुप चुना नहीं गया है; फोटो कतार में सुरक्षित हैं।" });
           return;
         }
-        const [groupId, targetGroup] = match;
-        console.log("Automatic photo destination:", targetGroup.subject, groupId);
+        console.log("Automatic photo destinations:", selectedGroups.map(([id, group]) => group.subject || id));
         const batch = photoPool.slice(0, pairCount);
         const chosen = available.slice(0, pairCount);
         const prepared = batch.map((filename, i) => {
@@ -664,9 +656,13 @@ async function startBot(phone) {
           return { filename, filePath, buffer, mime, caption, originalCaption: chosen[i] };
         });
         for (const item of prepared) {
-          // Send the first image immediately, then leave a 6-second safety gap between images.
-          if (sentCount > 0) await new Promise(resolve => setTimeout(resolve, 6000));
-          await sock.sendMessage(groupId, { image: item.buffer, mimetype: item.mime, caption: item.caption });
+          for (const [groupId, targetGroup] of selectedGroups) {
+            // Short, paced delivery: immediate first send, then a 3-second gap.
+            if (sentCount > 0) await new Promise(resolve => setTimeout(resolve, 3000));
+            await sock.sendMessage(groupId, { image: item.buffer, mimetype: item.mime, caption: item.caption });
+            sentCount++;
+            console.log("Photo sent to group:", targetGroup.subject || groupId);
+          }
           const index = photoPool.indexOf(item.filename);
           if (index !== -1) photoPool.splice(index, 1);
           globalSettings.usedSavedPhotoCaptions[kind].push(item.originalCaption);
@@ -674,9 +670,8 @@ async function startBot(phone) {
           if (savedIndex !== -1) globalSettings.savedPhotoCaptions[kind].splice(savedIndex, 1);
           saveSettings();
           if (fs.existsSync(item.filePath)) fs.unlinkSync(item.filePath);
-          sentCount++;
         }
-        await sock.sendMessage(jid, { text: "✅ " + sentCount + " फोटो ANGELI JI ग्रुप में भेज दी गईं। हर फोटो पर एक अलग सेव की हुई " + (kind === "shayari" ? "शायरी" : "जोक") + " लगाई गई है।" });
+        await sock.sendMessage(jid, { text: "✅ " + prepared.length + " फोटो चुने हुए " + selectedGroups.length + " ग्रुप में भेजी गईं। हर फोटो पर एक अलग सेव की हुई " + (kind === "shayari" ? "शायरी" : "जोक") + " लगाई गई है।" });
       } catch (e) {
         const errorText = String(e?.message || e || "");
         const isRateLimit = /rate.?over.?limit|too many requests|rate.?limit/i.test(errorText);
@@ -716,7 +711,7 @@ async function startBot(phone) {
       const kind = /^(JOKES|JOKE|जोक्स|चुटकुले)$/i.test(text) ? "jokes" : "shayari";
       globalSettings.photoCaptionModeByOwner[ownerKey] = kind;
       saveSettings();
-      await sock.sendMessage(jid, { text: "✅ " + (kind === "shayari" ? "शायरी" : "जोक्स") + " मोड चालू है। फोटो भेजने के बाद 5 सेकंड रुकें या सभी फोटो भेजकर POST PHOTOS लिखें। हर फोटो पर एक अलग रचना लगेगी।" });
+      await sock.sendMessage(jid, { text: "✅ " + (kind === "shayari" ? "शायरी" : "जोक्स") + " मोड चालू है। फोटो भेजने के बाद 2 सेकंड रुकें या सभी फोटो भेजकर POST PHOTOS लिखें। हर फोटो पर एक अलग रचना लगेगी।" });
       return true;
     }
 
@@ -756,7 +751,7 @@ async function startBot(phone) {
       const timer = setTimeout(() => {
         photoPostTimers.delete(ownerKey);
         postQueuedPhotos().catch(error => console.error("Queued photo posting failed:", error.message));
-      }, 5000);
+      }, 2000);
       photoPostTimers.set(ownerKey, timer);
       return true;
     }
@@ -890,6 +885,7 @@ try {
     updateMediaAccess,
     getPhotoCaptionSettings,
     updatePhotoCaptionEnabled,
+    updatePhotoTargetGroups,
     clearSavedShayari,
     clearQueuedPhotos,
     getGroups,
