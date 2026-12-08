@@ -206,13 +206,21 @@ async function getZeroPostMembers(groupId) {
 }
 async function removeZeroPostMembers(groupId, memberIds) {
   if (!activeSocket || connectionStatus !== "connected") throw new Error("Bot is not connected");
+  if (typeof groupId !== "string" || !groupId.endsWith("@g.us")) throw new Error("Select a valid group");
   if (!Array.isArray(memberIds) || memberIds.length < 1 || memberIds.length > 10) throw new Error("Select 1 to 10 members");
   const metadata = await activeSocket.groupMetadata(groupId);
-  if (!isOwnGroupAdmin(metadata)) throw new Error("आप इस ग्रुप के एडमिन नहीं हैं।");
+  if (!isOwnGroupAdmin(metadata)) throw new Error("बॉट अकाउंट इस ग्रुप का एडमिन नहीं है।");
   const zero = await getZeroPostMembers(groupId);
-  const valid = memberIds.filter(id => zero.some(m => m.id === id && m.canRemove));
-  if (valid.length !== memberIds.length) throw new Error("चुने गए सदस्यों में कोई एडमिन, आपका अपना अकाउंट, या अब 0-post न रहने वाला सदस्य है।");
-  return activeSocket.groupParticipantsUpdate(groupId, valid, "remove");
+  const selected = memberIds.map(id => zero.find(m => m.id === id && m.canRemove));
+  if (selected.some(m => !m)) throw new Error("चुने गए सदस्यों की पहचान बदल गई है या वे हटाने योग्य नहीं हैं। 0 POST सूची फिर से लोड करें।");
+  const targets = selected.map(m => m.id);
+  const results = await activeSocket.groupParticipantsUpdate(groupId, targets, "remove");
+  const failed = (Array.isArray(results) ? results : []).filter(r => Number(r.status) !== 200);
+  if (failed.length) {
+    const details = failed.map(r => (r.jid || r.content?.attrs?.jid || "member") + ": status " + (r.status || "unknown")).join(", ");
+    throw new Error("WhatsApp ने कुछ सदस्यों को नहीं हटाया: " + details);
+  }
+  return { count: Array.isArray(results) ? results.filter(r => Number(r.status) === 200).length : targets.length, results };
 }
 const WARNING_TEMPLATES = {
   zero: {
@@ -244,15 +252,24 @@ function getWarningText(type, key) {
 }
 async function warnZeroPostMembers(groupId, memberIds, templateKey = "reminder") {
   if (!activeSocket || connectionStatus !== "connected") throw new Error("Bot is not connected");
+  if (typeof groupId !== "string" || !groupId.endsWith("@g.us")) throw new Error("Select a valid group");
   if (!Array.isArray(memberIds) || memberIds.length < 1 || memberIds.length > 10) throw new Error("Select 1 to 10 members");
+  const metadata = await activeSocket.groupMetadata(groupId);
+  if (!isOwnGroupAdmin(metadata)) throw new Error("बॉट अकाउंट इस ग्रुप का एडमिन नहीं है।");
   const zero = await getZeroPostMembers(groupId);
-  const valid = memberIds.filter(id => zero.some(m => m.id === id));
-  if (valid.length !== memberIds.length) throw new Error("Some selected members have posted since the list was loaded");
-  const mentions = valid.map(id => jidNormalizedUser(id));
+  const selected = memberIds.map(id => zero.find(m => m.id === id));
+  if (selected.some(m => !m)) throw new Error("चुने गए सदस्यों की पहचान बदल गई है। 0 POST सूची फिर से लोड करें।");
+  const mentions = selected.map(m => jidNormalizedUser(m.id));
   const tags = mentions.map(id => "@" + id.split("@")[0].split(":")[0]);
   const text = "📣 0 POST MEMBER NOTICE\n\n" + tags.join(" ") + "\n\n" + getWarningText("zero", templateKey) + "\n\n— PRADEEP KMT BOT";
-  await activeSocket.sendMessage(groupId, { text, mentions });
-  return valid.length;
+  try {
+    const sent = await activeSocket.sendMessage(groupId, { text, mentions });
+    if (!sent?.key?.id) throw new Error("WhatsApp ने message ID वापस नहीं दिया।");
+    return { count: selected.length, messageId: sent.key.id };
+  } catch (error) {
+    console.error("[0 POST] Warning send failed:", error);
+    throw new Error("Warning नहीं भेजी गई: " + (error.message || "WhatsApp send failed"));
+  }
 }
 async function warnAllGroupMembers(groupId, templateKey = "reminder") {
   if (!activeSocket || connectionStatus !== "connected") throw new Error("Bot is not connected");
