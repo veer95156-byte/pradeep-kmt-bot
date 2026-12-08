@@ -305,6 +305,13 @@ async function startBot(phone) {
           settings[id].canManageMembers = isOwnGroupAdmin(group);
         }
         settings.__global ??= {};
+        if (!settings.__global.photoGroupsDashboardV1) {
+          // Clear any legacy hard-coded destination once; the owner now chooses
+          // destinations exclusively from the dashboard.
+          settings.__global.photoTargetGroupIds = [];
+          settings.__global.photoGroupsDashboardV1 = true;
+          saveSettings();
+        }
         console.log("WhatsApp groups refreshed for dashboard photo destination selection:", Object.keys(groups).length);
       } catch (error) { console.error("Could not load group list:", error.message); }
     }
