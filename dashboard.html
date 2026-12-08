@@ -217,6 +217,53 @@ input,select{border-radius:13px!important;background:#fffaf5!important;border:1p
  #thankYouGroups .toggle,#photoTargetGroups .toggle{height:82px!important;min-height:82px!important;border-radius:17px!important}
 }
 
+
+/* Midnight orbit live wallpaper + blue glass UI */
+html,body{background:#062744!important;color:#eaf7ff!important}
+body{background:radial-gradient(ellipse at 50% 42%,#15558a 0%,#0b3b67 43%,#041d34 100%)!important;min-height:100vh}
+body::before,body::after{content:"";position:fixed;z-index:0;pointer-events:none;border-radius:50%;width:390px;height:390px;border:2px solid transparent;opacity:.7}
+body::before{top:-185px;right:-130px;border-top-color:#e5faff;border-right-color:#e5faff;transform:rotate(20deg);animation:orbitDrift 18s ease-in-out infinite}
+body::after{bottom:-235px;left:-125px;border-bottom-color:#dff8ff;border-left-color:#dff8ff;transform:rotate(18deg);animation:orbitDrift2 22s ease-in-out infinite}
+#app,#login{position:relative;z-index:1}
+body:has(#app:not(.hidden)) .app-shell{position:relative;z-index:1}
+body:has(#app:not(.hidden)) .app-shell::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+radial-gradient(ellipse at 12% 18%,#48c9e855 0 2px,transparent 4px),
+radial-gradient(ellipse at 82% 28%,#a4efff99 0 2px,transparent 4px),
+radial-gradient(ellipse at 68% 78%,#70d9ff88 0 2px,transparent 4px),
+radial-gradient(ellipse at 28% 88%,#a4efff77 0 2px,transparent 4px)}
+.app-shell{background:transparent!important}
+.sidebar{background:linear-gradient(160deg,#0c4774dd,#082b4de8)!important;border:1px solid #a7e9ff55!important;box-shadow:0 16px 35px #00142699,inset 0 1px 1px #d9f7ff55!important;backdrop-filter:blur(22px) saturate(150%)!important}
+.main,.topbar{color:#eaf7ff!important}
+.topbar h1,.topbar .sub,.profile-greeting,.profile-caption{color:#effaff!important}
+.welcome-hero{background:linear-gradient(115deg,#0e5b8bdc,#1475a0c9 58%,#123f70e8)!important;border:1px solid #b7f1ff66!important;box-shadow:0 10px 0 #062d50,0 18px 34px #00182c88,inset 0 1px 8px #d9faff55!important;color:#f2fbff!important;backdrop-filter:blur(18px)}
+.welcome-copy h2,.welcome-copy p{color:#f2fbff!important}
+.eyebrow{color:#8deaff!important}
+.glass-panel,.stat,#zero-section{background:linear-gradient(145deg,#0c416bdc,#082b4de8)!important;border:1px solid #9deaff55!important;color:#eaf7ff!important;box-shadow:0 7px 0 #041d35,0 13px 25px #00142688,inset 0 1px 7px #c8f5ff33!important;backdrop-filter:blur(20px) saturate(145%)!important}
+.glass-panel h2,.glass-panel h3,.glass-panel label,.stat-label,.stat-value{color:#effaff!important}
+.group,.member{background:#0e4770cc!important;color:#effaff!important;border:1px solid #9deaff44!important;box-shadow:0 4px 0 #062744,0 8px 14px #00142666!important}
+.group-name{color:#dff8ff!important}
+.group-dp{background:linear-gradient(145deg,#49b8d9,#17639a)!important;border-color:#c9f6ff!important;box-shadow:0 3px 0 #0a4168,0 5px 10px #00142688!important}
+.toggle{background:linear-gradient(145deg,#12527c,#0b3458)!important;color:#e9faff!important;border-color:#9deaff55!important;box-shadow:0 4px 0 #052542,0 7px 12px #00142666!important}
+.toggle input[type=checkbox]:checked{background:linear-gradient(90deg,#2dbbd1,#167ac0)!important}
+.toggle:has(input:checked){color:#baf5ff!important;border-color:#62d9f0!important}
+button{background:linear-gradient(145deg,#25a9cf,#1269a5)!important;color:#fff!important;border:1px solid #b6f1ff66!important;box-shadow:0 5px 0 #08436b,0 9px 16px #00142677!important}
+button.alt{background:linear-gradient(145deg,#e4f8ff,#a8dff0)!important;color:#12466b!important;box-shadow:0 4px 0 #6eaec7,0 7px 12px #00142644!important}
+input,select,textarea{background:#062c49dd!important;color:#effaff!important;border:1px solid #8cddf255!important}
+input::placeholder,textarea::placeholder{color:#a8cbdc!important}
+#status{background:#0b654f!important;color:#caffea!important;border-color:#55d6a4!important}
+#login.login-scene{background:radial-gradient(ellipse at 50% 44%,#15558a 0%,#0b3b67 48%,#041d34 100%)!important}
+.login-card{background:linear-gradient(145deg,#0c416beF,#082b4df2)!important;border:1px solid #a8edff88!important;box-shadow:0 12px 0 #041d35,0 25px 45px #001426aa,inset 0 1px 9px #d5f7ff55!important;color:#effaff!important;backdrop-filter:blur(24px) saturate(160%)}
+.login-heading{color:#e7faff!important;text-shadow:0 2px 0 #23658b,0 5px 0 #062c49!important}
+.login-subtitle,.login-private,.login-brand{color:#bceeff!important}
+.login-form-wrap{background:#0a3455cc!important;box-shadow:0 7px 0 #041d35,0 12px 20px #00142688,inset 0 1px 6px #d5f7ff33!important}
+.login-input{background:#062744!important;border-color:#8bdff255!important;box-shadow:0 3px 0 #041d35,0 5px 9px #00142655!important}
+.login-input input{color:#effaff!important}
+.login-input input::placeholder{color:#a8cbdc!important}
+.login-cloud{background:#b8efff44!important}
+@keyframes orbitDrift{0%,100%{transform:translate(0,0) rotate(20deg)}50%{transform:translate(-24px,18px) rotate(32deg)}}
+@keyframes orbitDrift2{0%,100%{transform:translate(0,0) rotate(18deg)}50%{transform:translate(20px,-18px) rotate(4deg)}}
+@media(prefers-reduced-motion:reduce){body::before,body::after{animation:none!important}}
+
 </style></head><body>
 <section id="login" class="login-scene"><div class="login-cloud cloud-one"></div><div class="login-cloud cloud-two"></div><div class="login-card"><div class="login-heart">♥</div><div class="login-heading">Welcome Back</div><div class="login-subtitle">Login to continue your journey</div><div class="login-girl" aria-hidden="true">👧🏻</div><div class="login-form-wrap"><div class="login-brand">✦ PRADEEP KMT BOT</div><form id="form"><div class="login-input"><span>♙</span><input id="pw" type="password" placeholder="Owner password" required autocomplete="current-password"></div><button type="submit">Login</button><p id="err" class="err"></p></form><p class="login-private">🔒 Private owner access only</p></div></div></section>
 <div id="app" class="app-shell hidden">
