@@ -1081,7 +1081,7 @@ async function startBot(phone) {
             // Conservative pacing to reduce WhatsApp rate-limit responses.
             if (sentCount > 0) await new Promise(resolve => setTimeout(resolve, 6000));
             if (photoPostStopRequests.has(ownerKey)) break postingLoop;
-            const sendResult = await sock.sendMessage(groupId, { image: item.buffer, mimetype: item.mime, caption: item.caption });
+            const sendResult = await sock.sendMessage(groupId, { image: { url: item.filePath }, caption: item.caption });
             if(sendResult?.key?.id){globalSettings.thankYouOwnPosts??={};globalSettings.thankYouOwnPosts[groupId]??=[];const ids=globalSettings.thankYouOwnPosts[groupId];if(!ids.includes(sendResult.key.id))ids.push(sendResult.key.id);if(ids.length>100)ids.splice(0,ids.length-100);saveSettings();}
             const confirmedRemoteJid = sendResult?.key?.remoteJid;
             if (confirmedRemoteJid && confirmedRemoteJid !== groupId) {
