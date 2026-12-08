@@ -1267,7 +1267,11 @@ try {
     warnZeroPostMembers,
     warnAllGroupMembers,
     warnInactiveMembers,
-    removeInactiveMembers
+    removeInactiveMembers,
+    updateAndRestart: async () => {
+      const result = await execFileAsync("git", ["pull", "--ff-only"], { cwd: process.cwd(), timeout: 120000 });
+      return result.stdout || "Git pull completed";
+    }
   });
   const phone = await chooseAccount();
   rl.close();
