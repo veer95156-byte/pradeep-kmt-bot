@@ -1083,8 +1083,12 @@ async function startBot(phone) {
         const feature = parts[0];
         const action = parts[1];
         if (["antilink", "welcome"].includes(feature)) {
+          // Only commands sent from the bot owner's own WhatsApp account are
+          // allowed to change group settings. Ignore everyone else's attempts
+          // silently so the bot does not join in or create command chatter.
+          if (!msg.key.fromMe) continue;
           if (!senderIsAdmin) {
-            await sock.sendMessage(jid, { text: "Only group admins can use this setting." });
+            await sock.sendMessage(jid, { text: "इस सेटिंग को बदलने के लिए बॉट अकाउंट का ग्रुप एडमिन होना ज़रूरी है।" });
             continue;
           }
           if (action && !["on", "off"].includes(action)) {
