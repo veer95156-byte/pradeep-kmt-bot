@@ -745,7 +745,19 @@ async function startBot(phone) {
           await sock.sendMessage(jid, { text: "❌ अभी कतार में " + photoPool.length + " फोटो हैं, लेकिन कोई नई अलग शायरी/जोक उपलब्ध नहीं है। पहले और रचनाएँ जोड़ें। आपकी फोटो सुरक्षित हैं।" });
           return;
         }
-        const groups = await sock.groupFetchAllParticipating();
+        photoPostingProgress.total = pairCount;
+        photoPostingProgress.remaining = pairCount;
+        photoPostingProgress.message = "फोटो की कतार मिल गई है; WhatsApp ग्रुप लोड हो रहे हैं…";
+        console.log("[Photo Posting] Queue ready:", { ownerKey, photos: pairCount, captions: available.length });
+        // Avoid leaving the tracker stuck forever if WhatsApp group metadata does not respond.
+        let groupFetchTimer;
+        let groups;
+        try {
+          groups = await Promise.race([
+            sock.groupFetchAllParticipating(),
+            new Promise((_, reject) => { groupFetchTimer = setTimeout(() => reject(new Error("WhatsApp से ग्रुप सूची 20 सेकंड में नहीं मिली। कनेक्शन जाँचकर दोबारा कोशिश करें।")), 20000); })
+          ]);
+        } finally { if (groupFetchTimer) clearTimeout(groupFetchTimer); }
         const selectedIds = [...new Set(Array.isArray(globalSettings.photoTargetGroupIds) ? globalSettings.photoTargetGroupIds : [])];
         if (!selectedIds.length) {
           await sock.sendMessage(jid, { text: "Dashboard में Photo Posting Groups चुनकर Save करें। अभी कोई ग्रुप चुना नहीं गया है; फोटो कतार में सुरक्षित हैं।" });
@@ -761,6 +773,8 @@ async function startBot(phone) {
         }
         const selectedGroups = selectedIds.map(id => [id, groups[id]]);
         const destinationNames = selectedGroups.map(([id, group]) => group.subject || id);
+        photoPostingProgress.message = "ग्रुप मिल गए हैं; फोटो फाइलें तैयार की जा रही हैं…";
+        console.log("[Photo Posting] Selected groups:", destinationNames);
         // Build the batch before reading prepared.length for live progress.
         const batch = photoPool.slice(0, pairCount);
         const chosen = available.slice(0, pairCount);
@@ -777,7 +791,8 @@ async function startBot(phone) {
         const totalDeliveries = prepared.length * selectedGroups.length;
         const initialGroupCounts = selectedGroups.map(([id, group]) => ({ id, name: group.subject || id, sent: prepared.reduce((n, item) => n + ((globalSettings.photoDeliveryProgress[item.filename] || []).includes(id) ? 1 : 0), 0), total: prepared.length }));
         const alreadySent = initialGroupCounts.reduce((n, group) => n + group.sent, 0);
-        photoPostingProgress = { status: "sending", startedAt: progressStartedAt, finishedAt: null, total: totalDeliveries, sent: alreadySent, remaining: Math.max(0, totalDeliveries - alreadySent), elapsedMs: Date.now() - progressStartedAt, etaMs: null, groups: initialGroupCounts, message: "फोटो चुने हुए ग्रुपों में भेजी जा रही हैं…" };
+        photoPostingProgress = { status: "sending", startedAt: progressStartedAt, finishedAt: null, total: totalDeliveries, sent: alreadySent, remaining: Math.max(0, totalDeliveries - alreadySent), elapsedMs: Date.now() - progressStartedAt, etaMs: null, groups: initialGroupCounts, message: "तैयारी पूरी; फोटो चुने हुए ग्रुपों में भेजी जा रही हैं…" };
+        console.log("[Photo Posting] Sending started:", { totalDeliveries, alreadySent, photos: prepared.length, groups: selectedGroups.length });
         console.log("STRICT dashboard photo destinations:", selectedGroups.map(([id, group]) => ({ id, name: group.subject || id })));
         for (const item of prepared) {
           const delivered = new Set(globalSettings.photoDeliveryProgress[item.filename] || []);
