@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans+Symbols+2&family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><title>PRADEEP KMT BOT</title><style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans+Symbols+2&family=Noto+Sans+Math&family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><title>PRADEEP KMT BOT</title><style>
 *{box-sizing:border-box}
-.group-name,#thankYouGroups .group-name,#photoTargetGroups .group-name{font-family:"Noto Sans Devanagari","Noto Sans Symbols 2","Noto Sans","Noto Color Emoji",sans-serif;font-weight:600;font-variant-ligatures:none;font-kerning:normal;line-height:1.5;letter-spacing:normal;unicode-bidi:plaintext}
+.group-name,#thankYouGroups .group-name,#photoTargetGroups .group-name{font-family:"Noto Sans Devanagari","Noto Sans Symbols 2","Noto Sans Math","Noto Sans","Noto Color Emoji",sans-serif;font-weight:600;font-variant-ligatures:none;font-kerning:normal;line-height:1.5;letter-spacing:normal;unicode-bidi:plaintext}
 #thankYouGroups .group-name,#photoTargetGroups .group-name{display:block;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:normal;text-align:center;font-size:12px;max-width:100%}
  :root{color-scheme:dark;--bg:#070b18;--panel:rgba(17,25,49,.82);--panel2:rgba(24,35,67,.8);--line:rgba(133,194,255,.22);--text:#edf4ff;--muted:#9aaaca;--cyan:#64dcff;--violet:#9a82ff;--green:#4ce0b0;--shadow:0 18px 45px #0006, inset 0 1px #ffffff12}
 html{scroll-behavior:smooth;scroll-padding-top:20px}body{margin:0;min-height:100vh;padding:18px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text);background:radial-gradient(ellipse at 8% 8%,#3c287655,transparent 32%),radial-gradient(ellipse at 90% 12%,#075c9b55,transparent 34%),radial-gradient(ellipse at 50% 100%,#1d286044,transparent 45%),#070b18;background-attachment:fixed;overflow-x:hidden}
@@ -140,6 +140,27 @@ button:hover{filter:brightness(1.12)}
  .stat{background:linear-gradient(145deg,#103c2b,#071a13)}
  #thankYouGroups .toggle,#photoTargetGroups .toggle{background:linear-gradient(145deg,#103b2b,#081a13);border-color:#caa34b55}
 }
+
+/* Premium, high-contrast switch controls */
+.toggle{gap:10px;color:#e8f4ec;font-weight:650}
+.toggle input[type=checkbox]{appearance:none;-webkit-appearance:none;position:relative;isolation:isolate;width:58px;height:32px;flex:0 0 58px;margin:0;padding:0;border:1px solid #b99445;background:linear-gradient(145deg,#283448,#101a2b);border-radius:999px;box-shadow:inset 0 2px 5px #0009,0 0 0 2px #d8b75b12,0 4px 12px #0005;cursor:pointer;transition:background .28s,border-color .28s,box-shadow .28s}
+.toggle input[type=checkbox]:before{content:"OFF";position:absolute;right:7px;top:50%;transform:translateY(-50%);font:800 8px/1 Inter,Arial,sans-serif;letter-spacing:.35px;color:#c2ccda;z-index:0}
+.toggle input[type=checkbox]:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#dce7ee 70%,#9eabb9);box-shadow:0 2px 6px #0009,inset 0 1px 2px #fff;transition:transform .28s cubic-bezier(.2,.8,.2,1),background .28s}
+.toggle input[type=checkbox]:checked{border-color:#f1ce75;background:linear-gradient(110deg,#087e55,#13b979 55%,#c29b35);box-shadow:inset 0 2px 5px #003b2a99,0 0 0 2px #d9b65320,0 0 17px #24d18b38,0 4px 12px #0005}
+.toggle input[type=checkbox]:checked:before{content:"ON";left:9px;right:auto;color:#f7ffdf}
+.toggle input[type=checkbox]:checked:after{transform:translateX(26px);background:radial-gradient(circle at 35% 30%,#fff,#fff4cf 72%,#d5b85d)}
+.toggle:has(input:checked){color:#b9f5d9}
+#thankYouGroups .toggle,#photoTargetGroups .toggle{position:relative;min-height:94px;padding:12px 8px 10px;background:linear-gradient(145deg,rgba(15,57,40,.94),rgba(5,25,18,.96));border:1px solid #c9a64e66;box-shadow:inset 0 1px #ffffff12,0 7px 18px #0004,0 0 14px #c49b3510;gap:9px}
+#thankYouGroups .toggle:has(input:checked),#photoTargetGroups .toggle:has(input:checked){border-color:#42d99b99;box-shadow:inset 0 1px #ffffff18,0 7px 18px #0004,0 0 18px #1acb8050}
+#thankYouGroups .group-name,#photoTargetGroups .group-name{font-family:"Noto Sans Devanagari","Noto Sans Symbols 2","Noto Sans Math","Noto Sans","Noto Color Emoji",sans-serif;font-size:13px;font-weight:650;color:#fff9e8;line-height:1.55;overflow-wrap:anywhere;word-break:normal;unicode-bidi:plaintext;text-shadow:0 1px 2px #0009}
+@media(max-width:720px){
+ .toggle input[type=checkbox]{width:56px;height:31px;flex-basis:56px}
+ .toggle input[type=checkbox]:after{width:23px;height:23px}
+ .toggle input[type=checkbox]:checked:after{transform:translateX(25px)}
+ #thankYouGroups .toggle,#photoTargetGroups .toggle{min-height:92px;padding:10px 6px}
+ #thankYouGroups .group-name,#photoTargetGroups .group-name{font-size:13px;line-height:1.5}
+}
+
 </style>
 </head><body>
 <section id="login" class="login-scene"><div class="login-cloud cloud-one"></div><div class="login-cloud cloud-two"></div><div class="login-card"><div class="login-heart">♥</div><div class="login-heading">Welcome Back</div><div class="login-subtitle">Login to continue your journey</div><div class="login-time"><strong id="loginClock">--:--:--</strong><span id="loginDateText">Loading date…</span></div><div class="login-girl" aria-hidden="true">👧🏻</div><div class="login-form-wrap"><div class="login-brand">✦ PRADEEP KMT BOT</div><form id="form"><div class="login-input"><span>♙</span><input id="pw" type="password" placeholder="Owner password" required autocomplete="current-password"></div><button type="submit">Login</button><p id="err" class="err"></p></form><p class="login-private">🔒 Private owner access only</p></div></div></section>
