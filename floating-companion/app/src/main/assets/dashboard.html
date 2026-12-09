@@ -1,0 +1,769 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans+Symbols+2&family=Noto+Sans+Math&family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><title>PRADEEP KMT BOT</title><style>
+*{box-sizing:border-box}
+.group-name,#thankYouGroups .group-name,#photoTargetGroups .group-name{font-family:"Noto Sans Devanagari","Noto Sans Symbols 2","Noto Sans Math","Noto Sans","Noto Color Emoji",sans-serif;font-weight:600;font-variant-ligatures:none;font-kerning:normal;line-height:1.5;letter-spacing:normal;unicode-bidi:plaintext}
+#thankYouGroups .group-name,#photoTargetGroups .group-name{display:block;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:normal;text-align:center;font-size:12px;max-width:100%}
+ :root{color-scheme:dark;--bg:#070b18;--panel:rgba(17,25,49,.82);--panel2:rgba(24,35,67,.8);--line:rgba(133,194,255,.22);--text:#edf4ff;--muted:#9aaaca;--cyan:#64dcff;--violet:#9a82ff;--green:#4ce0b0;--shadow:0 18px 45px #0006, inset 0 1px #ffffff12}
+html{scroll-behavior:smooth;scroll-padding-top:20px}body{margin:0;min-height:100vh;padding:18px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text);background:radial-gradient(ellipse at 8% 8%,#3c287655,transparent 32%),radial-gradient(ellipse at 90% 12%,#075c9b55,transparent 34%),radial-gradient(ellipse at 50% 100%,#1d286044,transparent 45%),#070b18;background-attachment:fixed;overflow-x:hidden}
+body:before,body:after{content:"";position:fixed;z-index:-1;pointer-events:none;width:60vw;height:2px;background:linear-gradient(90deg,transparent,#46cfff,#a56bff,#ff67c8,transparent);filter:drop-shadow(0 0 9px #36baff);opacity:.55;animation:neonFlow 18s linear infinite}body:before{top:25%;left:-15%;transform:rotate(-17deg)}body:after{bottom:20%;right:-15%;transform:rotate(-17deg);animation-delay:-9s}
+.hidden{display:none!important}.app-shell{width:min(100%,1580px);margin:auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;align-items:start}.glass,.sidebar,.glass-panel,.stat,#zero-section{background:linear-gradient(145deg,rgba(22,32,61,.91),rgba(9,16,36,.86));border:1px solid var(--line);box-shadow:var(--shadow),0 0 24px #348fff12;backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%)}
+.sidebar{position:sticky;top:18px;min-height:calc(100vh - 36px);padding:16px 12px;border-radius:23px;display:flex;flex-direction:column;gap:15px}.brand{display:flex;align-items:center;gap:9px;padding:3px 6px 10px;font-size:15px;font-weight:850;letter-spacing:1px}.brand-mark{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:white;background:linear-gradient(135deg,#16bce7,#7259e8);box-shadow:0 0 22px #39bfff66;font-size:18px}
+.profile-card{display:flex;align-items:center;gap:10px;padding:12px;border-radius:17px;background:#ffffff08;border:1px solid #ffffff12}.profile-avatar{width:45px;height:45px;display:grid;place-items:center;border-radius:50%;font-size:25px;background:linear-gradient(145deg,#183d6c,#4d367c);border:2px solid #8deaff;box-shadow:0 0 18px #4bbcff55}.profile-greeting{font-size:13px;font-weight:800}.profile-caption{font-size:9px;color:var(--muted);letter-spacing:1px;margin-top:4px}
+.nav{display:grid;gap:5px}.nav a{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:13px;color:#b9c7e3;text-decoration:none;font-size:12px;font-weight:650;border:1px solid transparent;transition:.2s}.nav a:hover,.nav a.active{color:#fff;background:linear-gradient(100deg,#155b85aa,#533b8e88);border-color:#73dfff55;box-shadow:0 0 18px #287bff25}.nav-icon{width:20px;text-align:center;font-size:17px;color:var(--cyan)}.sidebar-foot{margin-top:auto;padding:12px;border-radius:14px;background:#ffffff08;border:1px solid #ffffff12;font-size:11px}.sidebar-foot small{display:block;color:var(--muted);margin-top:4px}
+.main{min-width:0}.topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:2px 0 15px}.eyebrow{color:var(--cyan);font-size:9px;font-weight:850;letter-spacing:1.5px;text-transform:uppercase}.topbar h1{font-size:clamp(21px,2.5vw,31px);margin:5px 0;font-weight:800;letter-spacing:-.7px}.sub{margin:0 0 8px;color:var(--muted);font-size:12px}.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.time-widget{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:14px;background:#0d1a35;border:1px solid #74dfff55;box-shadow:0 0 18px #238bdf22}.time-widget strong{display:block;font-size:17px;color:#91eaff;font-variant-numeric:tabular-nums}.time-widget small{display:block;font-size:9px;color:#afc1df;margin-top:3px}.time-live-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:pulse 1.6s infinite}#status{display:inline-flex;padding:6px 10px;border-radius:30px;background:#103a3b;border:1px solid #3bcca577;color:#8dffda;font-size:10px}
+.welcome-hero{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;min-height:145px;padding:24px 28px;margin-bottom:13px;border-radius:22px;background:linear-gradient(110deg,#152d58,#183d68 58%,#42265f);border:1px solid #8bdfff55;box-shadow:0 8px 0 #080e20,0 17px 30px #0006,inset 0 1px #ffffff33}.welcome-hero:after{content:"";position:absolute;width:270px;height:270px;border:1px solid #8ceaff44;border-radius:50%;right:10%;top:-165px;box-shadow:0 0 0 28px #8ceaff09,0 0 0 60px #8ceaff07}.welcome-copy{position:relative;z-index:1}.welcome-copy h2{font-size:clamp(20px,2vw,27px);margin:8px 0}.welcome-copy p{font-size:11px;color:#c5d8f2;margin:0 0 13px}.hero-chip{display:inline-flex;padding:7px 11px;border-radius:30px;background:linear-gradient(100deg,#087eaa,#6246bd);font-size:10px;font-weight:750}.hero-character,.hero-plant{font-size:54px;filter:drop-shadow(0 8px 12px #0007);position:relative;z-index:1}
+.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0 0 12px}.stat{padding:12px 13px;min-height:80px;position:relative;overflow:hidden;border-radius:16px}.stat-label{font-size:10px;color:#a8bad9}.stat-value{font-size:22px;font-weight:800;margin:6px 0 2px;color:#f2f7ff;overflow-wrap:anywhere}.stat-note{font-size:9px;color:#67d9b6}.stat-icon{float:right;width:29px;height:29px;border-radius:10px;display:grid;place-items:center;background:#17456b;color:#80e8ff;font-size:15px}
+.content-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(290px,.85fr);gap:12px}.content-grid>div{min-width:0}.glass-panel{padding:15px;margin:0 0 12px;border-radius:18px;scroll-margin-top:12px}.section-title{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px}.section-title h2{font-size:14px;margin:0;font-weight:780}.section-title h3{font-size:11px;margin:0;font-weight:750}.muted{color:var(--muted);font-size:10px;line-height:1.5}p.muted{margin:6px 0 9px}.group,.member{padding:10px;border:1px solid #8fcfff22;border-radius:13px;margin:6px 0;background:#ffffff07;box-shadow:0 4px 12px #0002}.group:hover,.member:hover{background:#ffffff0d}.group-title{display:flex;align-items:center;gap:8px;min-width:0;margin-bottom:8px}.group-dp{width:29px;height:29px;flex:0 0 29px;display:inline-grid;place-items:center;border-radius:50%;font-size:12px;font-weight:850;color:white;background:linear-gradient(145deg,#13a9d5,#7655ce);border:2px solid #c8f5ff;box-shadow:0 0 12px #39bfff55}.group-name{display:inline-block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:750;color:#e8f6ff}.toggle{display:inline-flex;gap:7px;align-items:center;margin:5px 7px 4px 0;color:#d5e5fa;font-size:11px}.toggle input[type=checkbox]{appearance:none;-webkit-appearance:none;width:39px;height:22px;margin:0;border:0;border-radius:99px;background:#3b4865;position:relative;cursor:pointer;transition:.2s;flex:0 0 39px}.toggle input[type=checkbox]:after{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0006;transition:.2s}.toggle input[type=checkbox]:checked{background:linear-gradient(90deg,#16b8d8,#6e61ee)}.toggle input[type=checkbox]:checked:after{transform:translateX(17px)}.toggle:has(input:checked){color:#a9f2ff}
+#thankYouGroups,#photoTargetGroups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}#thankYouGroups .toggle,#photoTargetGroups .toggle{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:83px;padding:9px 6px;margin:0;border-radius:16px;background:#ffffff08;border:1px solid #8fcfff2c;box-shadow:0 5px 12px #0002}#thankYouGroups .group-dp,#photoTargetGroups .group-dp{display:none}#thankYouGroups .group-name,#photoTargetGroups .group-name{max-width:100%;font-size:10px;text-align:center}
+input,select,textarea{padding:9px 11px;border:1px solid #83cfff44;border-radius:11px;background:#0a1730;color:#eef7ff;font:inherit;font-size:11px;max-width:100%;outline:none}input::placeholder{color:#8298b8}select option{background:#101a34;color:#fff}input:focus,select:focus{border-color:#6cdbff;box-shadow:0 0 0 3px #3bbdff20}button{padding:9px 12px;border:1px solid #8edfff66;border-radius:11px;background:linear-gradient(110deg,#087eae,#5547bd);color:#fff;font-weight:750;font-size:10px;margin:3px 3px 3px 0;box-shadow:0 4px 12px #0003;cursor:pointer;transition:.18s}button:hover{filter:brightness(1.12);transform:translateY(-1px)}button:active{transform:scale(.98)}button.alt{background:#172440;color:#cbeaff;border-color:#7dcfff33}button:disabled{opacity:.45;cursor:not-allowed;transform:none}.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.member{display:flex;gap:8px;align-items:center;justify-content:space-between}.member label{display:flex;gap:9px;align-items:center;min-width:0}.member small{display:block;color:#9bacc9;margin-top:3px;font-size:9px}.member input{width:16px;height:16px;accent-color:#35c8ee}.err{color:#ff9bb4;font-size:10px}.progress-line{height:7px;border-radius:20px;background:#ffffff16;overflow:hidden;margin:9px 0 6px}.progress-line span{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#25c7ef,#9d6bff);box-shadow:0 0 12px #43baff;transition:width .4s}.quick-list{display:grid;gap:7px}.quick-item{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#b9cce8;font-size:10px}.quick-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}#zero-section{padding:15px;border-radius:18px;margin-bottom:12px;scroll-margin-top:12px}.member-tool{background:linear-gradient(145deg,#111d3aee,#0a142cee);border:1px solid var(--line);box-shadow:var(--shadow);backdrop-filter:blur(22px);padding:15px;border-radius:18px;margin-bottom:12px;scroll-margin-top:12px}
+.login-scene{min-height:calc(100vh - 36px);display:grid;place-items:center;position:relative;overflow:hidden;border-radius:25px;background:radial-gradient(ellipse at 50% 42%,#17366f,#080d20 62%,#050711)}.login-card{width:min(100%,390px);padding:28px;border-radius:26px;text-align:center;background:linear-gradient(145deg,#1a2549f2,#0b122af2);border:1px solid #8ce6ff77;box-shadow:0 12px 0 #060a18,0 25px 55px #000a,0 0 32px #398cff33,inset 0 1px #fff3;backdrop-filter:blur(24px)}.login-heart{font-size:24px;color:#ff70ce;text-shadow:0 0 16px #ff55c8}.login-heading{font-size:29px;font-weight:850;margin:7px 0;color:#f4f8ff;text-shadow:0 0 18px #6e8fff66}.login-subtitle,.login-private{color:#aebfdd;font-size:11px}.login-time{display:flex;flex-direction:column;gap:3px;width:max-content;max-width:100%;margin:14px auto;padding:9px 20px;border-radius:14px;background:#101d3c;border:1px solid #77dcff55}.login-time strong{font-size:21px;color:#8feaff;font-variant-numeric:tabular-nums}.login-time span{font-size:10px;color:#b6c8e4}.login-girl{font-size:68px;margin:8px auto 12px;filter:drop-shadow(0 9px 12px #0008)}.login-form-wrap{padding:15px;border-radius:18px;background:#0a1730;border:1px solid #7ddfff33}.login-brand{font-size:10px;letter-spacing:1.4px;color:#9deaff;margin-bottom:12px}.login-input{display:flex;align-items:center;gap:9px;padding:5px 9px;margin-bottom:10px;border:1px solid #70dfff44;border-radius:12px;background:#071329}.login-input input{width:100%;border:0;background:transparent;box-shadow:none}.login-input>span{color:#8eeaff}#form button{width:100%;padding:12px;font-size:12px}.login-cloud{position:absolute;width:150px;height:150px;border-radius:50%;border:1px solid #81dfff33;box-shadow:0 0 0 22px #8beaff08,0 0 0 48px #8beaff05;animation:float 14s ease-in-out infinite}.cloud-one{top:8%;right:8%}.cloud-two{bottom:7%;left:8%;animation-delay:-7s}
+@keyframes neonFlow{0%,100%{opacity:.25;filter:drop-shadow(0 0 5px #36baff)}50%{opacity:.85;filter:drop-shadow(0 0 14px #ff5bd6)}}@keyframes pulse{50%{opacity:.4;transform:scale(.75)}}@keyframes float{50%{transform:translate(20px,-15px)}}
+@media(max-width:1100px){.content-grid{grid-template-columns:1fr}.sidebar{min-height:auto}.app-shell{grid-template-columns:190px minmax(0,1fr)}}
+@media(max-width:720px){body{padding:8px}.app-shell{grid-template-columns:1fr;gap:10px}.sidebar{position:relative;top:auto;min-height:0;padding:10px}.profile-card{padding:8px}.nav{display:flex;overflow-x:auto;padding-bottom:3px}.nav a{white-space:nowrap;padding:9px}.sidebar-foot{display:none}.topbar{align-items:flex-start;flex-direction:column}.top-actions{width:100%;justify-content:space-between}.welcome-hero{min-height:120px;padding:18px}.hero-character,.hero-plant{font-size:39px}.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.content-grid{grid-template-columns:1fr}.glass-panel{padding:12px}#thankYouGroups,#photoTargetGroups{grid-template-columns:repeat(3,minmax(0,1fr))}.login-scene{min-height:calc(100vh - 16px)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* Mobile-app layout: compact header, touch-first controls, fixed bottom navigation */
+@media(max-width:720px){
+ html{scroll-padding-top:12px;scroll-behavior:smooth}
+ body{padding:0 0 calc(76px + env(safe-area-inset-bottom));min-height:100dvh;background-attachment:scroll}
+ .app-shell{display:block;width:100%;padding:10px 11px 18px}
+ .sidebar{position:fixed;z-index:50;left:0;right:0;bottom:0;top:auto;width:100%;min-height:0;height:auto;padding:7px 8px calc(7px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;border:1px solid #7bdfff44;border-bottom:0;background:rgba(7,14,33,.94);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 -10px 30px #0008;display:block}
+ .sidebar .profile-card,.sidebar .sidebar-foot{display:none}
+ .nav{display:flex;gap:5px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;align-items:stretch;padding:0 1px}
+ .nav::-webkit-scrollbar{display:none}
+ .nav a{flex:0 0 auto;min-width:62px;max-width:86px;min-height:51px;padding:6px 8px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;border-radius:12px;font-size:9px;line-height:1.1;text-align:center;white-space:normal}
+ .nav-icon{width:auto;font-size:17px;line-height:1.1}
+ .main{width:100%;min-width:0}
+ .topbar{margin:2px 0 10px;gap:8px}
+ .topbar h1{font-size:21px;line-height:1.2}
+ .sub{font-size:10px}
+ .top-actions{display:grid;grid-template-columns:1fr auto auto;gap:6px;width:100%;align-items:center}
+ .time-widget{padding:7px 9px;min-width:0}
+ .time-widget strong{font-size:15px}
+ .time-widget small{font-size:8px}
+ .top-actions button{margin:0;padding:9px 10px;min-height:38px}
+ .welcome-hero{min-height:108px;padding:15px 16px;border-radius:18px;margin-bottom:10px}
+ .welcome-copy h2{font-size:18px;margin:6px 0}
+ .welcome-copy p{font-size:10px;max-width:220px;line-height:1.4}
+ .hero-character,.hero-plant{font-size:32px}
+ .hero-plant{display:none}
+ .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:9px}
+ .stat{min-height:69px;padding:9px 10px;border-radius:14px}
+ .stat-value{font-size:19px;margin:4px 0 1px}
+ .stat-label{font-size:9px}
+ .stat-note{font-size:8px}
+ .content-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+ .glass-panel,#zero-section,.member-tool{padding:12px;margin-bottom:9px;border-radius:15px}
+ .section-title{align-items:flex-start;flex-wrap:wrap;margin-bottom:8px}
+ .section-title h2{font-size:13px}
+ .muted{font-size:9px}
+ input,select,textarea{font-size:14px;min-height:42px;width:auto}
+ select{width:100%;margin:5px 0}
+ button{font-size:11px;min-height:40px;padding:10px 12px;border-radius:12px;touch-action:manipulation}
+ .toggle{min-height:38px;font-size:11px;margin:4px 8px 4px 0}
+ .toggle input[type=checkbox]{width:43px;height:25px;flex-basis:43px}
+ .toggle input[type=checkbox]:after{width:19px;height:19px}
+ .toggle input[type=checkbox]:checked:after{transform:translateX(18px)}
+ #thankYouGroups,#photoTargetGroups{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ #thankYouGroups .toggle,#photoTargetGroups .toggle{min-height:76px;padding:7px 4px;gap:7px;border-radius:13px}
+ #thankYouGroups .group-name,#photoTargetGroups .group-name{font-size:12px;white-space:normal;overflow-wrap:anywhere;line-height:1.5}
+ .row{gap:6px}
+ .row>div{display:flex;flex-wrap:wrap;gap:5px}
+ .row button{margin:0}
+ .member{padding:9px;margin:5px 0}
+ .login-scene{min-height:100dvh;height:auto;padding:18px 14px;border-radius:0}
+ .login-card{width:min(100%,390px);padding:22px 17px;border-radius:23px}
+ .login-heading{font-size:27px}
+ .login-girl{font-size:58px;margin:7px auto 10px}
+ .login-form-wrap{padding:12px}
+ .login-input{min-height:48px}
+ .login-input input{font-size:16px;min-height:36px}
+ #form button{min-height:48px;font-size:14px}
+ .login-cloud{width:90px;height:90px}
+}
+@media(max-width:380px){
+ .app-shell{padding-left:8px;padding-right:8px}
+ .top-actions{grid-template-columns:1fr auto}
+ .top-actions #logout{grid-column:2}
+ .top-actions #refresh{grid-column:2}
+ .hero-character{font-size:28px}
+ #thankYouGroups,#photoTargetGroups{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .nav a{min-width:57px;padding:6px}
+}
+@media(hover:none){button:hover,.nav a:hover{transform:none;filter:none}}
+.owner-banner{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:clamp(14px,3vw,34px);min-height:168px;padding:22px clamp(16px,3vw,34px);margin:0 0 13px;border-radius:24px;background:radial-gradient(ellipse at 12% 50%,#b7822633,transparent 34%),linear-gradient(120deg,#070d19 0%,#101b2d 52%,#07111e 100%);border:1px solid #d7a943aa;box-shadow:0 10px 28px #0008,inset 0 1px #fff2,inset 0 0 32px #d49a2918}.owner-banner:before,.owner-banner:after{content:"";position:absolute;z-index:-1;pointer-events:none;border:1px solid #e8bd5b55;border-radius:50%;width:210px;height:210px;left:-90px;top:-90px;box-shadow:0 0 0 12px #d9a9430b,0 0 0 26px #d9a94308}.owner-banner:after{left:auto;top:auto;right:-110px;bottom:-160px;width:270px;height:270px}.owner-emblem{position:relative;flex:0 0 clamp(82px,17vw,142px);width:clamp(82px,17vw,142px);height:clamp(82px,17vw,142px);display:grid;place-items:center;border:2px solid #d7aa48;border-radius:50%;background:radial-gradient(circle,#26354a,#080e18 70%);box-shadow:0 0 0 6px #d7aa481c,0 0 25px #d7aa4838;color:#f2c45c;font-family:Georgia,serif;font-size:clamp(28px,6vw,48px);font-weight:800}.owner-emblem small{position:absolute;top:-13px;font:18px sans-serif;color:#ffd66c;text-shadow:0 0 10px #e6b54d}.owner-details{position:relative;z-index:1;min-width:0}.owner-kicker{font-size:clamp(8px,1.4vw,11px);font-weight:850;letter-spacing:2px;color:#73e5ff;margin-bottom:10px}.owner-details h2{margin:0 0 13px;font-size:clamp(19px,3.5vw,31px);line-height:1.12;letter-spacing:-.6px;color:#f5f7fc}.owner-details h2 strong{color:#efc45d}.owner-phone{display:inline-flex;align-items:center;gap:9px;padding:8px 13px;border:1px solid #e6b84d;border-radius:30px;background:#080f1de8;color:#fff;text-decoration:none;font-size:clamp(14px,2.4vw,20px);font-weight:850;letter-spacing:.3px;box-shadow:0 0 16px #d9a94320}.owner-phone span{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#19b86b;color:#fff;font-size:15px}.owner-role{display:inline-flex;margin-top:11px;padding:7px 12px;border-radius:30px;background:linear-gradient(100deg,#f3c85e,#b77a19);color:#111827;font-size:10px;font-weight:900;letter-spacing:.4px}.owner-shine{position:absolute;z-index:-1;inset:0;background:linear-gradient(115deg,transparent 30%,#ffffff08 48%,transparent 62%);pointer-events:none}@media(max-width:420px){.owner-banner{gap:13px;padding:18px 13px;min-height:145px}.owner-emblem{flex-basis:76px;width:76px;height:76px}.owner-kicker{letter-spacing:1px}.owner-details h2{font-size:18px}.owner-phone{font-size:13px;padding:7px 9px}}
+/* Unified premium mobile-app visual system */
+:root{--bg:#050d0a;--panel:rgba(7,31,23,.94);--panel2:rgba(10,48,34,.9);--line:rgba(221,181,83,.42);--text:#f4f7ed;--muted:#b3c7b8;--cyan:#80e6c0;--violet:#d7ad50;--green:#42d98a;--shadow:0 12px 30px #0008,inset 0 1px #ffffff12}
+body{background:radial-gradient(ellipse at 12% 0%,#0b754a55,transparent 35%),radial-gradient(ellipse at 90% 20%,#a8792440,transparent 30%),linear-gradient(145deg,#030907,#071b13 55%,#06100c);color:var(--text)}
+body:before,body:after{background:linear-gradient(90deg,transparent,#34d399,#e2b653,transparent);filter:drop-shadow(0 0 8px #39d99b)}
+.glass,.sidebar,.glass-panel,.stat,#zero-section,.member-tool{background:linear-gradient(145deg,rgba(10,48,34,.94),rgba(5,20,15,.96));border:1px solid rgba(215,174,78,.34);box-shadow:0 10px 26px #0007,inset 0 1px #ffffff12,0 0 18px #0c9a5a12}
+.sidebar{border-color:#c99b3d66}
+.brand-mark,.stat-icon{background:linear-gradient(145deg,#176d48,#b1842e);color:#fff4c8;box-shadow:0 0 18px #d5aa4430}
+.nav a{color:#c4d8ca}.nav a:hover,.nav a.active{background:linear-gradient(110deg,#0c7048aa,#9a712e66);border-color:#d8b65d88;color:#fff6d9;box-shadow:0 0 16px #d2a84722}
+.eyebrow,.nav-icon{color:#78e6b6}
+#status{background:#0b3e2c;border-color:#36c98299;color:#9bffd0}
+.time-widget{background:linear-gradient(120deg,#08291e,#101e17);border-color:#d5ad4d88;box-shadow:0 0 16px #c99d3420}
+.time-widget strong{color:#f0cf75}
+.owner-banner{background:radial-gradient(ellipse at 12% 50%,#d1a43a2c,transparent 34%),linear-gradient(120deg,#03110b,#0c3c29 54%,#07160f);border-color:#d7aa48;box-shadow:0 10px 28px #0008,inset 0 1px #fff2,0 0 24px #d5a33a22}
+.owner-kicker{color:#80eac0}.owner-details h2 strong{color:#f2ca67}
+.welcome-hero{background:linear-gradient(110deg,#0c3c2b,#174b35 58%,#5a421c);border-color:#d5b45e88}
+.stat{border-color:#c69d4c55}.stat-value{color:#fff4d5}.stat-note{color:#80e4b4}
+.glass-panel,.member-tool,#zero-section{position:relative;overflow:hidden;border-radius:20px}
+.glass-panel:before,.member-tool:before,#zero-section:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,#d7b45d,#54d99a,transparent);opacity:.7;pointer-events:none}
+.section-title h2{color:#f8efd5}.section-title h3{color:#e6c66f}
+.group,.member{background:linear-gradient(135deg,#103c2b99,#071a13cc);border-color:#d4ad4a44;border-radius:15px}
+.group-dp{background:linear-gradient(145deg,#138b59,#ad812b);border-color:#e5c66f;box-shadow:0 0 12px #b98a3444}
+.group-name{color:#f2f5e8}
+.toggle input[type=checkbox]:checked{background:linear-gradient(90deg,#18b96b,#d1a23e)}
+.toggle:has(input:checked){color:#a6f5c8}
+input,select,textarea{background:#061a12;border-color:#c7a34c66;color:#f8f5e9}
+input:focus,select:focus{border-color:#59e2a0;box-shadow:0 0 0 3px #2ac87922}
+button{background:linear-gradient(110deg,#087a4c,#a67a27);border-color:#e3c46c88;color:#fffdf2;box-shadow:0 5px 14px #0004}
+button.alt{background:linear-gradient(110deg,#102e22,#172b20);border-color:#c8a44d66;color:#f1dfaa}
+button:hover{filter:brightness(1.12)}
+.progress-line{background:#ffffff1a}.progress-line span{background:linear-gradient(90deg,#22c879,#e2b653);box-shadow:0 0 12px #2fd080}
+.quick-dot{background:#4ee08c;box-shadow:0 0 8px #4ee08c}
+.login-scene{background:radial-gradient(ellipse at 50% 42%,#145b3c,#080f0b 62%,#030806)}
+.login-card{background:linear-gradient(145deg,#103b2bf2,#07160ff2);border-color:#d8b65d88}
+.login-time{background:#09271c;border-color:#d3ad5688}.login-time strong{color:#f2d37c}
+.login-form-wrap{background:#061b12;border-color:#58d99b55}
+@media(max-width:720px){
+ body{background:radial-gradient(ellipse at 15% 0%,#0b754a44,transparent 35%),linear-gradient(160deg,#030907,#071b13 60%,#06100c);background-attachment:scroll}
+ .sidebar{background:rgba(3,15,10,.96);border-color:#c7a14d88;box-shadow:0 -10px 30px #0009}
+ .nav a{color:#c3d6c9}.nav a.active{background:linear-gradient(145deg,#b88a31,#0b6b43);border-color:#f0d17a;color:#fff}
+ .top-actions{grid-template-columns:minmax(0,1fr) auto auto}
+ .top-actions button{font-size:10px;padding:8px 9px}
+ .owner-banner{min-height:140px;padding:17px 13px;border-radius:19px;gap:12px}
+ .owner-emblem{box-shadow:0 0 0 4px #d7aa481c,0 0 18px #d7aa4838}
+ .glass-panel,.member-tool,#zero-section{border-radius:17px;padding:13px}
+ .section-title{align-items:center}
+ .stat{background:linear-gradient(145deg,#103c2b,#071a13)}
+ #thankYouGroups .toggle,#photoTargetGroups .toggle{background:linear-gradient(145deg,#103b2b,#081a13);border-color:#caa34b55}
+}
+
+/* Premium, high-contrast switch controls */
+.toggle{gap:10px;color:#e8f4ec;font-weight:650}
+.toggle input[type=checkbox]{appearance:none;-webkit-appearance:none;position:relative;isolation:isolate;width:58px;height:32px;flex:0 0 58px;margin:0;padding:0;border:1px solid #b99445;background:linear-gradient(145deg,#283448,#101a2b);border-radius:999px;box-shadow:inset 0 2px 5px #0009,0 0 0 2px #d8b75b12,0 4px 12px #0005;cursor:pointer;transition:background .28s,border-color .28s,box-shadow .28s}
+.toggle input[type=checkbox]:before{content:"OFF";position:absolute;right:7px;top:50%;transform:translateY(-50%);font:800 8px/1 Inter,Arial,sans-serif;letter-spacing:.35px;color:#c2ccda;z-index:0}
+.toggle input[type=checkbox]:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#dce7ee 70%,#9eabb9);box-shadow:0 2px 6px #0009,inset 0 1px 2px #fff;transition:transform .28s cubic-bezier(.2,.8,.2,1),background .28s}
+.toggle input[type=checkbox]:checked{border-color:#f1ce75;background:linear-gradient(110deg,#087e55,#13b979 55%,#c29b35);box-shadow:inset 0 2px 5px #003b2a99,0 0 0 2px #d9b65320,0 0 17px #24d18b38,0 4px 12px #0005}
+.toggle input[type=checkbox]:checked:before{content:"ON";left:9px;right:auto;color:#f7ffdf}
+.toggle input[type=checkbox]:checked:after{transform:translateX(26px);background:radial-gradient(circle at 35% 30%,#fff,#fff4cf 72%,#d5b85d)}
+.toggle:has(input:checked){color:#b9f5d9}
+#thankYouGroups .toggle,#photoTargetGroups .toggle{position:relative;min-height:94px;padding:12px 8px 10px;background:linear-gradient(145deg,rgba(15,57,40,.94),rgba(5,25,18,.96));border:1px solid #c9a64e66;box-shadow:inset 0 1px #ffffff12,0 7px 18px #0004,0 0 14px #c49b3510;gap:9px}
+#thankYouGroups .toggle:has(input:checked),#photoTargetGroups .toggle:has(input:checked){border-color:#42d99b99;box-shadow:inset 0 1px #ffffff18,0 7px 18px #0004,0 0 18px #1acb8050}
+#thankYouGroups .group-name,#photoTargetGroups .group-name{font-family:"Noto Sans Devanagari","Noto Sans Symbols 2","Noto Sans Math","Noto Sans","Noto Color Emoji",sans-serif;font-size:13px;font-weight:650;color:#fff9e8;line-height:1.55;overflow-wrap:anywhere;word-break:normal;unicode-bidi:plaintext;text-shadow:0 1px 2px #0009}
+@media(max-width:720px){
+ .toggle input[type=checkbox]{width:56px;height:31px;flex-basis:56px}
+ .toggle input[type=checkbox]:after{width:23px;height:23px}
+ .toggle input[type=checkbox]:checked:after{transform:translateX(25px)}
+ #thankYouGroups .toggle,#photoTargetGroups .toggle{min-height:92px;padding:10px 6px}
+ #thankYouGroups .group-name,#photoTargetGroups .group-name{font-size:13px;line-height:1.5}
+}
+
+
+/* Ultra-compact one-tap premium switches and action buttons */
+button{padding:5px 8px;font-size:9px;border-radius:8px;min-height:27px;box-shadow:0 2px 6px #0003}
+.toggle{gap:5px;margin:3px 5px 3px 0;font-size:9px;min-height:0}
+.toggle input[type=checkbox]{width:27px;height:15px;flex:0 0 27px;border-radius:99px}
+.toggle input[type=checkbox]:after{width:11px;height:11px;left:2px;top:2px}
+.toggle input[type=checkbox]:checked:after{transform:translateX(12px)}
+#thankYouGroups .toggle,#photoTargetGroups .toggle{min-height:54px;padding:6px 4px;gap:5px;border-radius:11px}
+@media(max-width:720px){
+ button{padding:5px 7px;font-size:9px;min-height:28px;border-radius:8px}
+ .toggle{gap:4px;font-size:9px}
+ .toggle input[type=checkbox]{width:27px;height:15px;flex-basis:27px}
+ .toggle input[type=checkbox]:after{width:11px;height:11px;left:2px;top:2px}
+ .toggle input[type=checkbox]:checked:after{transform:translateX(12px)}
+ #thankYouGroups .toggle,#photoTargetGroups .toggle{min-height:52px;padding:5px 3px}
+}
+
+/* Single premium LED dot controls: green = ON, red = OFF */
+.toggle input[type="checkbox"]{
+  appearance:none!important;-webkit-appearance:none!important;
+  width:13px!important;height:13px!important;min-width:13px!important;min-height:13px!important;
+  flex:0 0 13px!important;margin:0 2px!important;padding:0!important;
+  border:1px solid #ff7777!important;border-radius:50%!important;
+  background:radial-gradient(circle at 35% 30%,#ffb0b0,#f04444 58%,#9d1717)!important;
+  box-shadow:0 0 7px #ff3b3b99,0 0 13px #ff303044!important;
+  cursor:pointer;transition:background .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+.toggle input[type="checkbox"]::after{content:none!important;display:none!important}
+.toggle input[type="checkbox"]:checked{
+  border-color:#72ffad!important;
+  background:radial-gradient(circle at 35% 30%,#c6ffd9,#22e879 58%,#07883c)!important;
+  box-shadow:0 0 8px #28f58c,0 0 16px #20e87866!important;
+}
+.toggle input[type="checkbox"]:disabled{opacity:.45;cursor:wait}
+.toggle:has(input[type="checkbox"]:checked){color:#c9ffe0}
+.toggle:has(input[type="checkbox"]:not(:checked)){color:#ffd0d0}
+#thankYouGroups .toggle,#photoTargetGroups .toggle{flex-direction:row!important;min-height:48px!important;justify-content:flex-start!important;gap:8px!important}
+#thankYouGroups .group-name,#photoTargetGroups .group-name{text-align:left!important}
+@media(max-width:720px){
+ .toggle input[type="checkbox"]{width:13px!important;height:13px!important;min-width:13px!important;min-height:13px!important;flex-basis:13px!important}
+ #thankYouGroups .toggle,#photoTargetGroups .toggle{min-height:54px!important;padding:7px!important}
+}
+
+
+/* Keep long WhatsApp group names wrapped without covering the LED toggle */
+#thankYouGroups .toggle,#photoTargetGroups .toggle{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  box-sizing:border-box!important;overflow:hidden!important;
+}
+#thankYouGroups .toggle input[type="checkbox"],#photoTargetGroups .toggle input[type="checkbox"]{
+  order:0!important;flex:0 0 13px!important;width:13px!important;height:13px!important;
+  margin:0 7px 0 2px!important;
+}
+#thankYouGroups .toggle .group-dp,#photoTargetGroups .toggle .group-dp{
+  order:1!important;flex:0 0 27px!important;width:27px!important;height:27px!important;
+  margin:0 7px 0 0!important;
+}
+#thankYouGroups .toggle .group-name,#photoTargetGroups .toggle .group-name{
+  order:2!important;display:block!important;flex:1 1 0%!important;
+  min-width:0!important;max-width:100%!important;width:0!important;
+  white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;
+  text-overflow:clip!important;line-height:1.25!important;text-align:left!important;
+}
+@media(max-width:720px){
+ #thankYouGroups .toggle,#photoTargetGroups .toggle{min-height:52px!important;padding:7px 8px!important;gap:0!important}
+ #thankYouGroups .toggle .group-name,#photoTargetGroups .toggle .group-name{font-size:12px!important}
+}
+
+
+/* Single blinking LED control: green=enabled, red=disabled; no ON/OFF text */
+.toggle{display:inline-flex;align-items:center;gap:8px}
+.toggle input[type=checkbox]{
+ appearance:none!important;-webkit-appearance:none!important;
+ width:13px!important;height:13px!important;min-width:13px!important;min-height:13px!important;
+ flex:0 0 13px!important;padding:0!important;margin:0 2px 0 0!important;
+ border:0!important;border-radius:50%!important;background:#e53945!important;
+ box-shadow:0 0 5px #ff344b,0 0 11px #ff344b88!important;
+ cursor:pointer;position:relative;transition:background .18s,box-shadow .18s!important;
+ animation:ledRedBlink 1.15s ease-in-out infinite!important;
+}
+.toggle input[type=checkbox]::after{display:none!important;content:none!important}
+.toggle input[type=checkbox]:checked{
+ background:#20ed79!important;
+ box-shadow:0 0 5px #20ed79,0 0 12px #20ed79,0 0 20px #20ed7966!important;
+ animation:ledGreenBlink 1.15s ease-in-out infinite!important;
+}
+.toggle input[type=checkbox]:disabled{opacity:.55;cursor:wait}
+#thankYouGroups .toggle,#photoTargetGroups .toggle{
+ display:flex!important;flex-direction:row!important;align-items:center!important;
+ justify-content:flex-start!important;gap:7px!important;
+ width:100%!important;min-width:0!important;min-height:48px!important;
+ padding:8px!important;overflow:hidden!important;text-align:left!important;
+}
+#thankYouGroups .toggle input[type=checkbox],#photoTargetGroups .toggle input[type=checkbox]{
+ order:0!important;flex:0 0 13px!important;margin:0!important
+}
+#thankYouGroups .toggle .group-dp,#photoTargetGroups .toggle .group-dp{
+ display:inline-grid!important;order:1!important;flex:0 0 25px!important;
+ width:25px!important;height:25px!important;margin:0!important
+}
+#thankYouGroups .toggle .group-name,#photoTargetGroups .toggle .group-name{
+ order:2!important;display:block!important;flex:1 1 0!important;
+ width:0!important;min-width:0!important;max-width:100%!important;
+ white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
+ overflow-wrap:anywhere!important;word-break:normal!important;text-align:left!important;
+ font-size:11px!important;line-height:1.3!important
+}
+@keyframes ledGreenBlink{0%,100%{opacity:1;filter:brightness(1.15)}50%{opacity:.58;filter:brightness(.78)}}
+@keyframes ledRedBlink{0%,100%{opacity:1;filter:brightness(1.12)}50%{opacity:.58;filter:brightness(.78)}}
+@media(prefers-reduced-motion:reduce){.toggle input[type=checkbox]{animation:none!important}}
+
+
+/* Final compact LED-only controls and compact group labels */
+.toggle input[type="checkbox"]{
+ width:10px!important;height:10px!important;min-width:10px!important;min-height:10px!important;
+ flex:0 0 10px!important;margin:0 2px 0 0!important;
+}
+.toggle input[type="checkbox"]::before,
+.toggle input[type="checkbox"]::after{content:none!important;display:none!important}
+.toggle input[type="checkbox"]:checked::before,
+.toggle input[type="checkbox"]:checked::after{content:none!important;display:none!important}
+.toggle:before,.toggle:after{content:none!important}
+#thankYouGroups .toggle,#photoTargetGroups .toggle{
+ gap:5px!important;min-height:38px!important;padding:5px 6px!important;
+ align-items:center!important;
+}
+#thankYouGroups .toggle input[type="checkbox"],#photoTargetGroups .toggle input[type="checkbox"]{
+ width:10px!important;height:10px!important;min-width:10px!important;min-height:10px!important;
+ flex:0 0 10px!important;margin:0 4px 0 0!important;
+}
+#thankYouGroups .toggle .group-dp,#photoTargetGroups .toggle .group-dp{
+ width:20px!important;height:20px!important;flex:0 0 20px!important;margin-right:5px!important;
+}
+#thankYouGroups .toggle .group-name,#photoTargetGroups .toggle .group-name{
+ font-size:9px!important;font-weight:500!important;line-height:1.15!important;
+ letter-spacing:0!important;overflow-wrap:anywhere!important;word-break:break-word!important;
+ min-width:0!important;max-width:100%!important;
+}
+@media(max-width:720px){
+ #thankYouGroups .toggle,#photoTargetGroups .toggle{min-height:36px!important;padding:4px 5px!important}
+ #thankYouGroups .toggle .group-name,#photoTargetGroups .toggle .group-name{font-size:9px!important}
+}
+
+.live-counts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 18px}
+.live-count-card{min-width:0;padding:13px 15px;border:1px solid rgba(212,175,55,.58);border-radius:16px;background:rgba(255,255,255,.055);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:flex;flex-direction:column;gap:5px}
+.live-count-card{align-items:center;justify-content:center;min-height:66px;padding:10px}
+.live-count-card strong{font-size:32px;line-height:1.1;color:#65ffb5;font-weight:900;font-variant-numeric:tabular-nums;text-shadow:0 0 5px rgba(40,255,160,.95),0 0 12px rgba(40,255,160,.85),0 0 24px rgba(40,255,160,.65);animation:neonCountPulse 1.15s ease-in-out infinite alternate}
+@keyframes neonCountPulse{from{opacity:.72;text-shadow:0 0 3px rgba(40,255,160,.75),0 0 8px rgba(40,255,160,.65),0 0 14px rgba(40,255,160,.45)}to{opacity:1;text-shadow:0 0 7px rgba(40,255,160,1),0 0 16px rgba(40,255,160,.95),0 0 30px rgba(40,255,160,.8)}}
+@media(max-width:480px){.live-counts{gap:8px}.live-count-card{padding:11px 12px}.live-count-card strong{font-size:24px}}
+.live-count-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0 16px}
+.live-count-actions button{width:100%;min-height:43px;padding:9px 8px;font-size:12px;white-space:normal;border:1px solid rgba(65,255,170,.72)!important;color:#d9ffeb!important;background:rgba(0,45,30,.38)!important;box-shadow:0 0 7px rgba(45,255,155,.28),inset 0 0 9px rgba(45,255,155,.08);animation:neonActionPulse 1.35s ease-in-out infinite alternate}
+.live-count-actions #postPhotosNow{background:linear-gradient(120deg,rgba(0,120,75,.8),rgba(126,98,20,.7))!important;color:#fff8dc!important}
+.live-count-actions #stopPhotos{border-color:rgba(255,90,100,.8)!important;color:#ff9b9f!important;box-shadow:0 0 8px rgba(255,70,90,.35)}
+@keyframes neonActionPulse{from{filter:brightness(.82);box-shadow:0 0 4px rgba(65,255,170,.25),inset 0 0 5px rgba(65,255,170,.05)}to{filter:brightness(1.16);box-shadow:0 0 12px rgba(65,255,170,.62),inset 0 0 10px rgba(65,255,170,.14)}}
+@media(prefers-reduced-motion:reduce){.live-count-actions button{animation:none}}
+</style>
+</head><body>
+<section id="login" class="login-scene"><div class="login-cloud cloud-one"></div><div class="login-cloud cloud-two"></div><div class="login-card"><div class="login-logo" aria-hidden="true"><span>P</span><i>K</i></div><div class="login-heading">Welcome Back</div><div class="login-subtitle">Sign in to continue</div><div class="login-form-wrap"><div class="login-brand">PRADEEP KMT BOT · OWNER ACCESS</div><form id="form"><label class="login-input"><span>♙</span><input id="pw" type="password" placeholder="Owner Password" required autocomplete="current-password"></label><button type="submit">Login <b>➜</b></button><p id="err" class="err"></p></form><p class="login-private">♙ &nbsp; Secure private owner access</p></div></div></section>
+<div id="app" class="app-shell hidden">
+<aside class="sidebar glass"><div class="profile-card"><div class="profile-avatar">👧🏻</div><div><div class="profile-greeting">Hi, Admin! <span>✦</span></div><div class="profile-caption">PRADEEP KMT BOT</div></div></div>
+<nav class="nav"><a class="active" href="#overview"><span class="nav-icon">⌂</span>Overview</a><a href="#download-section"><span class="nav-icon">⇩</span>Downloads</a><a href="#photo-caption-section"><span class="nav-icon">✎</span>Photo Captions</a><a href="#groups-section"><span class="nav-icon">▥</span>Groups</a><a href="#zero-section"><span class="nav-icon">♧</span>0 POST Members</a></nav>
+<div class="sidebar-foot">✧ Bot Control Center<small>WhatsApp group management</small></div></aside>
+<main class="main" id="overview">
+<header class="topbar"><div><div class="eyebrow">YOUR CONTROL CENTER</div><h1>Good to see you, Admin! ☀️</h1><p class="sub">Your WhatsApp groups are ready to manage.</p><p id="status">Checking connection…</p></div><div class="top-actions"><div class="time-widget"><span class="time-live-dot"></span><div><strong id="dashClock">--:--:--</strong><small id="dashDate">Loading date…</small></div></div><button class="alt" id="refresh">↻ Refresh</button><button class="alt" id="updateRestart">⬆ Update &amp; Restart</button><button class="alt" id="logout">Logout</button></div></header><section class="owner-banner" aria-label="Dashboard owner card"><div class="owner-emblem"><span>PK</span><small>✦</small></div><div class="owner-details"><div class="owner-kicker">PRADEEP KMT BOT · OFFICIAL OWNER</div><h2>PRADEEP <strong>KUMAWAT</strong></h2><a class="owner-phone" href="tel:+9609822400"><span aria-hidden="true">☎</span> +9609822400</a><div class="owner-role">♛ BOT OWNER &amp; ADMIN</div></div><div class="owner-shine" aria-hidden="true"></div></section>
+<div class="stat-grid">
+<div class="stat glass"><span class="stat-icon">▥</span><div class="stat-label">Connected Groups</div><div class="stat-value" id="statGroups">—</div><div class="stat-note">Groups discovered by bot</div></div>
+<div class="stat glass"><span class="stat-icon">◉</span><div class="stat-label">Bot Status</div><div class="stat-value" id="statStatus" style="font-size:20px">Checking</div><div class="stat-note">Live connection status</div></div>
+</div>
+
+<div class="content-grid">
+<div>
+<section class="glass glass-panel" id="download-section"><div class="section-title"><h2>Media Download Access</h2><span class="muted">Audio MP3 · Video MP4</span></div><label class="toggle"><input type="checkbox" id="mediaPublic"> Public Access</label><label class="toggle"><input type="checkbox" id="mediaOwner"> Owner Access</label><p class="muted" id="mediaAccessMsg">Settings load हो रही हैं…</p></section>\n<section class="glass glass-panel" id="thank-you-section"><div class="section-title"><h2>Thank You Auto Reply</h2><span class="muted">Tag · Reaction</span></div><label class="toggle"><input type="checkbox" id="thankYouEnabled"> Thank You Auto Reply</label><p class="muted" id="thankYouMsg">Settings load हो रही हैं…</p><div class="section-title" style="margin-top:14px"><h3>Thank You Groups</h3><button class="alt" id="saveThankYouGroups">Save Thank You Settings</button></div><div id="thankYouGroups" class="muted">Groups load हो रहे हैं…</div></section>
+<section class="glass glass-panel" id="photo-caption-section"><div class="section-title"><h2>Photo Caption Assistant</h2><span class="muted">Shayari · Jokes</span></div><div class="live-counts"><div class="live-count-card"><strong id="shayariCount">—</strong></div><div class="live-count-card"><strong id="photoQueueCount">—</strong></div></div><div class="live-count-actions"><button class="neon-action" id="postPhotosNow">START POSTING</button><button class="neon-action alt" id="stopPhotos">STOP POSTING</button><button class="neon-action alt" id="clearShayari">CLEAR SHAYARI</button><button class="neon-action alt" id="clearPhotos">CLEAR PHOTOS</button></div><p class="err" id="postPhotosMsg"></p><div class="group" style="margin:12px 0;padding:12px"><h3>Import Photos</h3><p class="muted">एक साथ कई JPG, PNG या WEBP फोटो चुनें। हर फोटो 10 MB से कम होनी चाहिए।</p><input id="photoImportFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple style="width:100%;margin:8px 0"><div class="live-count-actions"><button class="neon-action" id="importPhotosBtn">IMPORT SELECTED PHOTOS</button><button class="neon-action alt" id="clearImportedPhotosBtn">CLEAR IMPORTED PHOTOS</button></div><p class="muted" id="photoImportProgress">अभी कोई फोटो इम्पोर्ट नहीं हुई।</p><p class="err" id="photoImportMsg"></p></div><label class="toggle"><input type="checkbox" id="photoCaptionEnabled"> Photo Caption Assistant</label><div class="group" style="margin:12px 0;padding:12px"><h3>Shayari Auto Reply</h3><label class="toggle"><input type="checkbox" id="shayariReplyEnabled"> Photo / Video Shayari पर छोटा Reply</label><p class="muted" id="shayariReplyMsg">Settings load हो रही हैं…</p><small class="muted">केवल चुने हुए ग्रुपों में शायरी वाले फोटो/वीडियो कैप्शन पर उसी मैसेज के Reply में छोटी प्रतिक्रिया भेजेगा।</small><div class="section-title" style="margin-top:14px"><h3>Shayari Reply Groups</h3><button class="alt" id="saveShayariReplyGroups">Save Shayari Groups</button></div><div id="shayariReplyGroups" class="muted">Groups load हो रहे हैं…</div></div><p class="muted" id="photoCaptionMsg">Settings load हो रही हैं…</p><div class="section-title" style="margin-top:14px"><h3>Photo Posting Groups</h3><button class="alt" id="savePhotoGroups">Save Selected Groups</button></div><div id="photoTargetGroups" class="muted">Groups load हो रहे हैं…</div><p class="muted" id="photoTargetGroupsMsg"></p><p class="err" id="clearShayariMsg"></p><p class="err" id="clearPhotosMsg"></p></section>
+
+<section class="glass glass-panel" id="website-import-section">
+ <div class="section-title"><h2>Chrome Website Auto Import</h2><span class="muted">Public webpage text</span></div>
+ <div class="live-counts"><div class="live-count-card"><strong id="importTotalCount">0</strong><small class="muted">TOTAL IMPORTED</small></div><div class="live-count-card"><strong id="importSourceCount">0</strong><small class="muted">SOURCES</small></div></div>
+ <label class="muted" for="websiteSourceUrl">Chrome website link</label><input id="websiteSourceUrl" type="url" value="https://example.com" placeholder="https://example.com/page" style="width:100%;margin:8px 0">
+ <label class="muted" for="websiteSourceCategory">Save content as</label><select id="websiteSourceCategory" class="section-group-select" style="width:100%;margin:8px 0 12px"><option value="shayari">Shayari</option><option value="jokes">Jokes</option></select>
+ <div class="live-count-actions"><button class="neon-action" id="discoverWebsiteSources">FREE AUTO DISCOVER</button><button class="neon-action" id="addWebsiteSource">ADD SOURCE</button><button class="neon-action" id="startWebsiteImport">START AUTO IMPORT</button><button class="neon-action alt" id="stopWebsiteImport">STOP IMPORT</button><button class="neon-action alt" id="clearWebsiteImportHistory">CLEAR IMPORT HISTORY</button></div>
+ <p class="muted" id="websiteImportStatus">Import stopped.</p><p class="err" id="websiteImportMsg"></p><div class="section-title" style="margin-top:12px"><h3>Source-wise Import Count</h3></div><div id="websiteImportSources" class="muted">No websites added yet.</div>
+ <p class="muted">FREE AUTO DISCOVER सार्वजनिक Google News RSS खोज से संभावित Shayari/Jokes पेज ढूँढता है; API Key या कार्ड नहीं चाहिए। खोज सीमित है और हर साइट/पोस्ट नहीं मिलेगी। फिर सार्वजनिक HTML पेज पढ़े जाते हैं; Login या restricted pages नहीं पढ़े जाते। केवल वही सामग्री सेव करें जिसके उपयोग की अनुमति हो।</p>
+</section>
+<section class="glass glass-panel" id="groups-section"><div class="section-title"><h2>Group Controls</h2><span class="muted">AntiLink · Welcome</span></div><div id="groups">Loading groups…</div></section>
+
+</div>
+<div>
+<div id="zero-section" class="member-tool"><div class="section-title"><h2>0 POST Members</h2><span class="muted">केवल आपके एडमिन ग्रुप</span></div><label class="muted" for="zeroGroupSelect">Select your admin group</label><select id="zeroGroupSelect" class="section-group-select" style="width:100%;margin:8px 0 12px"><option value="">Select WhatsApp Group</option></select><p class="muted">जिन सदस्यों का ट्रैकिंग शुरू होने के बाद कोई मैसेज रिकॉर्ड नहीं हुआ, केवल वही दिखेंगे। पुराने मैसेज उपलब्ध नहीं हैं। एक बार में अधिकतम 10 सदस्य चुनें।</p><label class="muted" for="zeroTemplate">वैकल्पिक चेतावनी संदेश</label><select id="zeroTemplate" class="section-group-select" style="width:100%;margin:8px 0 12px"><option value="reminder">1. विनम्र रिमाइंडर</option><option value="friendly">2. दोस्ताना संदेश</option><option value="important">3. महत्वपूर्ण सूचना</option><option value="intro">4. अपना परिचय दें</option><option value="final">5. अंतिम स्मरण</option></select><p class="muted">ग्रुप एडमिन और आपका अपना अकाउंट रिमूव नहीं किए जा सकते।</p><button id="loadZero" type="button" onclick="loadZero()">Load 0 POST Members</button><div class="row" style="justify-content:space-between;align-items:center;margin-top:10px"><label style="display:flex;align-items:center;gap:8px"><input id="zeroSelectAll" type="checkbox"> इस बैच के सभी चुनें (अधिकतम 10)</label><span id="zeroBatchInfo" class="muted"></span></div><div id="zeroList"></div><div class="row"><span id="zeroCount" class="muted">0 selected</span><div><button id="removeZero" class="alt">Remove Selected</button><button id="warnZero">Send Warning</button></div></div><p id="zeroMsg" class="err"></p></div><section class="glass glass-panel"><div class="section-title"><h2>Bot Overview</h2><span class="muted">Live panel</span></div><div style="font-size:13px;color:#d7dcfa">Group management progress</div><div class="progress-line"><span></span></div><div class="quick-list"><div class="quick-item"><i class="quick-dot"></i> AntiLink and Welcome controls</div><div class="quick-item"><i class="quick-dot"></i> 0 POST member tagging</div></div></section>
+
+<section class="glass glass-panel"><div class="section-title"><h2>System Notes</h2><span class="muted">Important</span></div><p class="muted">Activity tracking starts after this feature update. Members with no recorded message are not listed. Bot must be a group admin to remove members.</p></section>
+</div></div></main></div>
+<script>
+(function(){
+ const form=document.getElementById('form'), pw=document.getElementById('pw'), err=document.getElementById('err');
+ if(!form||!pw||!err)return;
+ form.addEventListener('submit',async function(e){
+  e.preventDefault();err.textContent='Logging in...';err.style.color='#fff';
+  try{
+   const response=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json','X-Panel-Request':'1'},credentials:'same-origin',body:JSON.stringify({password:pw.value})});
+   let data={};try{data=await response.json()}catch{}
+   if(!response.ok)throw new Error(data.error||('Login request failed ('+response.status+')'));
+   const check=await fetch('/api/state',{credentials:'same-origin'});if(!check.ok)throw new Error('Login cookie save nahi hui. Browser settings me cookies allow karke dobara try karein.');
+   pw.value='';err.textContent='';
+   document.getElementById('login').classList.add('hidden');
+   document.getElementById('app').classList.remove('hidden');
+   if(typeof load==='function')load();
+  }catch(error){err.textContent=error.message||'Login failed. Please try again.';err.style.color='#ffd1d1'}
+ });
+})();
+</script>
+<script>
+const el=id=>document.getElementById(id);let members=[];
+async function api(url,data){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),60000);try{let r=await fetch(url,{method:data?'POST':'GET',headers:data?{'Content-Type':'application/json','X-Panel-Request':'1'}:{},body:data?JSON.stringify(data):undefined,credentials:'same-origin',signal:controller.signal,cache:'no-store'});let j;try{j=await r.json()}catch{throw Error('Server returned an invalid response ('+r.status+')')}if(!r.ok)throw Error(j.error||'Request failed ('+r.status+')');return j}catch(e){if(e.name==='AbortError')throw Error('Dashboard API timeout: server se 60 seconds me response nahi aaya');throw e}finally{clearTimeout(timer)}}
+let liveCounterStream=null;
+function connectLiveCounters(){
+ if(liveCounterStream)liveCounterStream.close();
+ liveCounterStream=new EventSource('/api/live-counts');
+ liveCounterStream.onmessage=event=>{try{const counts=JSON.parse(event.data);el('shayariCount').textContent=counts.shayariCount;el('photoQueueCount').textContent=counts.photoQueueCount;if(counts.importSnapshot)renderWebsiteImport(counts.importSnapshot);}catch{}};
+ liveCounterStream.onerror=()=>{if(liveCounterStream&&liveCounterStream.readyState===EventSource.CLOSED){liveCounterStream.close();liveCounterStream=null;}};
+}
+
+async function uploadOnePhoto(file){const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(Error("फोटो पढ़ी नहीं जा सकी।"));reader.readAsDataURL(file)});const comma=dataUrl.indexOf(",");if(comma<0)throw Error("Invalid photo data");const r=await fetch("/api/import-photo",{method:"POST",headers:{"Content-Type":"application/json","X-Panel-Request":"1"},credentials:"same-origin",body:JSON.stringify({mime:file.type,base64:dataUrl.slice(comma+1)})});let j;try{j=await r.json()}catch{throw Error("Server response invalid")}if(!r.ok)throw Error(j.error||"Photo import failed");return j}
+el("importPhotosBtn").onclick=async()=>{const files=[...(el("photoImportFiles").files||[])];if(!files.length){el("photoImportMsg").textContent="पहले फोटो चुनें।";return}if(files.some(f=>!["image/jpeg","image/png","image/webp"].includes(f.type)||f.size>10*1024*1024)){el("photoImportMsg").textContent="केवल JPG/PNG/WEBP और 10 MB से छोटी फोटो चुनें।";return}const btn=el("importPhotosBtn");btn.disabled=true;let done=0;el("photoImportMsg").textContent="";try{for(const file of files){el("photoImportProgress").textContent="Importing "+(done+1)+" / "+files.length+" · "+file.name;await uploadOnePhoto(file);done++;}el("photoImportProgress").textContent=done+" फोटो सफलतापूर्वक Import हुईं।";el("photoQueueCount").textContent=Number(el("photoQueueCount").textContent||0)+done;el("photoImportFiles").value="";el("photoImportMsg").textContent="सभी चुनी हुई फोटो Photos queue में जुड़ गईं।"}catch(e){el("photoImportMsg").textContent=done+" फोटो Import हुईं; बाकी रोक दी गईं। "+e.message;el("photoImportProgress").textContent=done+" / "+files.length+" completed."}finally{btn.disabled=false}};
+el("clearImportedPhotosBtn").onclick=async()=>{if(!confirm("केवल Dashboard से Import की गई फोटो हटाएँ? WhatsApp से पहले सेव की गई फोटो सुरक्षित रहेंगी।"))return;const btn=el("clearImportedPhotosBtn");btn.disabled=true;try{const r=await api("/api/clear-imported-photos",{});el("photoImportProgress").textContent=r.removed+" imported photos हटाई गईं।";el("photoQueueCount").textContent=Math.max(0,Number(el("photoQueueCount").textContent||0)-r.removed);el("photoImportMsg").textContent="Imported photos cleared."}catch(e){el("photoImportMsg").textContent=e.message}finally{btn.disabled=false}};
+function renderWebsiteImport(snapshot){const sources=snapshot?.sources||[];el('importTotalCount').textContent=snapshot?.totalImported??0;el('importSourceCount').textContent=sources.length;el('websiteImportStatus').textContent=snapshot?.running?'🟢 AUTO IMPORT RUNNING':'⏸ AUTO IMPORT STOPPED';const root=el('websiteImportSources');root.innerHTML='';if(!sources.length){root.textContent='No sources added yet.';return;}sources.forEach(source=>{const card=document.createElement('div');card.className='group';card.style.margin='8px 0';const name=document.createElement('strong');name.textContent=new URL(source.url).hostname+' · '+(source.category==='jokes'?'Jokes':'Shayari');const count=document.createElement('div');count.className='muted';count.textContent=(source.totalImported||0)+' imported · '+(source.pagesRead||0)+' pages read · '+(source.pagesQueued||0)+' queued · '+(source.status||'waiting');const error=document.createElement('div');error.className='err';error.textContent=source.lastError||'';card.append(name,count,error);root.append(card);});}
+async function loadWebsiteImport(){try{renderWebsiteImport(await api('/api/web-import-sources'))}catch(e){el('websiteImportMsg').textContent=e.message}}
+el('discoverWebsiteSources').onclick=async()=>{const btn=el('discoverWebsiteSources');btn.disabled=true;el('websiteImportMsg').textContent='Free RSS search se Shayari aur Jokes links dhoondh raha hai…';try{const result=await api('/api/web-import-discover',{});renderWebsiteImport(result.snapshot);if(result.added>0){el('websiteImportMsg').textContent=result.added+' नए links मिले। Import शुरू हो रहा है…';const started=await api('/api/web-import-start',{});renderWebsiteImport(started);el('websiteImportMsg').textContent=result.added+' नए links मिले और auto import शुरू हो गया।'}else{el('websiteImportMsg').textContent='कोई नया matching link नहीं मिला।'+(result.errors?.length?' RSS search कुछ समय के लिए उपलब्ध नहीं थी।':'')} }catch(e){el('websiteImportMsg').textContent=e.message}finally{btn.disabled=false}};
+el('addWebsiteSource').onclick=async()=>{const btn=el('addWebsiteSource');btn.disabled=true;el('websiteImportMsg').textContent='Adding source…';try{const result=await api('/api/web-import-add',{url:el('websiteSourceUrl').value.trim(),category:el('websiteSourceCategory').value});el('websiteSourceUrl').value='';renderWebsiteImport(result);el('websiteImportMsg').textContent='Source added.'}catch(e){el('websiteImportMsg').textContent=e.message}finally{btn.disabled=false}};
+el('startWebsiteImport').onclick=async()=>{const btn=el('startWebsiteImport');btn.disabled=true;el('websiteImportMsg').textContent='Public webpage checking…';try{const result=await api('/api/web-import-start',{});renderWebsiteImport(result);el('websiteImportMsg').textContent='पहला पूरा स्कैन तुरंत शुरू हो गया है। सभी उपलब्ध पेज पढ़े जाने तक Dashboard पर progress दिखेगी; अगला नया-content scan 15 मिनट बाद होगा।'}catch(e){el('websiteImportMsg').textContent=e.message}finally{btn.disabled=false}};
+el('stopWebsiteImport').onclick=async()=>{const btn=el('stopWebsiteImport');btn.disabled=true;try{const result=await api('/api/web-import-stop',{});renderWebsiteImport(result);el('websiteImportMsg').textContent='Auto import stopped.'}catch(e){el('websiteImportMsg').textContent=e.message}finally{btn.disabled=false}};
+el('clearWebsiteImportHistory').onclick=async()=>{if(!confirm('Import history reset करें? इससे वेबसाइट की पुरानी शायरी/जोक्स दोबारा import हो सकेंगे।'))return;const btn=el('clearWebsiteImportHistory');btn.disabled=true;try{const result=await api('/api/web-import-clear',{});renderWebsiteImport(result);el('websiteImportMsg').textContent='Import history cleared. अब START AUTO IMPORT दबाएँ; पुराना content दोबारा जाँचा जाएगा।'}catch(e){el('websiteImportMsg').textContent=e.message}finally{btn.disabled=false}};
+
+function show(){el('login').classList.add('hidden');el('app').classList.remove('hidden');load();connectLiveCounters();loadWebsiteImport()}
+function makeGroupAvatar(g){const avatar=document.createElement('span');avatar.className='group-dp';avatar.textContent=Array.from((g.name||g.id||'G').trim())[0]?.toUpperCase()||'G';avatar.setAttribute('aria-hidden','true');return avatar}
+function makeGroupName(g){const name=document.createElement('span');name.className='group-name';name.textContent=g.name||g.id;name.title=g.name||g.id;return name}
+async function load(){el('status').textContent='Connecting to dashboard API…';el('statStatus').textContent='Loading';try{let d=await api('/api/state');el('mediaPublic').checked=!!d.mediaAccess?.publicEnabled;el('mediaOwner').checked=!!d.mediaAccess?.ownerEnabled;el('photoCaptionEnabled').checked=!!d.photoCaption?.enabled;el('photoCaptionMsg').textContent=d.photoCaption?.enabled?'Feature ON है।':'Feature OFF है।';el('shayariCount').textContent=d.photoCaption?.shayariCount??0;el('photoQueueCount').textContent=d.photoCaption?.photoQueueCount??0;el('mediaAccessMsg').textContent='Public और Owner access अलग-अलग नियंत्रित होते हैं।';el('status').textContent=d.connected?'🟢 Bot Connected':'🟠 Bot '+d.status;el('statGroups').textContent=d.groups.length;el('statStatus').textContent=d.connected?'Online':'Offline';el('groups').innerHTML='';const selectors=[el('zeroGroupSelect')];const previous=selectors.map(s=>s.value);selectors.forEach(s=>{s.innerHTML='<option value="">Select WhatsApp Group</option>'});if(!d.groups.length){el('groups').textContent='Groups will appear after the bot discovers them.';el('photoTargetGroups').textContent='Bot connected होने पर groups दिखेंगे।';return}const savedThankYouGroups=new Set(d.thankYou?.groupIds||[]);el('thankYouEnabled').checked=!!d.thankYou?.enabled;el('thankYouMsg').textContent=d.thankYou?.enabled?'Thank You Auto Reply ON है।':'Thank You Auto Reply OFF है।';el('thankYouGroups').innerHTML='';d.groups.forEach(g=>{const label=document.createElement('label');label.className='toggle';const cb=document.createElement('input');cb.type='checkbox';cb.value=g.id;cb.checked=savedThankYouGroups.has(g.id);label.append(cb,makeGroupName(g));el('thankYouGroups').append(label)});const savedPhotoGroups=new Set(d.photoCaption?.photoTargetGroupIds||[]);el('photoTargetGroups').innerHTML='';d.groups.forEach(g=>{const label=document.createElement('label');label.className='toggle';const cb=document.createElement('input');cb.type='checkbox';cb.value=g.id;cb.checked=savedPhotoGroups.has(g.id);label.append(cb,makeGroupName(g));el('photoTargetGroups').append(label)});el('photoTargetGroupsMsg').textContent=savedPhotoGroups.size+' groups saved.';d.groups.forEach(g=>{selectors.forEach(s=>{if(s===el('zeroGroupSelect')&&!g.canManageMembers)return;let opt=document.createElement('option');opt.value=g.id;opt.textContent=g.name||g.id;s.append(opt)});let box=document.createElement('div');box.className='group';let title=document.createElement('div');title.className='group-title';title.append(makeGroupName(g));box.append(title);['antilink','welcome'].forEach(k=>{let label=document.createElement('label');label.className='toggle';let cb=document.createElement('input');cb.type='checkbox';cb.checked=!!g[k];cb.onchange=async()=>{cb.disabled=true;try{await api('/api/setting',{id:g.id,key:k,value:cb.checked})}catch(e){cb.checked=!cb.checked;alert(e.message)}cb.disabled=false};label.append(cb,document.createTextNode(k==='antilink'?'AntiLink':'Welcome'));box.append(label)});el('groups').append(box)});selectors.forEach((s,i)=>{if(previous[i]&&[...s.options].some(o=>o.value===previous[i]))s.value=previous[i]})}catch(e){el('status').textContent='Connection error: '+e.message;el('statStatus').textContent='Error';el('groups').textContent='Dashboard data load nahi hua. Refresh dabayein; agar issue rahe to Termux me npm start ka status check karein.';if(e.message==='Unauthorized')location.reload()}}
+let zeroMembers=[];
+let zeroSelectedIds=new Set();
+function zeroSelected(){return [...zeroSelectedIds]}
+function renderZero(){const batch=zeroMembers.slice(0,10);el('zeroList').innerHTML='';batch.forEach(m=>{let box=document.createElement('div');box.className='member';let label=document.createElement('label');let cb=document.createElement('input');cb.type='checkbox';cb.value=m.id;cb.checked=zeroSelectedIds.has(m.id);cb.disabled=!m.canRemove||(!zeroSelectedIds.has(m.id)&&zeroSelectedIds.size>=10);cb.addEventListener('change',()=>{if(cb.checked){if(zeroSelectedIds.size<10)zeroSelectedIds.add(m.id);else cb.checked=false}else zeroSelectedIds.delete(m.id);renderZero()});let info=document.createElement('span');info.textContent=m.label;let small=document.createElement('small');small.textContent=m.isAdmin?'ADMIN · 0 POST · Cannot remove admin':'0 POST · No recorded message';info.append(small);label.append(cb,info);box.append(label);el('zeroList').append(box)});const selectable=batch.filter(m=>m.canRemove);const all=el('zeroSelectAll');if(all){all.checked=selectable.length>0&&selectable.every(m=>zeroSelectedIds.has(m.id));all.indeterminate=zeroSelectedIds.size>0&&!all.checked}el('zeroCount').textContent=zeroSelectedIds.size+' / 10 selected';el('zeroBatchInfo').textContent='इस बैच में '+batch.length+' · कुल बाकी '+zeroMembers.length}
+async function loadZero(){const msg=el('zeroMsg'),list=el('zeroList'),btn=el('loadZero');msg.textContent='';const id=el('zeroGroupSelect').value;zeroMembers=[];zeroSelectedIds=new Set();el('zeroSelectAll').checked=false;list.textContent='';if(!id){msg.textContent='पहले ग्रुप चुनें।';return}btn.disabled=true;btn.textContent='Loading…';list.textContent='ग्रुप के सदस्यों की जानकारी लोड हो रही है…';try{const d=await api('/api/zero-post?group='+encodeURIComponent(id));zeroMembers=Array.isArray(d.members)?d.members:[];zeroSelectedIds=new Set(zeroMembers.slice(0,10).filter(m=>m.canRemove).map(m=>m.id));renderZero();if(!zeroMembers.length)list.textContent='इस ग्रुप में कोई 0 POST सदस्य नहीं मिला।';msg.textContent='कुल '+zeroMembers.length+' सदस्य मिले।'}catch(e){list.textContent='';msg.textContent='लोड नहीं हुआ: '+(e.message||'Unknown error')}finally{btn.disabled=false;btn.textContent='Load 0 POST Members'}}
+el('form').onsubmit=async e=>{e.preventDefault();try{await api('/api/login',{password:el('pw').value});el('pw').value='';show()}catch(x){el('err').textContent=x.message}};
+el('logout').onclick=async()=>{if(liveCounterStream)liveCounterStream.close();try{await api('/api/logout',{})}finally{location.reload()}};
+async function saveMediaAccess(key,cb){cb.disabled=true;try{await api('/api/media-access',{key,value:cb.checked});el('mediaAccessMsg').textContent='Download access settings saved.'}catch(e){cb.checked=!cb.checked;el('mediaAccessMsg').textContent='Save failed: '+e.message}finally{cb.disabled=false}}
+el('mediaPublic').onchange=()=>saveMediaAccess('publicEnabled',el('mediaPublic'));
+el('mediaOwner').onchange=()=>saveMediaAccess('ownerEnabled',el('mediaOwner'));
+
+el('thankYouEnabled').onchange=()=>{el('thankYouMsg').textContent=el('thankYouEnabled').checked?'ON चुना गया है। Save Thank You Settings दबाएँ।':'OFF चुना गया है। Save Thank You Settings दबाएँ।'};
+el('saveThankYouGroups').onclick=async()=>{const b=el('saveThankYouGroups');b.disabled=true;el('thankYouMsg').textContent='Saving…';try{const groupIds=[...el('thankYouGroups').querySelectorAll('input[type=checkbox]:checked')].map(x=>x.value);const r=await api('/api/thank-you-settings',{enabled:el('thankYouEnabled').checked,groupIds});el('thankYouMsg').textContent=(el('thankYouEnabled').checked?'Feature ON · ':'Feature OFF · ')+r.count+' groups saved.';}catch(e){el('thankYouMsg').textContent='Save failed: '+e.message;}finally{b.disabled=false}};
+el('photoCaptionEnabled').onchange=async()=>{const cb=el('photoCaptionEnabled');cb.disabled=true;try{await api('/api/photo-caption',{enabled:cb.checked});el('photoCaptionMsg').textContent=cb.checked?'Feature ON है।':'Feature OFF है।';}catch(e){cb.checked=!cb.checked;el('photoCaptionMsg').textContent='Save failed: '+e.message;}finally{cb.disabled=false}};
+el('savePhotoGroups').onclick=async()=>{const btn=el('savePhotoGroups');btn.disabled=true;el('photoTargetGroupsMsg').textContent='Saving selected groups…';try{const groupIds=[...el('photoTargetGroups').querySelectorAll('input[type=checkbox]:checked')].map(x=>x.value);const r=await api('/api/photo-target-groups',{groupIds});el('photoTargetGroupsMsg').textContent=r.count+' groups saved. अब फोटो केवल इन्हीं ग्रुपों में जाएँगी।';}catch(e){el('photoTargetGroupsMsg').textContent='Save failed: '+e.message;}finally{btn.disabled=false}};
+el('clearShayari').onclick=async()=>{const countText=el('shayariCount').textContent;if(!confirm('क्या बॉट में सेव सभी शायरियाँ क्लियर करनी हैं? यह कार्रवाई वापस नहीं होगी।'))return;const btn=el('clearShayari');btn.disabled=true;el('clearShayariMsg').textContent='Clearing...';try{const r=await api('/api/clear-shayari',{confirm:true});el('shayariCount').textContent='0';el('clearShayariMsg').textContent=r.count+' शायरियाँ क्लियर हो गईं।';}catch(e){el('clearShayariMsg').textContent='Clear failed: '+e.message;}finally{btn.disabled=false}};
+el('postPhotosNow').onclick=async()=>{const btn=el('postPhotosNow');if(!confirm('क्या कतार में मौजूद फोटो अभी डैशबोर्ड में चुने गए सभी ग्रुपों में भेजनी हैं?'))return;btn.disabled=true;el('postPhotosMsg').textContent='फोटो भेजने की प्रक्रिया शुरू हो रही है…';try{const r=await api('/api/post-photos',{});el('postPhotosMsg').textContent='POST PHOTOS अनुरोध भेज दिया गया। कतार में बाकी फोटो: '+(r.queued??'देखें')+'.';await load()}catch(e){el('postPhotosMsg').textContent='पोस्ट शुरू नहीं हुई: '+e.message;}finally{btn.disabled=false}};
+el('stopPhotos').onclick=async()=>{if(!confirm('क्या फोटो पोस्टिंग रोकनी है? अभी भेजी जा रही फोटो पूरी हो सकती है, लेकिन अगली पोस्ट रोक दी जाएगी। बाकी फोटो कतार में सुरक्षित रहेंगी।'))return;const btn=el('stopPhotos');btn.disabled=true;el('postPhotosMsg').textContent='पोस्टिंग रोकने का अनुरोध भेजा जा रहा है…';try{const r=await api('/api/stop-photos',{});el('postPhotosMsg').textContent=r.active?'रोकने का अनुरोध मिल गया। चल रही फोटो के बाद पोस्टिंग रुक जाएगी।':'पोस्टिंग रोक दी गई। बाकी फोटो सुरक्षित हैं।';await refreshPhotoProgress()}catch(e){el('postPhotosMsg').textContent='Stop failed: '+e.message}finally{btn.disabled=false}};
+el('clearPhotos').onclick=async()=>{if(!confirm('क्या कतार में मौजूद सभी फोटो हटानी हैं? ग्रुप में पहले भेजी गई फोटो नहीं हटेंगी।'))return;const btn=el('clearPhotos');btn.disabled=true;el('clearPhotosMsg').textContent='Clearing...';try{const r=await api('/api/clear-photos',{confirm:true});el('photoQueueCount').textContent='0';el('clearPhotosMsg').textContent=r.count+' कतार वाली फोटो क्लियर हो गईं।';}catch(e){el('clearPhotosMsg').textContent='Clear failed: '+e.message;}finally{btn.disabled=false}};
+el('refresh').onclick=load;el('updateRestart').onclick=async()=>{if(!confirm('GitHub se latest update lekar bot restart karein? WhatsApp kuch pal ke liye disconnect hoga.'))return;const b=el('updateRestart');b.disabled=true;b.textContent='Updating…';try{const r=await api('/api/update-restart',{confirm:true});el('status').textContent='Update downloaded. Restart bot from Termux to apply it.';alert('GitHub update downloaded. Please restart the bot from Termux when ready.');b.disabled=false;b.textContent='⬆ Update & Restart';}catch(e){alert('Update failed: '+e.message);b.disabled=false;b.textContent='⬆ Update & Restart';}};el('loadInactive').onclick=loadInactive;el('loadZero').onclick=loadZero;el('zeroSelectAll').onchange=()=>{const batch=zeroMembers.slice(0,10);if(el('zeroSelectAll').checked){batch.filter(m=>m.canRemove).forEach(m=>zeroSelectedIds.add(m.id))}else{batch.forEach(m=>zeroSelectedIds.delete(m.id))}renderZero()};el('removeZero').onclick=async()=>{const ids=zeroSelected(),groupId=el('zeroGroupSelect').value,btn=el('removeZero');if(!groupId||!ids.length){el('zeroMsg').textContent='पहले ग्रुप और सदस्य चुनें।';return}if(!confirm('क्या चुने गए '+ids.length+' zero-post सदस्य(यों) को इस WhatsApp ग्रुप से हटाना है? यह कार्रवाई वापस नहीं होगी।'))return;btn.disabled=true;btn.textContent='Removing…';el('zeroMsg').textContent='WhatsApp से removal result का इंतज़ार हो रहा है…';try{const r=await api('/api/remove-zero-post',{groupId,memberIds:ids});if(!r.count)throw Error('WhatsApp ने किसी सदस्य को हटाने की पुष्टि नहीं की।');zeroSelectedIds=new Set();el('zeroMsg').textContent=r.count+' सदस्यों को WhatsApp ने हटाने की पुष्टि की। अगला बैच लोड हो रहा है।';await loadZero()}catch(e){el('zeroMsg').textContent='Remove नहीं हुआ: '+e.message}finally{btn.disabled=false;btn.textContent='Remove Selected'}};el('warnZero').onclick=async()=>{const ids=zeroSelected(),groupId=el('zeroGroupSelect').value,btn=el('warnZero');if(!groupId||!ids.length){el('zeroMsg').textContent='पहले ग्रुप और सदस्य चुनें।';return}if(!confirm('चुने गए '+ids.length+' सदस्यों को @mention के साथ चेतावनी भेजें?'))return;btn.disabled=true;btn.textContent='Sending…';el('zeroMsg').textContent='WhatsApp message भेजा जा रहा है…';try{const r=await api('/api/warn-zero',{groupId,memberIds:ids,templateKey:el('zeroTemplate').value});if(!r.count||!r.messageId)throw Error('WhatsApp ने message ID की पुष्टि नहीं की।');el('zeroMsg').textContent=r.count+' सदस्यों को warning message भेजा गया (ID: '+r.messageId+'). चयन बना रहेगा—अब चाहें तो Remove Selected दबाएँ।'}catch(e){el('zeroMsg').textContent='Warning नहीं भेजी गई: '+e.message}finally{btn.disabled=false;btn.textContent='Send Warning'}};
+
+document.querySelectorAll('.member-tab').forEach(tab=>tab.addEventListener('click',()=>{document.querySelectorAll('.member-tab').forEach(x=>x.classList.toggle('active',x===tab));document.querySelectorAll('.member-panel').forEach(panel=>panel.classList.toggle('hidden',panel.id!==tab.dataset.panel))}));
+(async()=>{try{await api('/api/state');show()}catch{}})();setInterval(()=>{if(!el('app').classList.contains('hidden'))load()},15000);
+</script>
+
+
+<script>
+/* iOS-style section navigation feedback; does not replace feature/API handlers. */
+(()=> {
+ const links=[...document.querySelectorAll('.nav a[href^="#"]')];
+ if(!links.length)return;
+ const activate=link=>links.forEach(item=>item.classList.toggle('active',item===link));
+ links.forEach(link=>link.addEventListener('click',()=>{
+   activate(link);
+   const target=document.querySelector(link.getAttribute('href'));
+   if(target)target.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+ }));
+ if(location.hash){const current=links.find(link=>link.getAttribute('href')===location.hash);if(current)activate(current);}
+})();
+</script>
+
+
+<script>
+/* Local India clock for login and dashboard */
+(()=>{const timeFmt=new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});const dateFmt=new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',weekday:'long',day:'2-digit',month:'short',year:'numeric'});function tick(){const now=new Date(),t=timeFmt.format(now),d=dateFmt.format(now);for(const id of ['dashClock','loginClock']){const n=document.getElementById(id);if(n)n.textContent=t}for(const id of ['dashDate','loginDateText']){const n=document.getElementById(id);if(n)n.textContent=d}}tick();setInterval(tick,1000)})();
+</script>
+<script>
+/* Reliable START POSTING handler, independent of the main dashboard script. */
+(()=> {
+  const bind = () => {
+    const button = document.getElementById("postPhotosNow");
+    if (!button || button.dataset.reliablePostBound === "1") return;
+    button.dataset.reliablePostBound = "1";
+    button.onclick = null;
+    button.addEventListener("click", async (event) => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      const message = document.getElementById("postPhotosMsg");
+      if (!window.confirm("क्या कतार में मौजूद फोटो अभी डैशबोर्ड में चुने गए सभी ग्रुपों में भेजनी हैं?")) return;
+      button.disabled = true;
+      if (message) message.textContent = "पोस्टिंग अनुरोध भेजा जा रहा है…";
+      try {
+        const response = await fetch("/api/post-photos", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Panel-Request": "1" },
+          credentials: "same-origin", cache: "no-store", body: "{}"
+        });
+        let result;
+        try { result = await response.json(); }
+        catch { throw new Error("Server ने सही response नहीं दिया (HTTP " + response.status + ")"); }
+        if (!response.ok) throw new Error(result.error || "Request failed (HTTP " + response.status + ")");
+        if (message) message.textContent = "✅ पोस्टिंग अनुरोध स्वीकार हुआ। कतार में फोटो: " + (result.queued ?? "देखें") + "।";
+      } catch (error) {
+        if (message) message.textContent = "❌ पोस्ट शुरू नहीं हुई: " + (error?.message || error);
+      } finally { button.disabled = false; }
+    }, true);
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind, { once: true });
+  else bind();
+})();
+</script>
+
+
+<style>
+/* PRADEEP KMT refresh: purple-blue-cyan-pink glass theme.
+   Intentionally leaves every button's existing neon-block styling untouched. */
+:root{
+ --bg:#070817;--panel:rgba(20,22,55,.58);--panel2:rgba(29,28,72,.52);
+ --line:rgba(130,160,255,.30);--text:#f4f2ff;--muted:#b5b8dc;
+ --cyan:#66e8ff;--violet:#b49aff;--green:#65f0cf;
+ --shadow:0 14px 34px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.12);
+ --glass-bg:rgba(20,22,55,.40);--glass-bg-strong:rgba(15,17,45,.68);
+ --glass-line:rgba(140,157,255,.30);
+}
+body{
+ color:#f4f2ff!important;
+ background:
+  radial-gradient(ellipse at 10% 5%,rgba(116,73,220,.34),transparent 36%),
+  radial-gradient(ellipse at 88% 18%,rgba(17,155,218,.25),transparent 34%),
+  radial-gradient(ellipse at 55% 100%,rgba(214,70,174,.15),transparent 42%),
+  linear-gradient(145deg,#060713 0%,#0c1028 52%,#090817 100%)!important;
+ background-attachment:fixed!important;
+}
+body:before,body:after{
+ background:linear-gradient(90deg,transparent,#57dcff,#a78bfa,#ff72cf,transparent)!important;
+ filter:drop-shadow(0 0 10px #67cfff)!important;opacity:.48!important;
+}
+.glass,.sidebar,.glass-panel,.stat,#zero-section,.member-tool,
+.group,.member,.login-card,.login-form-wrap,.time-widget,
+.owner-banner,.welcome-hero,.login-time,.section-group-select,
+input,select,textarea,.nav a,.login-input{
+ color:#f4f2ff!important;
+ border-color:rgba(145,160,255,.30)!important;
+ box-shadow:0 12px 30px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.10)!important;
+}
+.sidebar{background:rgba(10,13,35,.72)!important;border-color:#8e91e866!important}
+.glass-panel,.member-tool,#zero-section,.stat,.group,.member{
+ background:linear-gradient(135deg,rgba(38,38,91,.55),rgba(11,18,48,.62))!important;
+ border-color:rgba(133,164,255,.28)!important;
+}
+.profile-card,.sidebar-foot{background:rgba(255,255,255,.045)!important;border-color:#9aa7ff30!important}
+.brand-mark,.stat-icon,.group-dp{
+ background:linear-gradient(145deg,#397ee8,#8458d8)!important;
+ color:#fff!important;border-color:#9cecff!important;
+ box-shadow:0 0 18px #579dff55!important;
+}
+.nav a{color:#d5d8f5!important;background:rgba(255,255,255,.035)!important}
+.nav a:hover,.nav a.active{
+ color:#fff!important;
+ background:linear-gradient(110deg,rgba(47,119,221,.42),rgba(133,79,210,.40))!important;
+ border-color:#7bdfff88!important;box-shadow:0 0 18px #4b8dff28!important;
+}
+.eyebrow,.nav-icon,.owner-kicker{color:#79e7ff!important}
+#status{background:rgba(12,104,112,.38)!important;border-color:#55e7d399!important;color:#a8fff0!important}
+.time-widget,.login-time{background:rgba(22,34,76,.58)!important;border-color:#8bcfff66!important}
+.time-widget strong,.login-time strong{color:#9beaff!important}
+.owner-banner{
+ background:linear-gradient(115deg,rgba(12,18,47,.76),rgba(42,45,103,.55),rgba(19,19,57,.72))!important;
+ border-color:rgba(166,151,255,.55)!important;
+}
+.owner-emblem{background:radial-gradient(circle,rgba(71,89,160,.85),rgba(13,18,48,.95))!important;border-color:#9dceff!important;color:#d9eaff!important}
+.owner-details h2 strong{color:#9feaff!important}
+.owner-phone{background:rgba(13,24,58,.70)!important;border-color:#8fbdff!important}
+.owner-role{background:linear-gradient(100deg,#9a82ff,#54cfff)!important;color:#11142b!important}
+.welcome-hero{background:linear-gradient(110deg,rgba(30,64,130,.72),rgba(65,51,139,.62),rgba(113,48,120,.46))!important;border-color:#8bdfff77!important}
+.hero-chip{background:linear-gradient(100deg,#258fd5,#8b63d8)!important}
+.section-title h2,.section-title h3{color:#e9e8ff!important}
+.group-name{color:#f1f4ff!important}
+.toggle{color:#e3e7ff!important}
+.toggle input[type=checkbox]:checked{
+ background:linear-gradient(90deg,#28bde8,#8e69f2,#e66cc8)!important;
+ border-color:#9cecff!important;box-shadow:0 0 16px #65bfff45!important;
+}
+.toggle:has(input:checked){color:#a8f4ff!important}
+input,select,textarea,.login-form-wrap,.login-input{
+ background:rgba(8,15,42,.64)!important;color:#f4f2ff!important;
+ border-color:#829dff66!important;
+}
+input:focus,select:focus,textarea:focus{border-color:#65e4ff!important;box-shadow:0 0 0 3px #5dbeff24!important}
+input::placeholder{color:#a0a8cf!important}
+.progress-line{background:#ffffff18!important}
+.progress-line span{background:linear-gradient(90deg,#4ddcff,#9c79ff,#f16ac8)!important;box-shadow:0 0 12px #65bfff!important}
+.quick-dot{background:#68f0d0!important;box-shadow:0 0 9px #68f0d0!important}
+.login-scene{background:radial-gradient(ellipse at 50% 42%,#263b85,#0b102a 62%,#060713)!important}
+.login-card{background:linear-gradient(145deg,rgba(37,43,96,.88),rgba(10,16,45,.92))!important;border-color:#8ddfff88!important}
+.login-heading{color:#f5f3ff!important;text-shadow:0 0 18px #8b7cff77!important}
+.login-brand,.login-input>span{color:#8ceaff!important}
+.login-form-wrap{background:rgba(9,17,46,.68)!important}
+.login-cloud{border-color:#8bdfff44!important;box-shadow:0 0 0 22px #8bdfff0b,0 0 0 48px #c77dff08!important}
+@media(max-width:720px){
+ body{background:radial-gradient(ellipse at 15% 0%,rgba(116,73,220,.30),transparent 38%),linear-gradient(160deg,#060713,#101633 62%,#090817)!important;background-attachment:scroll!important}
+ .sidebar{background:rgba(8,12,33,.90)!important;border-color:#8e9fff66!important}
+ .nav a{color:#d9dcf8!important}
+ .nav a.active{background:linear-gradient(145deg,#397fe0,#7958d4)!important;border-color:#a4eaff!important;color:#fff!important}
+ .stat{background:linear-gradient(145deg,rgba(38,48,105,.72),rgba(13,20,52,.76))!important}
+ #thankYouGroups .toggle,#photoTargetGroups .toggle{background:linear-gradient(145deg,rgba(39,45,100,.72),rgba(12,20,52,.78))!important;border-color:#8d9dff55!important}
+}
+</style>
+
+
+<script>
+(()=>{const root=document.getElementById("shayariReplyGroups");if(!root||root.dataset.bound)return;root.dataset.bound="1";const el=id=>document.getElementById(id);let saved=[];
+async function load(){try{const r=await fetch("/api/state",{credentials:"same-origin",cache:"no-store"});if(!r.ok)throw Error("Dashboard state load नहीं हुआ");const d=await r.json();saved=Array.isArray(d.shayariReply?.groupIds)?d.shayariReply.groupIds:[];el("shayariReplyEnabled").checked=!!d.shayariReply?.enabled;const groups=Array.isArray(d.groups)?d.groups:[];root.innerHTML="";if(!groups.length){root.textContent="अभी कोई WhatsApp group उपलब्ध नहीं है।";return;}for(const g of groups){const label=document.createElement("label");label.className="toggle";label.style.cssText="display:flex;align-items:center;gap:10px;padding:9px;margin:5px 0;border:1px solid rgba(220,185,96,.22);border-radius:10px";const cb=document.createElement("input");cb.type="checkbox";cb.value=g.id;cb.checked=saved.includes(g.id);const name=document.createElement("span");name.className="group-name";name.textContent=g.name||g.id;label.append(cb,name);root.append(label);}el("shayariReplyMsg").textContent=(el("shayariReplyEnabled").checked?"Master ON":"Master OFF")+" · "+saved.length+" चुने हुए ग्रुप";}catch(e){root.textContent=e.message||"Groups load नहीं हुए";}}
+el("shayariReplyEnabled").addEventListener("change",()=>{el("shayariReplyMsg").textContent=el("shayariReplyEnabled").checked?"Master ON चुना गया है; नीचे चुने ग्रुपों में ही चलेगा।":"Master OFF चुना गया है।";});
+el("saveShayariReplyGroups").addEventListener("click",async()=>{const b=el("saveShayariReplyGroups");b.disabled=true;el("shayariReplyMsg").textContent="Saving…";try{const groupIds=[...root.querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);const r=await fetch("/api/shayari-reply-settings",{method:"POST",headers:{"Content-Type":"application/json","X-Panel-Request":"1"},credentials:"same-origin",cache:"no-store",body:JSON.stringify({enabled:el("shayariReplyEnabled").checked,groupIds})});const d=await r.json();if(!r.ok)throw Error(d.error||"Save failed");saved=groupIds;el("shayariReplyMsg").textContent=(d.enabled?"Master ON":"Master OFF")+" · "+d.count+" ग्रुप सेव हुए।";}catch(e){el("shayariReplyMsg").textContent="❌ "+(e.message||e);}finally{b.disabled=false;}});
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",load,{once:true});else load();})();
+</script>
+</body></html>
+<style>
+/* Remove the initial-letter circles beside group names */
+.group-dp{display:none!important}
+</style>
+
+<style>
+/* Compact premium header, clock and floating refresh control */
+@media(max-width:720px){
+  .topbar{margin:0 0 5px!important;gap:5px!important}
+  .topbar>div:first-child{margin-bottom:0!important}
+  .topbar h1{margin:2px 0!important;font-size:18px!important}
+  .sub{margin:2px 0 5px!important}
+  .top-actions{display:flex!important;flex-wrap:wrap!important;justify-content:flex-start!important;align-items:center!important;gap:5px!important;width:100%!important}
+  .time-widget{order:0!important;flex:1 1 118px!important;min-width:118px!important;padding:5px 8px!important;gap:6px!important;border-radius:11px!important}
+  .time-widget strong{font-size:13px!important;line-height:1.1!important;color:#f4d477!important}
+  .time-widget small{font-size:8px!important}
+  .time-live-dot{width:7px!important;height:7px!important;flex:0 0 7px!important}
+  #updateRestart,#logout{min-height:30px!important;height:30px!important;padding:5px 8px!important;font-size:9px!important;border-radius:9px!important;white-space:nowrap!important}
+  #refresh{position:fixed!important;right:14px!important;bottom:calc(84px + env(safe-area-inset-bottom))!important;z-index:100!important;width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;border-radius:50%!important;display:grid!important;place-items:center!important;font-size:21px!important;box-shadow:0 5px 18px #000b,0 0 0 3px #d5ad4d33!important}
+  .owner-banner{margin-top:0!important;margin-bottom:9px!important;min-height:128px!important;padding:13px 12px!important}
+  .owner-details h2{margin-bottom:7px!important}
+  .owner-kicker{margin-bottom:5px!important}
+  .owner-phone{padding:5px 8px!important}
+  .owner-role{margin-top:6px!important;padding:5px 9px!important}
+  .app-shell{padding-top:6px!important}
+}
+@media(min-width:721px){
+  #refresh{position:fixed!important;right:24px!important;bottom:24px!important;z-index:100!important;width:48px!important;height:48px!important;padding:0!important;border-radius:50%!important;display:grid!important;place-items:center!important;font-size:22px!important;box-shadow:0 6px 20px #000b,0 0 0 3px #d5ad4d33!important}
+}
+#refresh{font-size:0!important}
+#refresh:before{content:"↻";font-size:23px!important;line-height:1}
+.time-widget{border-color:#d8b75f!important;background:linear-gradient(125deg,#0b5638,#13291c)!important;box-shadow:0 0 14px #d5ad4d22,inset 0 1px #ffffff18!important}
+.time-widget strong{color:#f4d477!important;text-shadow:0 0 10px #d8ad4d33}
+.owner-banner{margin-top:0!important}
+@media(prefers-reduced-motion:no-preference){#refresh:before{transition:transform .25s ease}#refresh:active:before{transform:rotate(180deg)}}
+</style>
+
+<style>
+/* Full dashboard transparent glassmorphism theme — emerald and champagne gold */
+:root{
+ --glass-bg:rgba(12,34,26,.38);
+ --glass-bg-strong:rgba(8,27,20,.58);
+ --glass-line:rgba(225,190,105,.32);
+ --glass-blur:blur(22px) saturate(155%);
+}
+body{
+ background:
+  radial-gradient(ellipse at 12% 8%,rgba(20,151,91,.24),transparent 38%),
+  radial-gradient(ellipse at 88% 24%,rgba(191,145,57,.15),transparent 34%),
+  linear-gradient(145deg,#030907 0%,#071b13 48%,#050d09 100%)!important;
+ background-attachment:fixed!important;
+}
+.glass,.sidebar,.glass-panel,.stat,#zero-section,.member-tool,
+.group,.member,.login-card,.login-form-wrap,.time-widget,
+.owner-banner,.welcome-hero,.login-time,.section-group-select,
+input,select,textarea,.nav a,.login-input{
+ background-color:var(--glass-bg)!important;
+ -webkit-backdrop-filter:var(--glass-blur)!important;
+ backdrop-filter:var(--glass-blur)!important;
+ border:1px solid var(--glass-line)!important;
+ box-shadow:0 10px 30px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.10)!important;
+}
+.sidebar{
+ background:rgba(5,20,14,.48)!important;
+ -webkit-backdrop-filter:blur(26px) saturate(160%)!important;
+ backdrop-filter:blur(26px) saturate(160%)!important;
+}
+.glass-panel,.stat,#zero-section,.member-tool,.group,.member{
+ background:linear-gradient(135deg,rgba(17,73,49,.38),rgba(5,22,15,.42))!important;
+ border-color:rgba(220,181,89,.28)!important;
+}
+.owner-banner{
+ background:linear-gradient(115deg,rgba(4,25,17,.62),rgba(17,79,52,.42),rgba(7,25,18,.56))!important;
+ border-color:rgba(225,185,88,.62)!important;
+}
+.welcome-hero{
+ background:linear-gradient(110deg,rgba(8,66,43,.52),rgba(21,87,57,.38),rgba(112,78,28,.30))!important;
+}
+.time-widget{
+ background:linear-gradient(120deg,rgba(9,75,49,.52),rgba(20,39,27,.48))!important;
+}
+.login-card{
+ background:linear-gradient(145deg,rgba(16,62,43,.62),rgba(5,22,15,.66))!important;
+ border-color:rgba(221,185,94,.55)!important;
+}
+.login-form-wrap,.login-input,.login-time{
+ background:rgba(3,23,15,.42)!important;
+}
+button,.top-actions button{
+ -webkit-backdrop-filter:blur(16px) saturate(150%)!important;
+ backdrop-filter:blur(16px) saturate(150%)!important;
+}
+button.alt{
+ background:rgba(15,48,33,.42)!important;
+ border-color:rgba(220,185,96,.42)!important;
+}
+.nav a.active,.nav a:hover{
+ background:linear-gradient(120deg,rgba(20,133,82,.48),rgba(184,139,48,.28))!important;
+ border-color:rgba(231,197,112,.58)!important;
+}
+input,select,textarea{
+ background:rgba(4,25,17,.52)!important;
+}
+#status{
+ background:rgba(12,91,57,.42)!important;
+ -webkit-backdrop-filter:blur(14px)!important;
+ backdrop-filter:blur(14px)!important;
+}
+@media(max-width:720px){
+ body{background-attachment:scroll!important}
+ .sidebar{background:rgba(3,17,11,.72)!important}
+ .glass-panel,.stat,#zero-section,.member-tool,.group,.member{
+  -webkit-backdrop-filter:blur(18px) saturate(150%)!important;
+  backdrop-filter:blur(18px) saturate(150%)!important;
+ }
+}
+@media(prefers-reduced-transparency:reduce){
+ .glass,.sidebar,.glass-panel,.stat,#zero-section,.member-tool,.group,.member,
+ .login-card,.login-form-wrap,.time-widget,.owner-banner,.welcome-hero{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  background-color:rgba(7,29,20,.94)!important;
+ }
+}
+
+
+/* PRADEEP KMT BOT — complete soft-blue neumorphic redesign */
+:root{color-scheme:light;--bg:#edf2ff;--panel:#f4f7ff;--panel-deep:#e8efff;--line:#d9e3f7;--text:#17213b;--muted:#71809c;--cyan:#397ee8;--violet:#725fe8;--green:#2589e8;--shadow:8px 8px 18px #cbd5e8,-8px -8px 18px #fff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:#edf2ff}
+body{margin:0!important;padding:16px!important;min-height:100vh;color:var(--text)!important;background:radial-gradient(ellipse at 8% 0%,#dceaff 0,transparent 34%),radial-gradient(ellipse at 96% 18%,#e7e1ff 0,transparent 31%),linear-gradient(145deg,#f8faff,#eaf0ff)!important;background-attachment:fixed!important;font-family:"Noto Sans",sans-serif!important}
+.hidden{display:none!important}
+.app-shell{width:min(100%,1500px)!important;margin:0 auto!important;display:grid!important;grid-template-columns:246px minmax(0,1fr)!important;gap:18px!important;align-items:start!important}
+.glass,.sidebar,.glass-panel,.stat,#zero-section,.member-tool{background:linear-gradient(145deg,#f8faff,#eaf0fc)!important;border:1px solid #fff!important;box-shadow:var(--shadow)!important;backdrop-filter:blur(18px)!important;color:var(--text)!important}
+.sidebar{position:sticky!important;top:16px!important;min-height:calc(100vh - 32px)!important;padding:15px!important;border-radius:25px!important;display:flex!important;flex-direction:column!important;gap:16px!important}
+.profile-card{display:flex!important;align-items:center!important;gap:12px!important;padding:14px!important;border-radius:19px!important;background:linear-gradient(145deg,#f8faff,#e9efff)!important;border:1px solid #fff!important;box-shadow:inset 3px 3px 7px #d3dced,inset -3px -3px 7px #fff!important}
+.profile-avatar{width:48px!important;height:48px!important;display:grid!important;place-items:center!important;border-radius:16px!important;background:linear-gradient(145deg,#8fc2ff,#7562e9)!important;color:#fff!important;box-shadow:0 7px 15px #7b98e955!important}
+.profile-greeting{font-size:14px!important;font-weight:800!important;color:#17213b!important}.profile-caption{font-size:9px!important;letter-spacing:1.1px!important;color:#71809c!important}
+.nav{display:grid!important;gap:7px!important}.nav a{display:flex!important;align-items:center!important;gap:11px!important;padding:12px 13px!important;border-radius:14px!important;color:#647391!important;text-decoration:none!important;font-size:12px!important;font-weight:700!important;border:1px solid transparent!important;transition:.2s!important}
+.nav a:hover,.nav a.active{color:#315fc0!important;background:linear-gradient(145deg,#e5edff,#f8faff)!important;border:1px solid #fff!important;box-shadow:inset 3px 3px 7px #d1dbed,inset -3px -3px 7px #fff!important}
+.nav-icon{color:#527fe0!important;font-size:17px!important}.sidebar-foot{margin-top:auto!important;padding:13px!important;border-radius:16px!important;background:linear-gradient(145deg,#e7efff,#f7f9ff)!important;color:#536b9c!important;font-size:11px!important;font-weight:800!important;border:1px solid #fff!important}.sidebar-foot small{display:block!important;margin-top:5px!important;color:#8491aa!important;font-size:9px!important;font-weight:500!important}
+.main{min-width:0!important}.topbar{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:14px!important;margin:3px 0 18px!important;padding:18px 20px!important;border-radius:23px!important;background:linear-gradient(145deg,#f9fbff,#eaf0fc)!important;border:1px solid #fff!important;box-shadow:var(--shadow)!important}
+.eyebrow{color:#507ee0!important;font-size:9px!important;font-weight:850!important;letter-spacing:1.5px!important}.topbar h1{font-size:clamp(21px,2.5vw,30px)!important;margin:5px 0!important;font-weight:850!important;letter-spacing:-.6px!important;color:#17213b!important}.sub{margin:0 0 8px!important;color:#75829c!important;font-size:12px!important}
+.top-actions{display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important}.time-widget{display:flex!important;align-items:center!important;gap:9px!important;padding:9px 12px!important;border-radius:15px!important;background:linear-gradient(145deg,#f8faff,#e8effb)!important;border:1px solid #fff!important;box-shadow:inset 3px 3px 6px #d3dced,inset -3px -3px 6px #fff!important}.time-widget strong{display:block!important;font-size:16px!important;color:#356bd3!important}.time-widget small{color:#7c89a3!important}.time-live-dot{background:#36b98b!important;box-shadow:0 0 9px #36b98b!important}
+#status{display:inline-flex!important;padding:6px 10px!important;border-radius:30px!important;background:#e3f7ef!important;border:1px solid #b9ebd7!important;color:#18845c!important;font-size:10px!important}
+button{border:1px solid #a9c8ff!important;border-radius:13px!important;padding:10px 14px!important;background:linear-gradient(110deg,#348cf0,#5756df)!important;color:#fff!important;font-weight:750!important;box-shadow:0 6px 14px #547fe944!important;cursor:pointer!important;transition:transform .18s,filter .18s!important}
+button:active{transform:translateY(1px)!important;filter:brightness(.97)!important}
+button.alt{background:linear-gradient(145deg,#f8faff,#e7eefc)!important;color:#4569b8!important;border:1px solid #fff!important;box-shadow:5px 5px 11px #cbd5e8,-5px -5px 11px #fff!important}
+.owner-banner{position:relative!important;isolation:isolate!important;overflow:hidden!important;display:flex!important;align-items:center!important;gap:clamp(14px,3vw,34px)!important;min-height:155px!important;padding:22px clamp(16px,3vw,30px)!important;margin:0 0 14px!important;border-radius:24px!important;background:linear-gradient(112deg,#4d8ff1,#5b76e8 60%,#8764e9)!important;border:1px solid #fff!important;box-shadow:0 12px 22px #718ee955!important}
+.owner-banner:before,.owner-banner:after{border-color:#ffffff44!important;box-shadow:0 0 0 28px #ffffff0c,0 0 0 60px #ffffff09!important}
+.owner-emblem{background:linear-gradient(145deg,#fff,#dce8ff)!important;color:#456fd1!important;border:1px solid #fff!important;box-shadow:inset 4px 4px 9px #cbd5e8,inset -4px -4px 9px #fff!important}
+.owner-details h2,.owner-details h2 strong{color:#fff!important}.owner-kicker{color:#e8efff!important}.owner-details p{color:#edf2ff!important}
+.welcome-hero{position:relative!important;overflow:hidden!important;display:flex!important;align-items:center!important;justify-content:space-between!important;min-height:142px!important;padding:23px 27px!important;margin-bottom:14px!important;border-radius:23px!important;background:linear-gradient(110deg,#438df1,#5b68e5 62%,#8a62e9)!important;border:1px solid #fff!important;box-shadow:0 12px 22px #718ee955!important}
+.welcome-hero:after{border-color:#ffffff44!important;box-shadow:0 0 0 28px #ffffff0c,0 0 0 60px #ffffff08!important}.welcome-copy h2,.welcome-copy p,.hero-chip{color:#fff!important}.welcome-copy h2{font-size:25px!important}.welcome-copy p{font-size:12px!important;opacity:.9!important}.hero-chip{background:#ffffff25!important;border:1px solid #ffffff55!important;border-radius:30px!important}.hero-character,.hero-plant{filter:drop-shadow(0 6px 10px #233b8b33)!important}
+.stat-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important;margin:0 0 15px!important}.stat{padding:15px!important;min-height:104px!important;position:relative!important;overflow:hidden!important;border-radius:19px!important;background:linear-gradient(145deg,#f9fbff,#e8effc)!important;border:1px solid #fff!important;box-shadow:var(--shadow)!important}
+.stat-label{font-size:10px!important;color:#7785a0!important}.stat-value{font-size:25px!important;font-weight:850!important;margin:8px 0 3px!important;color:#1b2947!important}.stat-note{font-size:10px!important;color:#397be9!important}.stat-icon{float:right!important;width:34px!important;height:34px!important;border-radius:12px!important;display:grid!important;place-items:center!important;background:linear-gradient(145deg,#a9caff,#7768e8)!important;color:#fff!important;font-size:16px!important;box-shadow:0 5px 12px #839ce955!important}
+.content-grid{display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr)!important;gap:14px!important}.content-grid>div{min-width:0!important}
+.glass-panel{padding:17px!important;margin:0 0 14px!important;border-radius:20px!important;scroll-margin-top:14px!important;background:linear-gradient(145deg,#f9fbff,#eaf0fc)!important;border:1px solid #fff!important;box-shadow:var(--shadow)!important}
+.section-title{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:8px!important;margin:0 0 12px!important}.section-title h2{font-size:15px!important;margin:0!important;font-weight:800!important;color:#1b2947!important}.section-title h3{font-size:12px!important;margin:0!important;font-weight:800!important;color:#1b2947!important}.muted{color:#7886a0!important;font-size:10px!important;line-height:1.55!important}
+.group,.member{padding:11px!important;border:1px solid #fff!important;border-radius:15px!important;margin:7px 0!important;background:linear-gradient(145deg,#f8faff,#eaf0fc)!important;box-shadow:inset 2px 2px 5px #d2dced,inset -2px -2px 5px #fff!important;color:#293754!important}
+.group-name,#thankYouGroups .group-name,#photoTargetGroups .group-name{color:#273653!important}
+input,select,textarea{background:linear-gradient(145deg,#edf3ff,#f9fbff)!important;border:1px solid #fff!important;color:#263451!important;border-radius:13px!important;box-shadow:inset 4px 4px 8px #d1dced,inset -4px -4px 8px #fff!important;padding:11px 13px!important}
+input::placeholder,textarea::placeholder{color:#8290aa!important}input:focus,select:focus,textarea:focus{outline:none!important;border-color:#9abaff!important;box-shadow:inset 2px 2px 5px #d1dced,0 0 0 3px #77a8ff2b!important}
+label,.toggle{color:#435271!important}input[type=checkbox]{accent-color:#4b78e8!important}
+#zero-section{border-radius:20px!important;background:linear-gradient(145deg,#f8faff,#eaf0fc)!important}
+.login-scene{position:relative!important;min-height:calc(100dvh - 32px)!important;border-radius:27px!important;padding:28px 14px!important;display:grid!important;place-items:center!important;overflow:hidden!important;background:radial-gradient(circle at 8% 4%,#d8e8ff,transparent 32%),radial-gradient(circle at 95% 96%,#e3ddff,transparent 35%),linear-gradient(145deg,#f8faff,#eaf0ff)!important}
+.login-cloud{border-color:#c6d9ff!important;box-shadow:0 0 0 18px #d5e4ff55,0 0 0 40px #fff8!important}
+.login-card{position:relative!important;width:min(100%,420px)!important;padding:30px 27px!important;border-radius:30px!important;background:linear-gradient(145deg,#f9fbff,#e8efff)!important;border:1px solid #fff!important;box-shadow:12px 12px 28px #cbd5e8,-12px -12px 28px #fff!important;text-align:center!important}
+.login-logo{width:112px!important;height:112px!important;margin:0 auto 21px!important;border-radius:30px!important;display:grid!important;place-items:center!important;position:relative!important;background:linear-gradient(145deg,#f9fbff,#e7efff)!important;box-shadow:8px 8px 18px #cbd5e8,-8px -8px 18px #fff,inset 1px 1px 2px #fff!important}
+.login-logo span,.login-logo i{font-style:normal!important;font-weight:900!important;font-size:51px!important;line-height:1!important;position:absolute!important;color:#2878ed!important;text-shadow:0 4px 8px #7caeff77!important}.login-logo span{transform:translate(-9px,-3px)!important}.login-logo i{transform:translate(14px,10px)!important;color:#6d5be4!important}
+.login-heading{font-size:31px!important;color:#17213b!important;text-shadow:none!important;margin:8px 0!important;font-weight:850!important}.login-subtitle{color:#71809e!important;font-size:12px!important;letter-spacing:4px!important}
+.login-form-wrap{margin-top:25px!important;padding:18px!important;border-radius:22px!important;background:linear-gradient(145deg,#edf3ff,#f8faff)!important;border:1px solid #fff!important;box-shadow:inset 5px 5px 10px #d1dced,inset -5px -5px 10px #fff!important}
+.login-brand{color:#7185ae!important;font-weight:800!important;letter-spacing:1.4px!important;font-size:10px!important;margin-bottom:16px!important}
+.login-input{display:flex!important;align-items:center!important;min-height:60px!important;padding:8px 14px!important;margin:0 0 14px!important;border-radius:17px!important;background:linear-gradient(145deg,#edf3ff,#f8faff)!important;border:1px solid #fff!important;box-shadow:inset 4px 4px 8px #d1dced,inset -4px -4px 8px #fff!important}
+.login-input>span{color:#61769c!important;font-size:21px!important}.login-input input{background:transparent!important;box-shadow:none!important;border:0!important;font-size:15px!important;width:100%!important}
+#form button{width:100%!important;height:59px!important;border-radius:18px!important;font-size:17px!important;background:linear-gradient(105deg,#258cf4,#214edc 72%,#7258e9)!important;box-shadow:0 9px 18px #477be866!important}#form button b{float:right!important;font-size:20px!important;margin-right:8px!important}
+.login-private{color:#71809e!important;font-size:11px!important;letter-spacing:.3px!important;margin-top:18px!important}.err{font-size:11px!important}
+@media(max-width:900px){body{padding:10px 10px 88px!important}.app-shell{grid-template-columns:1fr!important;gap:12px!important}.sidebar{position:fixed!important;z-index:1000!important;left:10px!important;right:10px!important;bottom:8px!important;top:auto!important;min-height:0!important;height:66px!important;padding:7px 8px!important;border-radius:21px!important;display:block!important;box-shadow:0 7px 25px #9eaccb77!important}.profile-card,.sidebar-foot{display:none!important}.nav{height:100%!important;display:flex!important;align-items:center!important;justify-content:space-around!important;gap:3px!important;overflow-x:auto!important}.nav a{flex:1!important;min-width:0!important;justify-content:center!important;flex-direction:column!important;gap:2px!important;padding:5px 2px!important;font-size:9px!important;line-height:1.2!important;text-align:center!important;white-space:normal!important}.nav-icon{font-size:17px!important}.main{padding:0!important}.topbar{align-items:flex-start!important;flex-direction:column!important;padding:16px!important}.top-actions{width:100%!important;justify-content:flex-start!important}.content-grid{grid-template-columns:1fr!important}.glass-panel{padding:14px!important}.login-scene{min-height:calc(100dvh - 20px)!important}}
+@media(max-width:560px){body{padding:8px 8px 86px!important}.topbar{gap:12px!important;margin-bottom:12px!important}.topbar h1{font-size:22px!important}.top-actions{gap:6px!important}.time-widget{flex:1!important;min-width:135px!important}.top-actions button{font-size:10px!important;padding:9px 10px!important}.owner-banner{min-height:135px!important;padding:16px!important;border-radius:20px!important}.owner-details h2{font-size:19px!important}.welcome-hero{min-height:125px!important;padding:17px!important}.welcome-copy h2{font-size:20px!important}.hero-character,.hero-plant{font-size:35px!important}.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}.stat{min-height:94px!important;padding:12px!important}.stat-value{font-size:22px!important}.glass-panel{padding:12px!important;border-radius:17px!important}.login-card{padding:25px 17px!important}.login-logo{width:100px!important;height:100px!important}.login-logo span,.login-logo i{font-size:46px!important}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+</style>
