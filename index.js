@@ -822,20 +822,35 @@ async function startBot(phone) {
         packName:"PRADEEP KMT",publisher:"",
         emojis:["🔊"],soundSha256
       });
-      // Preserve source aspect ratio: fit within 512x512 without crop or square padding.
+      // Adaptively compress animation until it fits the sound-sticker limit.
+      // Every pass preserves the original aspect ratio; no crop and no square stretch.
       const webpPath=path.join(tempDir,"animated.webp");
-      await execFileAsync("ffmpeg",[
-        "-y","-hide_banner","-loglevel","error","-i",videoPath,
-        "-t",String(audioSeconds),"-an",
-        "-vf","fps=15,scale=512:512:force_original_aspect_ratio=decrease:force_divisible_by=2,format=rgba",
-        "-c:v","libwebp_anim","-loop","0","-q:v","65",webpPath
-      ]);
-      const rawWebp=fs.readFileSync(webpPath);
-      const webpBuffer=injectWhatsAppExif(rawWebp,exifMeta,{
-        forceAnimatedDurationMs:Math.round(audioSeconds*1000)
-      });
-      const webpResult={webpBuffer,...parseWebpInfo(webpBuffer)};
-      if(webpResult.webpBuffer.length>950000)throw new Error("Animated WebP exceeds WhatsApp sound-sticker size limit.");
+      let webpResult=null;
+      const encodeProfiles=[
+        {side:512,fps:12,q:55},{side:480,fps:12,q:50},{side:448,fps:10,q:48},
+        {side:416,fps:10,q:44},{side:384,fps:9,q:42},{side:352,fps:8,q:40},
+        {side:320,fps:8,q:36},{side:288,fps:7,q:34}
+      ];
+      for(const profile of encodeProfiles){
+        await execFileAsync("ffmpeg",[
+          "-y","-hide_banner","-loglevel","error","-i",videoPath,
+          "-t",String(audioSeconds),"-an",
+          "-vf",`fps=${profile.fps},scale=${profile.side}:${profile.side}:force_original_aspect_ratio=decrease:force_divisible_by=2,format=rgba`,
+          "-c:v","libwebp_anim","-loop","0","-q:v",String(profile.q),webpPath
+        ]);
+        const rawWebp=fs.readFileSync(webpPath);
+        const candidate=injectWhatsAppExif(rawWebp,exifMeta,{
+          forceAnimatedDurationMs:Math.round(audioSeconds*1000)
+        });
+        console.log("[Sound Sticker] WebP encode attempt.",{
+          side:profile.side,fps:profile.fps,quality:profile.q,bytes:candidate.length
+        });
+        if(candidate.length<=950000){
+          webpResult={webpBuffer:candidate,...parseWebpInfo(candidate)};
+          break;
+        }
+      }
+      if(!webpResult)throw new Error("वीडियो Sound Sticker की सीमा से बड़ा है। वीडियो को छोटा करके फिर भेजें।");
       const result=await sendSoundSticker(sock,jid,{
         webpBuffer:webpResult.webpBuffer,audioBuffer,audioSeconds,
         audioMimetype:"audio/ogg; codecs=opus",soundSha256,
