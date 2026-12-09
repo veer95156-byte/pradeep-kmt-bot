@@ -8,7 +8,6 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.IBinder
 import android.view.*
-import android.view.inputmethod.InputMethodManager
 import android.webkit.*
 import android.widget.*
 import kotlin.math.max
@@ -25,13 +24,13 @@ class FloatingService : Service() {
         super.onCreate()
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
         if (Build.VERSION.SDK_INT >= 26) {
-            val ch = NotificationChannel(channel, "Floating Dashboard", NotificationManager.IMPORTANCE_LOW)
+            val ch = NotificationChannel(channel, "PRADEEP KMT BOT", NotificationManager.IMPORTANCE_LOW)
             getSystemService(NotificationManager::class.java).createNotificationChannel(ch)
         }
         val notification = if (Build.VERSION.SDK_INT >= 26)
-            Notification.Builder(this, channel).setContentTitle("PRADEEP Floating Dashboard")
-                .setContentText("Floating dashboard is ready").setSmallIcon(android.R.drawable.ic_menu_view).build()
-        else Notification.Builder(this).setContentTitle("PRADEEP Floating Dashboard")
+            Notification.Builder(this, channel).setContentTitle("PRADEEP KMT BOT")
+                .setContentText("Floating Dashboard is ready").setSmallIcon(android.R.drawable.ic_menu_view).build()
+        else Notification.Builder(this).setContentTitle("PRADEEP KMT BOT")
             .setSmallIcon(android.R.drawable.ic_menu_view).build()
         startForeground(42, notification)
     }
@@ -46,9 +45,7 @@ class FloatingService : Service() {
             (if (focusable) WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH else WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE)
         return WindowManager.LayoutParams(w, h,
             if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else WindowManager.LayoutParams.TYPE_PHONE,
-            flags, PixelFormat.TRANSLUCENT).apply {
-                softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
-            }
+            flags, PixelFormat.TRANSLUCENT).apply { softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE }
     }
 
     private fun bg(color: Int, radius: Float) = GradientDrawable().apply { setColor(color); cornerRadius = radius }
@@ -56,23 +53,22 @@ class FloatingService : Service() {
     private fun showBubble() {
         if (bubble != null || expanded) return
         val b = TextView(this).apply {
-            text = "P"; textSize = 21f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
+            text = "🤖"; textSize = 25f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
             background = bg(Color.rgb(19, 91, 76), 100f); elevation = 16f
         }
-        val p = lp(58, 58, false).apply { gravity = Gravity.TOP or Gravity.END; x = 10; y = 220 }
+        val p = lp(62, 62, false).apply { gravity = Gravity.TOP or Gravity.END; x = 10; y = 220 }
         b.setOnTouchListener(object : View.OnTouchListener {
-            var sx = 0f; var sy = 0f; var ox = 0; var oy = 0; var moved = false
+            var sx=0f; var sy=0f; var ox=0; var oy=0; var moved=false
             override fun onTouch(v: View, e: MotionEvent): Boolean {
-                when (e.action) {
+                when(e.action) {
                     MotionEvent.ACTION_DOWN -> { sx=e.rawX; sy=e.rawY; ox=p.x; oy=p.y; moved=false; return true }
                     MotionEvent.ACTION_MOVE -> {
                         val dx=(e.rawX-sx).toInt(); val dy=(e.rawY-sy).toInt()
-                        if (kotlin.math.abs(dx)+kotlin.math.abs(dy)>8) moved=true
+                        if(kotlin.math.abs(dx)+kotlin.math.abs(dy)>8) moved=true
                         p.x=max(0,ox-dx); p.y=max(0,oy+dy); wm.updateViewLayout(b,p); return true
                     }
-                    MotionEvent.ACTION_UP -> { if (!moved) showPanel(); return true }
-                }
-                return true
+                    MotionEvent.ACTION_UP -> { if(!moved) showPanel(); return true }
+                }; return true
             }
         })
         bubble=b
@@ -80,43 +76,39 @@ class FloatingService : Service() {
     }
 
     private fun showPanel() {
-        if (expanded) return
+        if(expanded) return
         bubble?.let { try { wm.removeView(it) } catch (_: Exception) {} }; bubble=null
-
-        val root = LinearLayout(this).apply {
+        val root=LinearLayout(this).apply {
             orientation=LinearLayout.VERTICAL; background=bg(Color.rgb(15,22,32),32f)
             clipToOutline=true; elevation=24f
         }
-        val bar = LinearLayout(this).apply {
+        val bar=LinearLayout(this).apply {
             orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL
             setPadding(10,4,6,4); background=bg(Color.rgb(24,68,62),28f)
         }
-        val label = TextView(this).apply { text="PRADEEP  •  DASHBOARD"; setTextColor(Color.WHITE); textSize=12f }
-        val mini = TextView(this).apply { text="—"; textSize=23f; setTextColor(Color.WHITE); gravity=Gravity.CENTER }
-        val grow = TextView(this).apply { text="□"; textSize=20f; setTextColor(Color.WHITE); gravity=Gravity.CENTER }
-        val close = TextView(this).apply { text="×"; textSize=25f; setTextColor(Color.WHITE); gravity=Gravity.CENTER }
+        val logo=TextView(this).apply { text="🤖"; textSize=17f; gravity=Gravity.CENTER }
+        val label=TextView(this).apply { text="PRADEEP KMT BOT"; setTextColor(Color.WHITE); textSize=12f }
+        val mini=TextView(this).apply { text="—"; textSize=23f; setTextColor(Color.WHITE); gravity=Gravity.CENTER }
+        val grow=TextView(this).apply { text="□"; textSize=20f; setTextColor(Color.WHITE); gravity=Gravity.CENTER }
+        val close=TextView(this).apply { text="×"; textSize=25f; setTextColor(Color.WHITE); gravity=Gravity.CENTER }
+        bar.addView(logo,LinearLayout.LayoutParams(30,48))
         bar.addView(label,LinearLayout.LayoutParams(0,48,1f))
         bar.addView(mini,LinearLayout.LayoutParams(42,48))
         bar.addView(grow,LinearLayout.LayoutParams(42,48))
         bar.addView(close,LinearLayout.LayoutParams(36,48))
-
-        val browser = WebView(this).apply {
+        val browser=WebView(this).apply {
             settings.javaScriptEnabled=true; settings.domStorageEnabled=true; settings.databaseEnabled=true
             settings.setSupportMultipleWindows(false); settings.javaScriptCanOpenWindowsAutomatically=false
             settings.loadsImagesAutomatically=true
             webViewClient=WebViewClient(); webChromeClient=WebChromeClient()
             val url=getSharedPreferences("floating",MODE_PRIVATE).getString("url","") ?: ""
-            if (url.startsWith("https://")) loadUrl(url)
+            if(url.startsWith("https://")) loadUrl(url)
         }
-        web=browser
-        root.addView(bar)
-        root.addView(browser,LinearLayout.LayoutParams(-1,0,1f))
-        val sw=resources.displayMetrics.widthPixels
-        val sh=resources.displayMetrics.heightPixels
+        web=browser; root.addView(bar); root.addView(browser,LinearLayout.LayoutParams(-1,0,1f))
+        val sw=resources.displayMetrics.widthPixels; val sh=resources.displayMetrics.heightPixels
         val p=lp((sw*0.94).toInt(),(sh*0.80).toInt(),true).apply { gravity=Gravity.CENTER }
         panel=root; expanded=true
         try { wm.addView(root,p) } catch (_: Exception) { expanded=false; panel=null; showBubble(); return }
-
         mini.setOnClickListener { minimize() }
         close.setOnClickListener { stopSelf() }
         grow.setOnClickListener {
@@ -141,11 +133,9 @@ class FloatingService : Service() {
         panel?.let { try { wm.removeView(it) } catch (_: Exception) {} }
         web?.destroy(); web=null; panel=null; expanded=false; showBubble()
     }
-
     override fun onDestroy() {
         panel?.let { try { wm.removeView(it) } catch (_: Exception) {} }
-        web?.destroy()
-        bubble?.let { try { wm.removeView(it) } catch (_: Exception) {} }
+        web?.destroy(); bubble?.let { try { wm.removeView(it) } catch (_: Exception) {} }
         super.onDestroy()
     }
     override fun onBind(intent: Intent?): IBinder? = null
