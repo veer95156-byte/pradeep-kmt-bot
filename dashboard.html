@@ -1180,6 +1180,47 @@ button:active{animation:none}
   content:none!important;display:none!important;box-shadow:none!important;
 }
 </style>
+<style id="uniform-timer-led-final">
+/* One identical 8px LED for every dashboard toggle, matching the clock indicator. */
+@keyframes uniformTimerLedBlink{
+  0%,100%{opacity:1;transform:scale(1);box-shadow:0 0 5px currentColor,0 0 10px currentColor}
+  50%{opacity:.42;transform:scale(.78);box-shadow:0 0 2px currentColor,0 0 5px currentColor}
+}
+#app label.toggle{
+  position:relative!important;display:inline-flex!important;
+  flex-direction:row!important;align-items:center!important;
+  gap:9px!important;
+}
+#app label.toggle::before{
+  content:""!important;display:inline-block!important;
+  width:8px!important;height:8px!important;min-width:8px!important;
+  max-width:8px!important;flex:0 0 8px!important;
+  padding:0!important;margin:0!important;
+  border:0!important;outline:0!important;border-radius:50%!important;
+  background:#ff416d!important;background-color:#ff416d!important;
+  color:#ff416d!important;opacity:1;transform:scale(1);
+  box-shadow:0 0 5px currentColor,0 0 10px currentColor!important;
+  animation:uniformTimerLedBlink 1.6s ease-in-out infinite!important;
+}
+#app label.toggle:has(input[type="checkbox"]:checked)::before{
+  background:#35ff91!important;background-color:#35ff91!important;
+  color:#35ff91!important;
+}
+#app label.toggle input[type="checkbox"]{
+  position:absolute!important;left:0!important;top:50%!important;
+  width:1px!important;height:1px!important;min-width:1px!important;
+  margin:0!important;padding:0!important;opacity:0!important;
+  overflow:hidden!important;pointer-events:none!important;
+  appearance:none!important;-webkit-appearance:none!important;
+  border:0!important;background:transparent!important;box-shadow:none!important;
+  animation:none!important;
+}
+#app label.toggle input[type="checkbox"]::before,
+#app label.toggle input[type="checkbox"]::after{content:none!important;display:none!important}
+@media(prefers-reduced-motion:reduce){
+  #app label.toggle::before{animation:uniformTimerLedBlink 1.6s ease-in-out infinite!important}
+}
+</style>
 </html>
 
 
