@@ -44,23 +44,30 @@ class MainActivity:FragmentActivity(){
  private lateinit var statusText: TextView
  private lateinit var outputText: TextView
  private lateinit var linuxRuntime: LinuxRuntime
- private fun runTermux(action: String) {
-  try {
-   val command = Intent().setClassName("com.termux", "com.termux.app.RunCommandService")
-    .setAction("com.termux.RUN_COMMAND")
-    .putExtra("com.termux.RUN_COMMAND_PATH", "/data/data/com.termux/files/usr/bin/bash")
-    .putExtra("com.termux.RUN_COMMAND_ARGUMENTS", arrayOf("-lc", "bash ~/pradeep-kmt-bot/mobile-control.sh $action"))
-    .putExtra("com.termux.RUN_COMMAND_WORKDIR", "/data/data/com.termux/files/home")
-    .putExtra("com.termux.RUN_COMMAND_BACKGROUND", true)
-    .putExtra("com.termux.RUN_COMMAND_LABEL", "PRADEEP KMT BOT: $action")
-   val callback = Intent(this, TermuxResultReceiver::class.java).setAction("com.pradeepkmt.floating.TERMUX_RESULT")
-   val flags = android.app.PendingIntent.FLAG_ONE_SHOT or if (android.os.Build.VERSION.SDK_INT >= 31) android.app.PendingIntent.FLAG_MUTABLE else 0
-   val pending = android.app.PendingIntent.getBroadcast(this, (System.currentTimeMillis() % Int.MAX_VALUE).toInt(), callback, flags)
-   command.putExtra("com.termux.RUN_COMMAND_PENDING_INTENT", pending)
-   startService(command)
-   statusText.text = "Command sent to Termux…"
-  } catch (e: Exception) {
-   statusText.text = "Termux connection failed: ${e.message ?: "check permissions"}"
+ private fun runBot(action: String) {
+  BotRuntimeService.listener = { message -> runOnUiThread { outputText.text = message; statusText.text = "LOCAL BOT: ${BotRuntimeService.runtime?.status() ?: "STARTING"}" } }
+  when (action) {
+   "start" -> {
+    val intent = Intent(this, BotRuntimeService::class.java).setAction(BotRuntimeService.ACTION_START)
+    ContextCompat.startForegroundService(this, intent)
+    statusText.text = "Local bot start request भेजी गई…"
+   }
+   "stop" -> {
+    val intent = Intent(this, BotRuntimeService::class.java).setAction(BotRuntimeService.ACTION_STOP)
+    ContextCompat.startForegroundService(this, intent)
+    statusText.text = "Bot stop request भेजी गई…"
+   }
+   "status" -> {
+    statusText.text = "Bot: ${BotRuntimeService.runtime?.status() ?: "STOPPED"}"
+    outputText.text = BotRuntimeService.runtime?.logs() ?: "Bot अभी start नहीं हुआ।"
+   }
+   "logs" -> outputText.text = BotRuntimeService.runtime?.logs() ?: "अभी logs उपलब्ध नहीं हैं।"
+   "restart" -> {
+    BotRuntimeService.runtime?.stop { }
+    val intent = Intent(this, BotRuntimeService::class.java).setAction(BotRuntimeService.ACTION_START)
+    ContextCompat.startForegroundService(this, intent)
+    statusText.text = "Bot restart request भेजी गई…"
+   }
   }
  }
  private fun homeButton(label: String, action: () -> Unit): Button = Button(this).apply {
@@ -69,8 +76,8 @@ class MainActivity:FragmentActivity(){
  private fun showHome() {
   val root = LinearLayout(this).apply { orientation = 1; setPadding(20,24,20,20); setBackgroundColor(Color.rgb(237,243,255)) }
   root.addView(TextView(this).apply { text="PRADEEP KMT BOT"; textSize=24f; setTextColor(Color.rgb(23,33,59)); setTypeface(null,1) })
-  root.addView(TextView(this).apply { text="TERMUX CONTROL CENTER"; textSize=11f; setTextColor(Color.rgb(89,112,160)) })
-  statusText = TextView(this).apply { text="Termux status not checked"; textSize=15f; setTextColor(Color.rgb(23,33,59)); setPadding(0,24,0,16) }
+  root.addView(TextView(this).apply { text="STANDALONE ANDROID CONTROL CENTER"; textSize=11f; setTextColor(Color.rgb(89,112,160)) })
+  statusText = TextView(this).apply { text="Local bot status not checked"; textSize=15f; setTextColor(Color.rgb(23,33,59)); setPadding(0,24,0,16) }
   root.addView(statusText)
   val grid = LinearLayout(this).apply { orientation=1 }
   grid.addView(homeButton("INSTALL EMBEDDED LINUX") {
@@ -82,11 +89,11 @@ class MainActivity:FragmentActivity(){
     }
    }
   })
-  grid.addView(homeButton("↻  CHECK STATUS") { runTermux("status") })
-  grid.addView(homeButton("▶  START BOT") { runTermux("start") })
-  grid.addView(homeButton("■  STOP BOT") { runTermux("stop") })
-  grid.addView(homeButton("⟳  RESTART BOT") { runTermux("restart") })
-  grid.addView(homeButton("▤  VIEW LIVE LOGS") { runTermux("logs") })
+  grid.addView(homeButton("↻  CHECK STATUS") { runBot("status") })
+  grid.addView(homeButton("▶  START BOT") { runBot("start") })
+  grid.addView(homeButton("■  STOP BOT") { runBot("stop") })
+  grid.addView(homeButton("⟳  RESTART BOT") { runBot("restart") })
+  grid.addView(homeButton("▤  VIEW LIVE LOGS") { runBot("logs") })
   grid.addView(homeButton("OPEN OWNER DASHBOARD") { showDashboard("http://127.0.0.1:3000/") })
   grid.addView(homeButton("FLOATING DASHBOARD") {
    if (!Settings.canDrawOverlays(this)) startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
