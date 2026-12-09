@@ -982,4 +982,31 @@ body:before,body:after{display:none!important}
  #login .login-form-wrap{margin-top:20px!important}
 }
 @media(max-width:380px){#app .top-actions{grid-template-columns:1fr auto!important}#app #logout{grid-column:2}#app .owner-emblem{flex-basis:62px!important;width:62px!important;height:62px!important}#app .owner-details h2{font-size:15px!important}}
-</style></body></html>
+</style>
+<style id="p-kmt-browser-fix-v2">
+/* Browser-first responsive layout; never override the auth visibility gate. */
+#app.app-shell.hidden{display:none!important}
+#login.hidden{display:none!important}
+#app.app-shell:not(.hidden){display:grid!important}
+@media(max-width:720px){
+ body{padding:10px 10px 20px!important;min-height:100vh!important}
+ #app.app-shell:not(.hidden){display:block!important;width:100%!important;min-height:100vh!important;padding:0 0 18px!important}
+ #app .sidebar{position:relative!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;width:100%!important;height:auto!important;min-height:0!important;margin:0 0 12px!important;padding:10px!important;border-radius:16px!important;display:block!important}
+ #app .sidebar .profile-card{display:flex!important}
+ #app .sidebar .sidebar-foot{display:block!important;margin-top:10px!important}
+ #app .nav{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:5px!important;padding:3px 0 5px!important;scrollbar-width:thin!important}
+ #app .nav a{flex:0 0 auto!important;min-width:max-content!important;max-width:none!important;min-height:40px!important;padding:9px 12px!important;display:flex!important;flex-direction:row!important;gap:7px!important;white-space:nowrap!important;font-size:11px!important}
+ #app .nav-icon{width:auto!important}
+ #app .topbar{display:block!important;padding:14px!important;margin:0 0 10px!important}
+ #app .top-actions{display:flex!important;flex-wrap:wrap!important;gap:6px!important;margin-top:10px!important}
+ #app #refresh{position:static!important;display:inline-grid!important;width:38px!important;height:38px!important;min-height:38px!important;margin:4px!important}
+ #app .owner-banner{margin-top:0!important}
+ #login.login-scene{min-height:100dvh!important;margin:0!important;padding:18px 12px!important;grid-template-columns:1fr!important;gap:14px!important;align-content:center!important}
+ #login.login-scene:before{min-height:120px!important;height:auto!important;padding:22px!important;margin:0!important;border-radius:17px!important;font-size:26px!important}
+ #login .login-card{max-width:460px!important;padding:22px 18px!important}
+}
+@media(min-width:721px){
+ #login.login-scene{margin:0!important;min-height:100vh!important}
+}
+</style>
+</body></html>
