@@ -1644,6 +1644,7 @@ try {
     clearImportedDashboardPhotos,
     getGroups,
     updateSetting,
+    updateWelcomeMessage,
     getInactiveMembers,
     getZeroPostMembers,
     getGroupAnalytics,
