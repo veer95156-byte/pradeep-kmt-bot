@@ -1221,6 +1221,28 @@ button:active{animation:none}
   #app label.toggle::before{animation:uniformTimerLedBlink 1.6s ease-in-out infinite!important}
 }
 </style>
+<style id="exact-clock-pulse-toggle-led">
+/* Use the exact same pulse animation as .time-live-dot: brightness breathes, dot stays filled. */
+#app label.toggle{
+  display:inline-flex!important;align-items:center!important;
+  flex-direction:row!important;gap:9px!important;
+}
+#app label.toggle::before{
+  content:""!important;display:inline-block!important;
+  width:8px!important;height:8px!important;min-width:8px!important;
+  max-width:8px!important;flex:0 0 8px!important;
+  border:0!important;outline:0!important;border-radius:50%!important;
+  background:#ff416d!important;color:#ff416d!important;
+  opacity:1;transform:scale(1);
+  box-shadow:0 0 10px currentColor!important;
+  animation:pulse 1.6s infinite!important;
+}
+#app label.toggle:has(input[type="checkbox"]:checked)::before{
+  background:#35ff91!important;color:#35ff91!important;
+  box-shadow:0 0 10px currentColor!important;
+  animation:pulse 1.6s infinite!important;
+}
+</style>
 </html>
 
 
