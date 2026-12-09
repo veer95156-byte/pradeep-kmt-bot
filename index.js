@@ -574,29 +574,96 @@ async function startBot(phone) {
   });
   activeSocket = sock;
   sock.ev.on("creds.update", saveCreds);
-  const shayariReplyLines = ["लाजवाब! ❤️","वाह जी वाह! 😍","क्या बात है! 🔥","बेमिसाल! ✨","शानदार! 👌","दिल जीत लिया! 💖","गज़ब! 🦋","एक नंबर! 💯","वाह कमाल! ❤️","बहुत खूब! 🥰","नायाब! 🌸","खूब कहा! 🥀","उम्दा! 👏","जबरदस्त! 🔥","कमाल! 💫","वाह! 🌹","सुपर्ब! 💕","दिलकश! ✨","अद्भुत! ❤️","मस्त! 😍","खूबसूरत! 🌷","बेहतरीन! 💯","क्या अंदाज़ है! 🦋","गज़ब लिखते हो! 🔥","वाह कमाल! 👌","शब्दों का जादू! ✨","दिल छू लिया! ❤️","लिखावट शानदार! 🌹","अल्फ़ाज़ कमाल! 💞","एकदम लाजवाब! 😍","बहुत सुंदर! 🌸","क्या खूब! 👏","जियो! ❤️","वाह भाई वाह! 🔥","निराला अंदाज़! ✨","खास लिखा है! 💖","मनमोहक! 🌺","सुकून भरा! 🥰","गहरी बात! 🥀","प्यारा अंदाज़! 💕","वाह वाह! 🌟","कमाल की बात! 💯","शानदार अल्फ़ाज़! ❤️","दिलकश अंदाज़! 🌹","खूब लिखा! 👌","अति सुंदर! ✨","मज़ेदार! 😍","सही बात! 💯","वाह क्या बात! 🦋","काबिल-ए-तारीफ़! 👏","बहुत प्यारा! 💗","गज़ब का हुनर! 🔥","अंदाज़ निराला! 🌸","एकदम सही! ❤️","लिखते रहो! ✨","खूब जमे! 😍","दिल से वाह! 💖","सुकून मिला! 🌷","क्या खूब अंदाज़! 🥰","शब्द अनमोल! 💫","वाह उस्ताद! 👌","जबरदस्त अंदाज़! 🔥","मन खुश कर दिया! ❤️","बहुत उम्दा! 🌹","लाजवाब अल्फ़ाज़! 💞","वाह, शानदार! 🌟","दिल खुश हुआ! 😍","कितना प्यारा! 🌸","खूबसूरत सोच! ✨","कमाल कर दिया! 💯","बढ़िया जी! ❤️","शब्दों की चमक! 💫","बहुत खास! 🥀","वाह रे वाह! 😄","अंदाज़ पसंद आया! 💖","सच में खूब! 👏","एकदम बेमिसाल! 🌹","दिल से तारीफ़! ❤️","गजब का एहसास! ✨","शानदार प्रस्तुति! 👌","क्या खूब लिखा! 🥰","वाह, नायाब! 🌺","मोहक! 💕","अल्फ़ाज़ प्यारे! 🦋","सादगी कमाल! 🤍","बेहद खूबसूरत! 🌷","वाह, दिल खुश! ❤️","बात में दम है! 🔥","जबरदस्त सोच! 💯","बहुत ही खूब! 😍","खास अंदाज़! ✨","शब्दों में जान! 💖","सुकून ही सुकून! 🌸","तारीफ़ बनती है! 👏","वाह, क्या हुनर! 🌹","नायाब अंदाज़! 🥰","दिल से शानदार! ❤️","मज़ा आ गया! 🔥","कमाल की रचना! ✨","खूब खूब! 💞","बस वाह! 😍","बहुत बढ़िया! 👌","वाह, गज़ब! 💫","अद्भुत अंदाज़! 🌷","पढ़कर अच्छा लगा! ❤️","कितनी सुंदर बात! 🌸","जितनी बार पढ़ो, वाह! 😍","शानदार अभिव्यक्ति! ✨","दिल तक पहुँची! 💖","क्या खूब एहसास! 🥀","एकदम प्यारी! 🦋","लिखने का हुनर! 👏","वाह, बेमिसाल! 🌟","खूबसूरत अल्फ़ाज़! 💕","दिल से निकला! ❤️","बहुत नायाब! 🌹","अंदाज़ ही अलग! 🔥","सच में लाजवाब! 💯","वाह, मनमोहक! 🌺","खूब जच रहा! 👌","कमाल की पंक्तियाँ! ✨","दिल को भाया! 💖","प्यारी प्रस्तुति! 🌸","वाह, उम्दा! 🥰","अल्फ़ाज़ों का कमाल! ❤️","एक से बढ़कर एक! 🔥","शब्दों में एहसास! 💫","बहुत शानदार जी! 🌹","वाह, क्या खूब! 👏","दिल जीतने वाली! 💞","सादगी में कमाल! 🤍","काफी खूब! 😍","निखरा हुआ अंदाज़! ✨","लिखावट में जादू! 🦋","वाह, बहुत खूब! ❤️"];
+  const shayariCommentPools = {
+    hi: {
+      love: ["वाह, एहसासों को बहुत खूबसूरती से शब्द दिए हैं ❤️","कुछ पंक्तियाँ सीधे दिल तक पहुँचती हैं, ये भी उनमें से हैं 💖","बहुत प्यारा लिखा है, हर लफ़्ज़ में अपनापन है 🌹","अल्फ़ाज़ कम हैं, एहसास बहुत गहरे हैं ✨"],
+      sad: ["बहुत गहरी बात कही है, पढ़कर ठहरने का मन हुआ 🥀","कुछ एहसास सच में शब्दों से ज़्यादा कह जाते हैं 🤍","दर्द को इतने सलीके से कहना भी एक हुनर है 🌙","हर पंक्ति में एक अलग एहसास है, खूब लिखा है 🍂"],
+      friendship: ["दोस्ती की खूबसूरती बहुत अच्छे से बयां की है 🤝❤️","सच्चे रिश्तों की बात ही अलग होती है, खूब लिखा है ✨","यारी पर इतनी प्यारी बात, दिल खुश हो गया 😊","रिश्तों का असली मतलब खूबसूरती से समझाया है 💛"],
+      motivation: ["बहुत खूब! सोच भी शानदार और बात भी दमदार 🔥","कमाल की बात कही है, हौसला बनाए रखना चाहिए 💯","लफ़्ज़ों में अच्छी सीख है, शानदार 👏","सच में, ऐसी सोच ही आगे बढ़ने की ताकत देती है ✨"],
+      nature: ["नज़ारे और एहसास दोनों ही खूबसूरत लग रहे हैं 🌿","कुदरत की बातों को बहुत प्यारे अंदाज़ में लिखा है 🍃","सुकून भरे अल्फ़ाज़, पढ़कर अच्छा लगा 🌸","हर पंक्ति में एक अलग-सा सुकून है 🤍"],
+      general: ["बहुत खूब लिखा है, पढ़कर अच्छा लगा ❤️","अल्फ़ाज़ों का चुनाव बहुत प्यारा है ✨","बात दिलचस्प भी है और खूबसूरत भी 👏","सादगी से कही गई बहुत गहरी बात 🌷","वाह, लिखने का अंदाज़ पसंद आया 😊"]
+    },
+    en: {
+      love: ["Beautifully expressed — every line carries a lovely feeling ❤️","Such a heartfelt thought, beautifully written ✨","These words have a warmth of their own 💖"],
+      sad: ["Deep words. Some feelings really stay with us 🥀","Beautifully put — quiet words, strong emotions 🤍","There is a lot of feeling in these lines 🌙"],
+      friendship: ["A lovely way to describe true friendship 🤝","Real bonds are special — beautifully expressed ❤️","This captures friendship so well ✨"],
+      motivation: ["Well said! A powerful thought to remember 🔥","Great perspective — keep that spirit alive 💯","Simple words, meaningful message 👏"],
+      nature: ["Such a peaceful thought, beautifully expressed 🌿","Lovely words with a calm, soothing feel 🍃","Nature and words, both full of beauty ✨"],
+      general: ["Beautifully written, enjoyed reading this ❤️","Lovely expression and a thoughtful message ✨","These lines have a nice feel to them 👏","Well expressed — simple and meaningful 🌷"]
+    }
+  };
+  const shayariThemeWords = {
+    love: "प्यार मोहब्बत इश्क़ इश्क ishq love दिल दिलबर चाहत चahat सनम साजन जान जुदाई मिलन वफा वफ़ा बेवफा इंतजार इंतज़ार यादें याद ख्वाब ख़्वाब धड़कन रिश्ता अपना yours beloved heart romance forever",
+    sad: "दर्द गम ग़म उदासी तन्हाई अकेला अकेली आंसू आँसू रोना बिछड़ना जुदाई खामोशी ख़ामोशी टूटना यादें याद बीता अतीत इंतजार इंतज़ार bewafa alone lonely tears pain broken sorrow missing silence memories loss",
+    friendship: "दोस्ती दोस्त यारी यार मित्र साथी दोस्ती दोस्ताना दोस्ती दोस्त friends friendship buddy together साथी याराना",
+    motivation: "हौसला मेहनत मंजिल मंज़िल सपने सपना उम्मीद कोशिश जीत हार सफलता जिंदगी ज़िंदगी आगे बढ़ना खुद भरोसा रास्ता सफर संघर्ष मेहनत strength dream success courage believe journey rise",
+    nature: "कुदरत प्रकृति मौसम बारिश बरसात हवा आसमान चांद चाँद सूरज सितारे फूल पेड़ नदी पहाड़ शाम सुबह रात बादल धरती nature rain sky moon stars flower breeze sunshine"
+  };
+  function unwrapCaptionMessage(message) {
+    let m=message;
+    for(let i=0;i<6;i++){
+      if(m?.ephemeralMessage?.message){m=m.ephemeralMessage.message;continue;}
+      if(m?.viewOnceMessage?.message){m=m.viewOnceMessage.message;continue;}
+      if(m?.viewOnceMessageV2?.message){m=m.viewOnceMessageV2.message;continue;}
+      break;
+    }
+    const media=m?.imageMessage||m?.videoMessage;
+    return media ? String(media.caption||"").trim() : "";
+  }
+  function classifyShayariCaption(caption) {
+    const clean=String(caption||"").replace(/https?:\/\/\S+/gi," ").replace(/@\S+/g," ").trim();
+    const words=clean.toLowerCase().match(/[\p{L}\p{M}]+/gu)||[];
+    if(clean.length<18||clean.length>1200||words.length<5)return null;
+    const devanagari=/[\u0900-\u097F]/.test(clean);
+    const romanWords=words.filter(w=>romanHindiSignals.has(w)).length;
+    const englishWords=words.filter(w=>/^[a-z]+$/i.test(w)).length;
+    const lang=devanagari||romanWords>=2?"hi":englishWords>=5?"en":null;
+    if(!lang)return null;
+    const lines=clean.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+    const poeticShape=lines.length>=2 || /[।!?…]/.test(clean);
+    if(!poeticShape && words.length<9)return null;
+    const normalized=clean.toLowerCase();
+    let theme="general",best=0;
+    for(const [name,raw] of Object.entries(shayariThemeWords)){
+      const count=raw.split(/\s+/).filter(word=>word.length>1&&normalized.includes(word)).length;
+      if(count>best){best=count;theme=name;}
+    }
+    return {lang,theme,text:clean};
+  }
   async function replyToPhotoShayari(msg, groupId) {
-    const global = settings.__global || {};
-    if (global.shayariAutoReply?.enabled !== true || !Array.isArray(global.shayariAutoReply.groupIds) || !global.shayariAutoReply.groupIds.includes(groupId) || msg?.key?.fromMe) return false;
-    let m=msg.message; while(m?.ephemeralMessage?.message)m=m.ephemeralMessage.message; while(m?.viewOnceMessage?.message)m=m.viewOnceMessage.message;
-    const media=m?.imageMessage||m?.videoMessage; const caption=String(media?.caption||"").trim();
-    if(!media||!caption||caption.length<12||caption.length>1200) return false;
-    const words=caption.toLowerCase().match(/[a-zA-Z]+/g)||[];
-    const romanHindi=words.some(w=>romanHindiSignals.has(w));
-    const devanagari=/[\u0900-\u097F]/.test(caption);
-    const hasPoetryShape=caption.split(/\r?\n/).filter(x=>x.trim()).length>=2;
-    if(!devanagari&&!romanHindi) return false;
-    if(!hasPoetryShape && words.length<4 && !devanagari) return false;
-    const g=settings.__global ||= {}; g.shayariReplyHistory ||= {};
+    const config=getShayariReplySettings();
+    if(!config.enabled||!config.groupIds.includes(groupId)||msg?.key?.fromMe)return false;
+    const caption=unwrapCaptionMessage(msg.message);
+    const detected=classifyShayariCaption(caption);
+    if(!detected)return false;
+    const g=settings.__global ||= {};
+    g.shayariReplyHistory ||= {};
+    g.shayariReplySeenMessages ||= {};
+    g.shayariReplyLastSentAt ||= {};
+    const messageId=String(msg?.key?.id||"");
+    if(!messageId)return false;
+    const seen=g.shayariReplySeenMessages[groupId] ||= [];
+    if(seen.includes(messageId))return false;
+    const now=Date.now();
+    if(now-(Number(g.shayariReplyLastSentAt[groupId])||0)<8000)return false;
     const history=g.shayariReplyHistory[groupId] ||= [];
-    const available=shayariReplyLines.filter(line=>!history.includes(line));
-    const pool=available.length?available:shayariReplyLines;
-    const reply=pool[crypto.randomInt(pool.length)];
+    const pool=shayariCommentPools[detected.lang][detected.theme]||shayariCommentPools[detected.lang].general;
+    const recentComments=history.slice(-25);
+    const choices=pool.filter(line=>!recentComments.includes(line));
+    const replyPool=choices.length?choices:pool;
+    const reply=replyPool[crypto.randomInt(replyPool.length)];
     try {
       await sock.sendMessage(groupId,{text:reply},{quoted:msg});
-      history.push(reply); if(history.length>Math.min(300,shayariReplyLines.length-1)) history.splice(0,history.length- Math.min(300,shayariReplyLines.length-1));
-      saveSettings(); return true;
-    } catch(error) { console.error("[Shayari Auto Reply] Failed:",error.message); return false; }
+      seen.push(messageId);if(seen.length>500)seen.splice(0,seen.length-400);
+      history.push(reply);if(history.length>100)history.splice(0,history.length-80);
+      g.shayariReplyLastSentAt[groupId]=now;
+      saveSettings();
+      console.log("[Shayari Auto Comment]",{groupId,theme:detected.theme,language:detected.lang,messageId});
+      return true;
+    } catch(error) {
+      console.error("[Shayari Auto Comment] Failed:",error.message);
+      return false;
+    }
   }
   const thankYouLines=[
     "आपके प्यारे जवाब के लिए दिल से धन्यवाद! ❤️🙏",
