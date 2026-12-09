@@ -1803,8 +1803,6 @@ async function startBot(phone) {
         }
         if (type === "append") continue;
       } else {
-        const imported = await importPersonalChatSticker(msg,jid);
-        if (imported) console.log("[Sticker Library] Imported sticker from owner self-chat.");
         if (type === "append") continue;
       }
       const text = messageText(msg.message);
