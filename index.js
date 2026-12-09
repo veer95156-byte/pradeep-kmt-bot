@@ -16,7 +16,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import readline from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
-import { sendSoundSticker, buildWhatsAppStickerMeta, transcodeToStickerWebp } from "wa-sound-sticker";
+import { sendSoundSticker, buildWhatsAppStickerMeta, injectWhatsAppExif, parseWebpInfo } from "wa-sound-sticker";
 
 const execFileAsync = promisify(execFile);
 const mediaChoices = new Map();
@@ -807,9 +807,19 @@ async function startBot(phone) {
         packName:"PRADEEP KMT",publisher:"",
         emojis:["🔊"],soundSha256
       });
-      const webpResult=await transcodeToStickerWebp(videoPath,{
-        hasAudio:true,targetDurationSec:audioSeconds,fit:"cover",meta:exifMeta
+      // Preserve source aspect ratio: fit within 512x512 without crop or square padding.
+      const webpPath=path.join(tempDir,"animated.webp");
+      await execFileAsync("ffmpeg",[
+        "-y","-hide_banner","-loglevel","error","-i",videoPath,
+        "-t",String(audioSeconds),"-an",
+        "-vf","fps=15,scale=512:512:force_original_aspect_ratio=decrease:force_divisible_by=2,format=rgba",
+        "-c:v","libwebp_anim","-loop","0","-q:v","65",webpPath
+      ]);
+      const rawWebp=fs.readFileSync(webpPath);
+      const webpBuffer=injectWhatsAppExif(rawWebp,exifMeta,{
+        forceAnimatedDurationMs:Math.round(audioSeconds*1000)
       });
+      const webpResult={webpBuffer,...parseWebpInfo(webpBuffer)};
       if(webpResult.webpBuffer.length>950000)throw new Error("Animated WebP exceeds WhatsApp sound-sticker size limit.");
       const result=await sendSoundSticker(sock,jid,{
         webpBuffer:webpResult.webpBuffer,audioBuffer,audioSeconds,
