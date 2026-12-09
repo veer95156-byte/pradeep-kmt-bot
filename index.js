@@ -338,7 +338,7 @@ function updateMediaAccess(key, value) {
 let cachedGroups = null;
 let cachedGroupsAt = 0;
 let groupsFetchInFlight = null;
-const GROUPS_CACHE_TTL_MS = 5 * 60 * 1000;
+const GROUPS_CACHE_TTL_MS = 15 * 1000;
 
 async function getGroups({ forceRefresh = false } = {}) {
   if (!activeSocket || connectionStatus !== "connected") return cachedGroups || [];
