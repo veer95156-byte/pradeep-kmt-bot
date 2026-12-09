@@ -1124,6 +1124,68 @@ document.querySelectorAll('.member-tab').forEach(tab=>tab.addEventListener('clic
 #app button:active,#app .alt:active{transform:scale(.975)}
 @media(hover:hover){#app .owner-banner:hover{animation-duration:2.8s}#app .owner-stat:hover{transform:translateY(-2px);transition:transform .2s ease}}
 @media(prefers-reduced-motion:reduce){#app .owner-banner,#app .owner-banner::after,#app .owner-emblem,#app .owner-emblem small,#app .owner-stat,#app .glass,#app .card,#app section.glass{animation:none!important}#app button,#app .alt{transition:none!important}}
+
+/* ===== BABY PINK GLASS THEME REFRESH ===== */
+:root{
+ color-scheme:dark;
+ --bg:#180d19;--panel:rgba(72,35,65,.70);--panel2:rgba(91,45,78,.62);
+ --line:rgba(255,190,220,.28);--text:#fff4fa;--muted:#e5bfd1;
+ --cyan:#ffc0dc;--violet:#e7a4d1;--green:#a9f0d0;
+ --shadow:0 18px 48px rgba(15,4,15,.38),inset 0 1px rgba(255,255,255,.16);
+}
+html{background:#180d19}
+body{
+ color:#fff4fa!important;
+ background:
+ radial-gradient(ellipse at 8% 5%,rgba(255,139,190,.34),transparent 34%),
+ radial-gradient(ellipse at 92% 12%,rgba(194,111,183,.30),transparent 36%),
+ radial-gradient(ellipse at 50% 100%,rgba(255,190,218,.18),transparent 42%),
+ linear-gradient(135deg,#1b101d,#32182d 52%,#1d1122)!important;
+}
+body:before,body:after{background:linear-gradient(90deg,transparent,#ffb4d5,#e7a4d1,#fff0f7,transparent)!important;filter:drop-shadow(0 0 10px #ff9fc9)!important;opacity:.48}
+.glass,.sidebar,.glass-panel,.stat,#zero-section,.member-tool,.owner-banner{
+ background:linear-gradient(145deg,rgba(105,55,91,.72),rgba(43,25,49,.76))!important;
+ border:1px solid rgba(255,193,220,.30)!important;
+ box-shadow:0 18px 42px rgba(8,3,12,.30),inset 0 1px rgba(255,255,255,.14),0 0 24px rgba(255,145,195,.08)!important;
+ backdrop-filter:blur(24px) saturate(155%)!important;
+ -webkit-backdrop-filter:blur(24px) saturate(155%)!important;
+}
+.profile-card,.sidebar-foot,.time-widget{background:rgba(255,210,231,.09)!important;border-color:rgba(255,196,222,.24)!important}
+.brand-mark,.profile-avatar{background:linear-gradient(135deg,#ff9fc8,#b86aa8)!important;border-color:#ffd6e8!important;box-shadow:0 0 22px rgba(255,145,195,.35)!important}
+.nav a{color:#f4dce9!important}
+.nav a:hover,.nav a.active{color:#fff!important;background:linear-gradient(100deg,rgba(255,139,190,.32),rgba(190,112,177,.30))!important;border-color:rgba(255,197,222,.42)!important;box-shadow:0 0 18px rgba(255,145,195,.15)!important}
+.nav-icon,.eyebrow{color:#ffc0dc!important}
+.topbar h1,.section-title h2,.section-title h3,.stat-value{color:#fff4fa!important}
+.sub,.profile-caption,.stat-label,.stat-note,.time-widget small{color:#e5bfd1!important}
+.time-widget strong{color:#ffd1e5!important}
+input,select,textarea,.login-input input{
+ color:#fff5fa!important;background:rgba(35,17,34,.72)!important;
+ border:1px solid rgba(255,190,220,.32)!important;border-radius:12px!important;
+}
+input::placeholder,textarea::placeholder{color:#d7a9c1!important}
+select option{background:#321b30!important;color:#fff4fa!important}
+input:focus,select:focus,textarea:focus{outline:none!important;border-color:#ffadd0!important;box-shadow:0 0 0 3px rgba(255,157,198,.16)!important}
+button,.top-actions button{
+ color:#35172d!important;background:linear-gradient(135deg,#ffd2e5,#f2a9ce)!important;
+ border:1px solid rgba(255,225,238,.62)!important;border-radius:12px!important;
+ box-shadow:0 7px 20px rgba(10,3,12,.22),inset 0 1px rgba(255,255,255,.55)!important;font-weight:800!important;
+}
+button.alt{color:#fff2f8!important;background:rgba(255,190,220,.12)!important;border:1px solid rgba(255,190,220,.30)!important}
+button:hover,.top-actions button:hover{filter:brightness(1.07) saturate(1.05)!important;transform:translateY(-1px)}
+button:disabled{opacity:.48!important;filter:grayscale(.3)!important}
+.toggle input[type=checkbox]:checked,.toggle input[type="checkbox"]:checked{background:linear-gradient(135deg,#ff9fc8,#d879b1)!important}
+.owner-banner:before,.owner-banner:after{border-color:rgba(255,190,220,.22)!important}
+@media(max-width:820px){
+ body{padding:10px!important}
+ .app-shell{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+ .sidebar{position:relative!important;top:auto!important;min-height:0!important}
+ .nav{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .topbar{align-items:flex-start!important;flex-wrap:wrap!important}
+}
+@media(prefers-reduced-motion:reduce){
+ body:before,body:after{animation:none!important}
+}
+
 </style>
 </body>
 </html>
