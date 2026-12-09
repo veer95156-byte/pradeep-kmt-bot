@@ -487,7 +487,7 @@ select option{background:#111b21!important;color:#f3f7ed!important}
 <nav class="nav"><a class="active" href="#overview"><span class="nav-icon">⌂</span>Overview</a><a href="#download-section"><span class="nav-icon">⇩</span>Downloads</a><a href="#photo-caption-section"><span class="nav-icon">✎</span>Photo Captions</a><a href="#groups-section"><span class="nav-icon">▥</span>Groups</a><a href="#zero-section"><span class="nav-icon">♧</span>0 POST Members</a></nav>
 <div class="sidebar-foot">✧ Bot Control Center<small>WhatsApp group management</small></div></aside>
 <main class="main" id="overview">
-<header class="topbar"><div><div class="eyebrow">YOUR CONTROL CENTER</div><h1>Good to see you, Admin! ☀️</h1><p class="sub">Your WhatsApp groups are ready to manage.</p><p id="status">Checking connection…</p></div><div class="top-actions"><div class="time-widget"><span class="time-live-dot"></span><div><strong id="dashClock">--:--:--</strong><small id="dashDate">Loading date…</small></div></div><button class="alt" id="refresh">↻ Refresh</button><button class="alt" id="updateRestart">⬆ Update &amp; Restart</button><button class="alt" id="logout">Logout</button></div></header><section class="owner-banner" aria-label="Dashboard owner card"><div class="owner-emblem"><span>PK</span><small>✦</small></div><div class="owner-details"><div class="owner-kicker">PRADEEP KMT BOT · OFFICIAL OWNER</div><h2>PRADEEP <strong>KUMAWAT</strong></h2><a class="owner-phone" href="tel:+9609822400"><span aria-hidden="true">☎</span> +9609822400</a><div class="owner-role">♛ BOT OWNER &amp; ADMIN</div></div><div class="owner-shine" aria-hidden="true"></div></section>
+<header class="topbar"><div><div class="eyebrow">YOUR CONTROL CENTER</div><h1>Good to see you, Admin! ☀️</h1><p class="sub">Your WhatsApp groups are ready to manage.</p><p id="status">Checking connection…</p></div><div class="top-actions"><div class="time-widget"><span class="time-live-dot"></span><div class="time-copy"><strong id="dashClock">--:--:--</strong><small id="dashDate">Loading date…</small></div><button class="time-logout" id="logout" type="button" aria-label="Logout">↗ Logout</button></div><button class="alt" id="refresh">↻ Refresh</button><button class="alt" id="updateRestart">⬆ Update &amp; Restart</button></div></header><section class="owner-banner" aria-label="Dashboard owner card"><div class="owner-emblem"><span>PK</span><small>✦</small></div><div class="owner-details"><div class="owner-kicker">PRADEEP KMT BOT · OFFICIAL OWNER</div><h2>PRADEEP <strong>KUMAWAT</strong></h2><a class="owner-phone" href="tel:+9609822400"><span aria-hidden="true">☎</span> +9609822400</a><div class="owner-role">♛ BOT OWNER &amp; ADMIN</div></div><div class="owner-shine" aria-hidden="true"></div></section>
 <div class="stat-grid">
 <div class="stat glass"><span class="stat-icon">▥</span><div class="stat-label">Connected Groups</div><div class="stat-value" id="statGroups">—</div><div class="stat-note">Groups discovered by bot</div></div>
 <div class="stat glass"><span class="stat-icon">◉</span><div class="stat-label">Bot Status</div><div class="stat-value" id="statStatus" style="font-size:20px">Checking</div><div class="stat-note">Live connection status</div></div>
@@ -875,6 +875,21 @@ document.querySelectorAll('.member-tab').forEach(tab=>tab.addEventListener('clic
 #groups .welcome-editor small{font-size:10px;line-height:1.5;color:#aab9ac}
 #groups .welcome-editor button{justify-self:start;min-width:170px}
 @media(max-width:720px){#groups .welcome-editor{padding:10px}#groups .welcome-editor button{width:100%}}
+</style>
+<style id="compact-clock-logout-layout">
+.top-actions{align-items:center;gap:9px}
+.time-widget{gap:10px;min-height:54px;padding:8px 10px 8px 12px;background:linear-gradient(135deg,#101f28,#0b151d);border:1px solid #b7ff4560;box-shadow:0 0 16px #b7ff4514,inset 0 1px #ffffff12}
+.time-widget .time-copy{min-width:0}
+.time-widget strong{color:#cfff75}
+.time-widget small{color:#aebdb1}
+.time-logout{flex:0 0 auto;min-height:34px!important;padding:7px 11px!important;border-radius:10px!important;border:1px solid #d7ad58!important;background:linear-gradient(135deg,#3b2c14,#171d20)!important;color:#ffe2a0!important;font-size:11px!important;font-weight:800!important;box-shadow:0 0 12px #d7ad5820!important}
+.time-logout:active{transform:scale(.97)}
+@media(max-width:720px){
+ .top-actions{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px!important}
+ .time-widget{grid-column:1/-1!important;width:100%!important;justify-content:space-between!important;min-height:58px!important}
+ .top-actions #refresh,.top-actions #updateRestart{width:100%!important;min-height:46px!important}
+ .owner-banner{margin-top:2px!important}
+}
 </style>
 </body>
 
