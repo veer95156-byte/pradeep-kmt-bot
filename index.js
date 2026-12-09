@@ -1058,23 +1058,17 @@ async function startBot(phone) {
         const batch = photoPool.slice(0, pairCount);
         const chosen = available.slice(0, pairCount);
         const dashboardImportedSet = new Set(Array.isArray(globalSettings.dashboardImportedPhotos) ? globalSettings.dashboardImportedPhotos : []);
-        const prepared = await Promise.all(batch.map(async (filename, i) => {
+        // Prepare lightweight metadata only. Do not decode/read all 222 images
+        // concurrently: that can stall or exhaust memory on Android/Termux.
+        // Baileys receives the original file bytes and their matching MIME type.
+        const prepared = batch.map((filename, i) => {
           const filePath = path.join("./shayari_photos", filename);
           if (!fs.existsSync(filePath)) throw new Error("Saved photo file is missing: " + filename);
           const caption = chosen[i].split(/\r?\n/).map(line => line.trim() ? "*" + line.replace(/\*/g, "").trim() + "*" : "").join("\n") + "\n\n\nPRADEEP KMT";
-          let mime = filename.toLowerCase().endsWith(".png") ? "image/png" : filename.toLowerCase().endsWith(".webp") ? "image/webp" : "image/jpeg";
-          let buffer = fs.readFileSync(filePath);
-          if (!buffer.length) throw new Error("Saved photo is empty: " + filename);
-          // Jimp does not decode WEBP in this Termux build. Keep WEBP bytes
-          // intact and pass their actual MIME type to Baileys; normalize only
-          // formats Jimp supports reliably.
-          if (dashboardImportedSet.has(filename) && mime !== "image/webp") {
-            const decodedImage = await Jimp.read(buffer);
-            buffer = await decodedImage.getBuffer("image/jpeg");
-            mime = "image/jpeg";
-          }
-          return { filename, filePath, buffer, mime, caption, originalCaption: chosen[i] };
-        }));
+          const lowerName = filename.toLowerCase();
+          const mime = lowerName.endsWith(".png") ? "image/png" : lowerName.endsWith(".webp") ? "image/webp" : "image/jpeg";
+          return { filename, filePath, mime, caption, originalCaption: chosen[i] };
+        });
         globalSettings.photoDeliveryProgress ||= {};
         const totalDeliveries = prepared.length * selectedGroups.length;
         const initialGroupCounts = selectedGroups.map(([id, group]) => ({ id, name: group.subject || id, sent: prepared.reduce((n, item) => n + ((globalSettings.photoDeliveryProgress[item.filename] || []).includes(id) ? 1 : 0), 0), total: prepared.length }));
@@ -1091,7 +1085,10 @@ async function startBot(phone) {
             // Conservative pacing to reduce WhatsApp rate-limit responses.
             if (sentCount > 0) await new Promise(resolve => setTimeout(resolve, 3000));
             if (photoPostStopRequests.has(ownerKey)) break postingLoop;
-            const sendResult = await sock.sendMessage(groupId, { image: item.buffer, mimetype: item.mime, caption: item.caption });
+            const imageBuffer = fs.readFileSync(item.filePath);
+            if (!imageBuffer.length) throw new Error("Saved photo is empty: " + item.filename);
+            console.log("[Photo Posting] Sending photo:", { filename: item.filename, mime: item.mime, bytes: imageBuffer.length, group: targetGroup.subject || groupId });
+            const sendResult = await sock.sendMessage(groupId, { image: imageBuffer, mimetype: item.mime, caption: item.caption });
             if(sendResult?.key?.id){globalSettings.thankYouOwnPosts??={};globalSettings.thankYouOwnPosts[groupId]??=[];const ids=globalSettings.thankYouOwnPosts[groupId];if(!ids.includes(sendResult.key.id))ids.push(sendResult.key.id);if(ids.length>100)ids.splice(0,ids.length-100);saveSettings();}
             const confirmedRemoteJid = sendResult?.key?.remoteJid;
             if (confirmedRemoteJid && confirmedRemoteJid !== groupId) {
