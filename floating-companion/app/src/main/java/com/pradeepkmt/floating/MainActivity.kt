@@ -1,205 +1,54 @@
 package com.pradeepkmt.floating
-
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
-import android.view.Gravity
-import android.view.View
-import android.view.ViewGroup
-import android.view.WindowInsets
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import android.util.Base64
+import android.view.*
 import android.webkit.*
 import android.widget.*
 import androidx.fragment.app.FragmentActivity
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
+import java.security.KeyStore
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
 
-class MainActivity : FragmentActivity() {
-    private lateinit var prefs: android.content.SharedPreferences
-    private lateinit var web: WebView
-    private lateinit var urlInput: EditText
-    private fun panelBg(color:Int, radius:Float)=GradientDrawable().apply { setColor(color); cornerRadius=radius }
-    private fun pill(text:String): TextView = TextView(this).apply {
-        this.text=text; textSize=12f; setTextColor(Color.WHITE); gravity=Gravity.CENTER
-        setPadding(14,0,14,0); background=GradientDrawable(
-            GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Color.rgb(13,139,112),Color.rgb(15,91,105))
-        ).apply { cornerRadius=28f; setStroke(1,Color.rgb(116,230,211)) }
-        elevation=5f
-    }
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        window.statusBarColor=Color.rgb(7,25,23)
-        window.navigationBarColor=Color.rgb(5,18,17)
-        window.decorView.systemUiVisibility=0
-        CookieManager.getInstance().setAcceptCookie(true)
-        prefs=getSharedPreferences("floating",MODE_PRIVATE)
-        val saved=prefs.getString("url","") ?: ""
-        if(saved.startsWith("https://")) {
-            if(prefs.getBoolean("biometric_enabled",false)) authenticateForApp { showDashboard(saved) }
-            else showDashboard(saved)
-        } else showSetup()
-    }
-
-    private fun biometricAuthenticators(): Int =
-        if(android.os.Build.VERSION.SDK_INT>=30)
-            BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.DEVICE_CREDENTIAL
-        else BiometricManager.Authenticators.BIOMETRIC_STRONG
-
-    private fun authenticateForApp(onSuccess:()->Unit) {
-        val manager=BiometricManager.from(this)
-        val can=manager.canAuthenticate(biometricAuthenticators())
-        if(can!=BiometricManager.BIOMETRIC_SUCCESS) {
-            Toast.makeText(this,"Fingerprint उपलब्ध नहीं है। फोन में Fingerprint/PIN सेट करें।",Toast.LENGTH_LONG).show()
-            prefs.edit().putBoolean("biometric_enabled",false).apply()
-            onSuccess()
-            return
-        }
-        val prompt=BiometricPrompt(this,ContextCompat.getMainExecutor(this),
-            object:BiometricPrompt.AuthenticationCallback() {
-                override fun onAuthenticationSucceeded(result:BiometricPrompt.AuthenticationResult) { onSuccess() }
-                override fun onAuthenticationError(errorCode:Int,errString:CharSequence) {
-                    Toast.makeText(this@MainActivity,"Authentication cancelled: $errString",Toast.LENGTH_SHORT).show()
-                    if(errorCode==BiometricPrompt.ERROR_NEGATIVE_BUTTON) finish()
-                }
-                override fun onAuthenticationFailed() {
-                    Toast.makeText(this@MainActivity,"Fingerprint match नहीं हुआ, फिर कोशिश करें।",Toast.LENGTH_SHORT).show()
-                }
-            })
-        val info=BiometricPrompt.PromptInfo.Builder()
-            .setTitle("PRADEEP KMT BOT")
-            .setSubtitle("Fingerprint से ऐप अनलॉक करें")
-            .setDescription("आपका fingerprint फोन के अंदर ही verify होता है।")
-            .setAllowedAuthenticators(biometricAuthenticators())
-            .setConfirmationRequired(false)
-            .build()
-        prompt.authenticate(info)
-    }
-
-    private fun enableFingerprint() {
-        val manager=BiometricManager.from(this)
-        val can=manager.canAuthenticate(biometricAuthenticators())
-        if(can!=BiometricManager.BIOMETRIC_SUCCESS) {
-            Toast.makeText(this,"पहले फोन Settings में Fingerprint सेट करें।",Toast.LENGTH_LONG).show()
-            return
-        }
-        val prompt=BiometricPrompt(this,ContextCompat.getMainExecutor(this),
-            object:BiometricPrompt.AuthenticationCallback() {
-                override fun onAuthenticationSucceeded(result:BiometricPrompt.AuthenticationResult) {
-                    prefs.edit().putBoolean("biometric_enabled",true).apply()
-                    Toast.makeText(this@MainActivity,"Fingerprint Login चालू हो गया। अगली बार ऐप खोलते समय fingerprint माँगा जाएगा।",Toast.LENGTH_LONG).show()
-                }
-                override fun onAuthenticationError(errorCode:Int,errString:CharSequence) {
-                    Toast.makeText(this@MainActivity,"Fingerprint सेट नहीं हुआ: $errString",Toast.LENGTH_SHORT).show()
-                }
-                override fun onAuthenticationFailed() {
-                    Toast.makeText(this@MainActivity,"Fingerprint match नहीं हुआ।",Toast.LENGTH_SHORT).show()
-                }
-            })
-        val info=BiometricPrompt.PromptInfo.Builder()
-            .setTitle("Fingerprint Login चालू करें")
-            .setSubtitle("अपनी पहचान verify करें")
-            .setDescription("Fingerprint data आपके OPPO फोन में ही रहता है।")
-            .setAllowedAuthenticators(biometricAuthenticators())
-            .setConfirmationRequired(false)
-            .build()
-        prompt.authenticate(info)
-    }
-
-    private fun applySystemInsets(view: View) {
-        view.setOnApplyWindowInsetsListener { v,insets ->
-            val top:Int; val bottom:Int
-            if(android.os.Build.VERSION.SDK_INT>=30) {
-                val bars=insets.getInsets(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
-                top=bars.top; bottom=bars.bottom
-            } else {
-                @Suppress("DEPRECATION") top=insets.systemWindowInsetTop
-                @Suppress("DEPRECATION") bottom=insets.systemWindowInsetBottom
-            }
-            v.setPadding(v.paddingLeft,top,v.paddingRight,bottom); insets
-        }
-        view.requestApplyInsets()
-    }
-
-    private fun showSetup() {
-        val root=LinearLayout(this).apply {
-            orientation=LinearLayout.VERTICAL; gravity=Gravity.CENTER
-            setPadding(24,28,24,28); setBackgroundColor(Color.rgb(7,20,25))
-        }
-        val title=TextView(this).apply {
-            text="🤖  PRADEEP KMT BOT"; textSize=24f; setTextColor(Color.WHITE)
-            gravity=Gravity.CENTER; setPadding(8,8,8,22)
-        }
-        val info=TextView(this).apply {
-            text="अपने Dashboard का HTTPS लिंक डालें। इसके बाद Dashboard सीधे ऐप में खुलेगा।"
-            textSize=15f; setTextColor(Color.LTGRAY); gravity=Gravity.CENTER; setPadding(4,8,4,18)
-        }
-        urlInput=EditText(this).apply {
-            hint="https://your-dashboard-link"; setSingleLine(true); setTextColor(Color.WHITE)
-            setHintTextColor(Color.GRAY)
-            inputType=android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI
-            setPadding(14,14,14,14)
-        }
-        val open=Button(this).apply { text="OPEN DASHBOARD" }
-        root.addView(title); root.addView(info)
-        root.addView(urlInput,LinearLayout.LayoutParams(-1,ViewGroup.LayoutParams.WRAP_CONTENT))
-        root.addView(open,LinearLayout.LayoutParams(-1,ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin=20 })
-        setContentView(root); applySystemInsets(root)
-        open.setOnClickListener {
-            val value=urlInput.text.toString().trim()
-            if(!value.startsWith("https://")) { urlInput.error="HTTPS Dashboard URL डालें"; return@setOnClickListener }
-            prefs.edit().putString("url",value).apply(); showDashboard(value)
-        }
-    }
-
-    private fun showDashboard(url:String) {
-        val page=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setBackgroundColor(Color.rgb(5,17,18)) }
-        val toolbar=LinearLayout(this).apply {
-            orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL
-            setPadding(14,8,14,8); background=panelBg(Color.rgb(10,66,57),0f); elevation=8f
-        }
-        val logo=TextView(this).apply {
-            text="🤖"; textSize=22f; gravity=Gravity.CENTER; background=panelBg(Color.rgb(18,104,88),40f)
-        }
-        val title=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; gravity=Gravity.CENTER_VERTICAL; setPadding(10,0,4,0) }
-        title.addView(TextView(this).apply { text="PRADEEP KMT BOT"; textSize=15f; setTextColor(Color.WHITE); setTypeface(null,1) })
-        title.addView(TextView(this).apply { text="BOT CONTROL CENTER"; textSize=9f; setTextColor(Color.rgb(142,231,214)); letterSpacing=0.12f })
-        val fingerprint=pill(if(prefs.getBoolean("biometric_enabled",false)) "✓ FINGERPRINT ON" else "☝ FINGERPRINT")
-        val float=pill("↗ FLOAT")
-        toolbar.addView(logo,LinearLayout.LayoutParams(40,42))
-        toolbar.addView(title,LinearLayout.LayoutParams(0,48,1f))
-        toolbar.addView(fingerprint,LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,40).apply { marginEnd=6 })
-        toolbar.addView(float,LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,40))
-        web=WebView(this).apply {
-            settings.javaScriptEnabled=true; settings.domStorageEnabled=true; settings.databaseEnabled=true
-            settings.javaScriptCanOpenWindowsAutomatically=false; settings.setSupportMultipleWindows(false)
-            settings.loadsImagesAutomatically=true; settings.defaultTextEncodingName="UTF-8"; settings.saveFormData=true
-            CookieManager.getInstance().setAcceptCookie(true)
-            webViewClient=object:WebViewClient() {
-                override fun onPageFinished(view:WebView?,url:String?) { CookieManager.getInstance().flush() }
-            }
-            webChromeClient=WebChromeClient(); loadUrl(url)
-        }
-        page.addView(toolbar); page.addView(web,LinearLayout.LayoutParams(-1,0,1f))
-        setContentView(page); applySystemInsets(page)
-        fingerprint.setOnClickListener { enableFingerprint() }
-        float.setOnClickListener {
-            if(!Settings.canDrawOverlays(this)) {
-                startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:$packageName")))
-                Toast.makeText(this,"Display over other apps अनुमति दें, फिर FLOAT दबाएँ",Toast.LENGTH_LONG).show()
-            } else {
-                CookieManager.getInstance().flush()
-                startForegroundService(Intent(this,FloatingService::class.java).setAction("OPEN_PANEL"))
-                Toast.makeText(this,"PRADEEP KMT BOT Floating Mode चालू",Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
-
-    override fun onPause() { if(::web.isInitialized) CookieManager.getInstance().flush(); super.onPause() }
-    @Deprecated("Deprecated in Android")
-    override fun onBackPressed() { if(::web.isInitialized&&web.canGoBack()) web.goBack() else super.onBackPressed() }
-    override fun onDestroy() { if(::web.isInitialized) web.destroy(); super.onDestroy() }
+class MainActivity:FragmentActivity(){
+ private lateinit var prefs:android.content.SharedPreferences
+ private lateinit var web:WebView
+ private lateinit var fingerprint:TextView
+ private object Vault{
+  private const val alias="pkm_owner_password_key"
+  private fun key():SecretKey{
+   val ks=KeyStore.getInstance("AndroidKeyStore").apply{load(null)}
+   (ks.getKey(alias,null) as? SecretKey)?.let{return it}
+   val g=KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES,"AndroidKeyStore")
+   g.init(KeyGenParameterSpec.Builder(alias,KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT).setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).setRandomizedEncryptionRequired(true).build())
+   return g.generateKey()
+  }
+  fun save(c:MainActivity,p:String){if(p.isBlank())return;val x=Cipher.getInstance("AES/GCM/NoPadding");x.init(Cipher.ENCRYPT_MODE,key());val data=x.doFinal(p.toByteArray());c.getSharedPreferences("secure_login",0).edit().putString("iv",Base64.encodeToString(x.iv,2)).putString("pw",Base64.encodeToString(data,2)).apply()}
+  fun read(c:MainActivity):String?=try{val p=c.getSharedPreferences("secure_login",0);val iv=Base64.decode(p.getString("iv",null),2);val data=Base64.decode(p.getString("pw",null),2);val x=Cipher.getInstance("AES/GCM/NoPadding");x.init(Cipher.DECRYPT_MODE,key(),GCMParameterSpec(128,iv));String(x.doFinal(data))}catch(e:Exception){null}
+ }
+ @JavascriptInterface fun saveOwnerPassword(p:String){Vault.save(this,p)}
+ private fun bg(c:Int,r:Float)=GradientDrawable().apply{setColor(c);cornerRadius=r}
+ private fun button(t:String)=TextView(this).apply{text=t;textSize=12f;gravity=Gravity.CENTER;setTextColor(Color.WHITE);background=GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,intArrayOf(Color.rgb(13,126,101),Color.rgb(17,77,98))).apply{cornerRadius=22f;setStroke(1,Color.rgb(111,218,198))}}
+ override fun onCreate(b:Bundle?){super.onCreate(b);window.statusBarColor=Color.rgb(7,25,23);window.navigationBarColor=Color.rgb(5,18,17);prefs=getSharedPreferences("floating",0);CookieManager.getInstance().setAcceptCookie(true);val u=prefs.getString("url","")?:"";if(u.startsWith("https://"))showDashboard(u)else setup()}
+ private fun setup(){val l=LinearLayout(this).apply{orientation=1;gravity=Gravity.CENTER;setPadding(24,28,24,28);setBackgroundColor(Color.rgb(7,20,25))};l.addView(TextView(this).apply{text="PRADEEP KMT BOT";textSize=24f;setTextColor(-1);gravity=Gravity.CENTER});val input=EditText(this).apply{hint="https://your-dashboard-link";setSingleLine(true)};l.addView(input,LinearLayout.LayoutParams(-1,-2));l.addView(Button(this).apply{text="OPEN DASHBOARD";setOnClickListener{val u=input.text.toString().trim();if(!u.startsWith("https://")){input.error="HTTPS link required"}else{prefs.edit().putString("url",u).apply();showDashboard(u)}}});setContentView(l)}
+ private fun injectCapture(v:WebView){val js="""(function(){if(window.__pkmHook)return;window.__pkmHook=1;let p='',f=document.getElementById('form'),i=document.getElementById('pw');if(!f||!i)return;i.addEventListener('input',()=>p=i.value);let old=fetch;window.fetch=async function(){let a=arguments,r=await old.apply(this,a);try{let u=String(a[0]?.url||a[0]||'');if(u.includes('/api/login')&&r.ok&&p&&AndroidVault)AndroidVault.saveOwnerPassword(p)}catch(e){}return r};window.__pkmAuto=function(x){i.value=x;i.dispatchEvent(new Event('input',{bubbles:true}));f.requestSubmit()}})();""";v.evaluateJavascript(js,null)}
+ private fun biometricLogin(){val pw=Vault.read(this);if(pw.isNullOrBlank()){Toast.makeText(this,"पहले Dashboard पर पासवर्ड डालकर एक बार Login करें।",Toast.LENGTH_LONG).show();return};if(BiometricManager.from(this).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG)!=BiometricManager.BIOMETRIC_SUCCESS){Toast.makeText(this,"फोन Settings में Fingerprint सेट करें।",Toast.LENGTH_LONG).show();return};val p=BiometricPrompt(this,ContextCompat.getMainExecutor(this),object:BiometricPrompt.AuthenticationCallback(){override fun onAuthenticationSucceeded(r:BiometricPrompt.AuthenticationResult){web.evaluateJavascript("window.__pkmAuto && window.__pkmAuto("+org.json.JSONObject.quote(pw)+")",null)};override fun onAuthenticationFailed(){Toast.makeText(this@MainActivity,"Fingerprint match नहीं हुआ।",Toast.LENGTH_SHORT).show()}});p.authenticate(BiometricPrompt.PromptInfo.Builder().setTitle("PRADEEP KMT BOT").setSubtitle("Fingerprint से Owner Login").setNegativeButtonText("Cancel").setConfirmationRequired(false).build())}
+ private fun showDashboard(u:String){val root=LinearLayout(this).apply{orientation=1;setBackgroundColor(Color.rgb(5,17,18))};val bar=LinearLayout(this).apply{gravity=Gravity.CENTER_VERTICAL;setPadding(9,7,9,7);background=bg(Color.rgb(8,54,48),0f)};val logo=TextView(this).apply{text="PK";textSize=16f;setTypeface(null,1);setTextColor(Color.rgb(240,220,160));gravity=Gravity.CENTER;background=GradientDrawable().apply{colors=intArrayOf(Color.rgb(17,95,77),Color.rgb(12,39,62));cornerRadius=12f;setStroke(1,Color.rgb(200,175,100))}};val title=LinearLayout(this).apply{orientation=1;gravity=Gravity.CENTER_VERTICAL;setPadding(8,0,2,0)};title.addView(TextView(this).apply{text="PRADEEP KMT BOT";textSize=14f;setTextColor(-1);setTypeface(null,1)});title.addView(TextView(this).apply{text="OWNER CONTROL CENTER";textSize=8f;setTextColor(Color.rgb(140,225,210))});fingerprint=button("☝ LOGIN");val refresh=button("↻");val floating=button("FLOAT");bar.addView(logo,LinearLayout.LayoutParams(40,42));bar.addView(title,LinearLayout.LayoutParams(0,44,1f));bar.addView(fingerprint,LinearLayout.LayoutParams(75,40).apply{marginEnd=5});bar.addView(refresh,LinearLayout.LayoutParams(40,40).apply{marginEnd=5});bar.addView(floating,LinearLayout.LayoutParams(58,40))
+ web=WebView(this).apply{settings.javaScriptEnabled=true;settings.domStorageEnabled=true;settings.databaseEnabled=true;settings.saveFormData=true;CookieManager.getInstance().setAcceptCookie(true);addJavascriptInterface(this@MainActivity,"AndroidVault");webViewClient=object:WebViewClient(){override fun onPageFinished(v:WebView?,url:String?){CookieManager.getInstance().flush();injectCapture(this@apply)}};webChromeClient=WebChromeClient();loadUrl(u)}
+ root.addView(bar);root.addView(web,LinearLayout.LayoutParams(-1,0,1f));setContentView(root);root.setOnApplyWindowInsetsListener{v,i->val top=i.systemWindowInsetTop;val bottom=i.systemWindowInsetBottom;v.setPadding(0,top,0,bottom);i};fingerprint.setOnClickListener{biometricLogin()};refresh.setOnClickListener{web.reload()};floating.setOnClickListener{if(!Settings.canDrawOverlays(this)){startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:$packageName")))}else{CookieManager.getInstance().flush();startForegroundService(Intent(this,FloatingService::class.java).setAction("OPEN_PANEL"))}}
+ }
+ override fun onPause(){if(::web.isInitialized)CookieManager.getInstance().flush();super.onPause()}
+ @Deprecated("Deprecated") override fun onBackPressed(){if(::web.isInitialized&&web.canGoBack())web.goBack()else super.onBackPressed()}
+ override fun onDestroy(){if(::web.isInitialized)web.destroy();super.onDestroy()}
 }
