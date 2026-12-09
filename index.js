@@ -1538,8 +1538,10 @@ async function startBot(phone) {
       return match ? Number(normalizeShayariDigits(match[1])) : null;
     };
     const genericNumberedHeading = line => /^\s*(?:\*{1,2}\s*)?(?:[0-9०-९]{1,3})(?:[.)\-:]|\s).*$/u.test(String(line).trim());
-    const rawLines = rawInput.replace(/\r/g, "").split("\n");
-    const markerMode = /^\s*\[SHAYARI_START\]\s*$/im.test(rawInput);
+    // WhatsApp/paste pipelines may add invisible Unicode marks around marker lines.
+    const normalizedInput = rawInput.replace(/[\\u200B-\\u200D\\uFEFF]/g, "").normalize("NFC");
+    const rawLines = normalizedInput.replace(/\\r/g, "").split("\\n");
+    const markerMode = rawLines.some(line => /^\\s*\\[SHAYARI_START\\]\\s*$/i.test(line));
     let entries = [];
     let headingNumbers = [];
     if (markerMode) {
@@ -1547,34 +1549,37 @@ async function startBot(phone) {
       let current = [];
       let currentId = null;
       const markerIds = [];
+      const finishMarkerEntry = () => {
+        const body = current.join("\\n").trim();
+        if (body) {
+          entries.push(body);
+          if (currentId !== null && currentId > 0) markerIds.push(currentId);
+        }
+        current = [];
+        currentId = null;
+      };
       for (const line of rawLines) {
-        if (/^\s*\[SHAYARI_START\]\s*$/i.test(line)) {
-          if (inside && current.some(part => part.trim())) entries.push(current.join("\n").trim());
+        if (/^\\s*\\[SHAYARI_START\\]\\s*$/i.test(line)) {
+          // Recover the preceding block if its END marker was lost.
+          if (inside) finishMarkerEntry();
           inside = true;
-          current = [];
-          currentId = null;
           continue;
         }
         if (!inside) continue;
-        const idMatch = line.match(/^\s*\[SHAYARI_ID:\s*([0-9०-९]{1,3})\]\s*$/i);
+        const idMatch = line.match(/^\\s*\\[SHAYARI_ID:\\s*([0-9०-९]{1,3})\\]\\s*$/i);
         if (idMatch) {
           currentId = Number(normalizeShayariDigits(idMatch[1]));
           continue;
         }
-        if (/^\s*\[SHAYARI_END\]\s*$/i.test(line)) {
-          if (current.some(part => part.trim())) entries.push(current.join("\n").trim());
-          if (currentId !== null && currentId > 0) markerIds.push(currentId);
+        if (/^\\s*\\[SHAYARI_END\\]\\s*$/i.test(line)) {
+          finishMarkerEntry();
           inside = false;
-          current = [];
-          currentId = null;
           continue;
         }
         current.push(line);
       }
-      if (inside && current.some(part => part.trim())) {
-        entries.push(current.join("\n").trim());
-        if (currentId !== null && currentId > 0) markerIds.push(currentId);
-      }
+      // Keep the final block if WhatsApp stripped the last END marker.
+      if (inside) finishMarkerEntry();
       headingNumbers = markerIds;
     } else {
       const headingRows = rawLines.map((line,index) => ({ number: headingNumber(line), index })).filter(row => row.number !== null && row.number > 0);
