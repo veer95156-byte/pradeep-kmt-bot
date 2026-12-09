@@ -571,6 +571,9 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
 <style id="login-redesign-fix">
 /* Login-only redesign. Keep all existing form IDs, submit handlers and dashboard controls intact. */
+/* Hidden state must override the login scene display:grid rule, including after successful login. */
+#login.login-scene.hidden{display:none!important;visibility:hidden!important;pointer-events:none!important}
+#app.app-shell.hidden{display:none!important}
 .app-shell.hidden{display:none!important}
 #login.login-scene{
  min-height:100svh!important;min-height:100dvh!important;width:100%!important;margin:0!important;
