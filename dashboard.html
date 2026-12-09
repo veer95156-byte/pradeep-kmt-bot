@@ -576,7 +576,41 @@ function connectLiveCounters(){
 }
 
 async function uploadOnePhoto(file){const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(Error("फोटो पढ़ी नहीं जा सकी।"));reader.readAsDataURL(file)});const comma=dataUrl.indexOf(",");if(comma<0)throw Error("Invalid photo data");const r=await fetch("/api/import-photo",{method:"POST",headers:{"Content-Type":"application/json","X-Panel-Request":"1"},credentials:"same-origin",body:JSON.stringify({mime:file.type,base64:dataUrl.slice(comma+1)})});let j;try{j=await r.json()}catch{throw Error("Server response invalid")}if(!r.ok)throw Error(j.error||"Photo import failed");return j}
-el("importPhotosBtn").onclick=async()=>{const files=[...(el("photoImportFiles").files||[])];if(!files.length){el("photoImportMsg").textContent="पहले फोटो चुनें।";return}if(files.some(f=>!["image/jpeg","image/png","image/webp"].includes(f.type)||f.size>10*1024*1024)){el("photoImportMsg").textContent="केवल JPG/PNG/WEBP और 10 MB से छोटी फोटो चुनें।";return}const btn=el("importPhotosBtn");btn.disabled=true;let done=0;el("photoImportMsg").textContent="";try{for(const file of files){el("photoImportProgress").textContent="Importing "+(done+1)+" / "+files.length+" · "+file.name;await uploadOnePhoto(file);done++;}el("photoImportProgress").textContent=done+" फोटो सफलतापूर्वक Import हुईं।";el("photoQueueCount").textContent=Number(el("photoQueueCount").textContent||0)+done;el("photoImportFiles").value="";el("photoImportMsg").textContent="सभी चुनी हुई फोटो Photos queue में जुड़ गईं।"}catch(e){el("photoImportMsg").textContent=done+" फोटो Import हुईं; बाकी रोक दी गईं। "+e.message;el("photoImportProgress").textContent=done+" / "+files.length+" completed."}finally{btn.disabled=false}};
+el("importPhotosBtn").onclick=async()=>{
+ const files=[...(el("photoImportFiles").files||[])];
+ if(!files.length){el("photoImportMsg").textContent="पहले फोटो चुनें।";return}
+ if(files.some(f=>!["image/jpeg","image/png","image/webp"].includes(f.type)||f.size>10*1024*1024)){el("photoImportMsg").textContent="केवल JPG/PNG/WEBP और 10 MB से छोटी फोटो चुनें।";return}
+ const btn=el("importPhotosBtn"),progress=el("photoImportProgress");
+ btn.disabled=true;btn.textContent="IMPORTING…";
+ let done=0;
+ el("photoImportMsg").textContent="";
+ let bar=document.getElementById("photoImportLiveBar");
+ if(!bar){
+  bar=document.createElement("div");bar.id="photoImportLiveBar";
+  bar.style.cssText="height:9px;margin:10px 0 6px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.09);border:1px solid rgba(183,255,69,.22)";
+  const fill=document.createElement("div");fill.id="photoImportLiveFill";fill.style.cssText="height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#48d6a0,#b7ff45);box-shadow:0 0 14px rgba(183,255,69,.4);transition:width .18s ease";
+  bar.append(fill);progress.insertAdjacentElement("afterend",bar);
+ }
+ const fill=document.getElementById("photoImportLiveFill");
+ const updateProgress=(label,pct)=>{progress.textContent=label;fill.style.width=Math.max(0,Math.min(100,pct))+"%";};
+ try{
+  for(const file of files){
+   updateProgress("अपलोड हो रही है "+(done+1)+" / "+files.length+" · "+file.name,Math.round(done/files.length*100));
+   const result=await uploadOnePhoto(file);
+   done++;
+   // Reflect each successful server save immediately; never wait for the whole batch.
+   if(result.photoQueueCount!==undefined)el("photoQueueCount").textContent=result.photoQueueCount;
+   else el("photoQueueCount").textContent=Number(el("photoQueueCount").textContent||0)+1;
+   updateProgress("✓ "+done+" / "+files.length+" फोटो जुड़ गईं · कुल Queue: "+el("photoQueueCount").textContent,Math.round(done/files.length*100));
+  }
+  el("photoImportFiles").value="";
+  el("photoImportMsg").textContent="सभी "+done+" चुनी हुई फोटो Photos queue में जुड़ गईं।";
+  updateProgress("✓ Import पूरा हुआ · "+done+" नई फोटो जुड़ीं।",100);
+ }catch(e){
+  el("photoImportMsg").textContent=done+" फोटो Import हुईं; बाकी रोक दी गईं। "+e.message;
+  updateProgress(done+" / "+files.length+" completed · "+e.message,Math.round(done/files.length*100));
+ }finally{btn.disabled=false;btn.textContent="IMPORT SELECTED PHOTOS"}
+};
 /* Premium in-dashboard confirmation and notice dialogs. */
 function premiumDialog(message,{kind="confirm",title="",confirmText="Continue",cancelText="Cancel"}={}){
  return new Promise(resolve=>{
