@@ -799,7 +799,6 @@ async function startBot(phone) {
       const ext=mime.includes("3gpp")?".3gp":mime.includes("quicktime")?".mov":".mp4";
       const videoPath=path.join(tempDir,"source"+ext);
       fs.writeFileSync(videoPath,videoBuffer,{mode:0o600});
-      const audioSeconds=Math.max(1,Math.min(10,Math.round(Number(video.seconds)||10)));
       // Let wa-sound-sticker create BOTH the WebP and Ogg/Opus in one
       // operation, then send that exact media object. This keeps the EXIF
       // sound-sha256 tied to the exact Ogg bytes and avoids split-pipeline drift.
