@@ -43,6 +43,7 @@ class MainActivity:FragmentActivity(){
  companion object { var resultHandler: ((String, Int) -> Unit)? = null }
  private lateinit var statusText: TextView
  private lateinit var outputText: TextView
+ private lateinit var linuxRuntime: LinuxRuntime
  private fun runTermux(action: String) {
   try {
    val command = Intent().setClassName("com.termux", "com.termux.app.RunCommandService")
@@ -72,6 +73,15 @@ class MainActivity:FragmentActivity(){
   statusText = TextView(this).apply { text="Termux status not checked"; textSize=15f; setTextColor(Color.rgb(23,33,59)); setPadding(0,24,0,16) }
   root.addView(statusText)
   val grid = LinearLayout(this).apply { orientation=1 }
+  grid.addView(homeButton("INSTALL EMBEDDED LINUX") {
+   statusText.text = "Linux runtime setup शुरू हो रहा है…"
+   linuxRuntime.install({ message -> runOnUiThread { statusText.text = message } }) { result ->
+    runOnUiThread {
+     statusText.text = if (result.ok) "LINUX ROOTFS READY" else "LINUX SETUP FAILED"
+     outputText.text = result.message
+    }
+   }
+  })
   grid.addView(homeButton("↻  CHECK STATUS") { runTermux("status") })
   grid.addView(homeButton("▶  START BOT") { runTermux("start") })
   grid.addView(homeButton("■  STOP BOT") { runTermux("stop") })
@@ -89,7 +99,7 @@ class MainActivity:FragmentActivity(){
   resultHandler = { message, code -> runOnUiThread { statusText.text = if (code == 0) "Termux connected" else "Termux response (exit $code)"; outputText.text = message } }
   runTermux("status")
  }
- override fun onCreate(b:Bundle?){super.onCreate(b);window.statusBarColor=Color.rgb(237,243,255);window.navigationBarColor=Color.rgb(237,243,255);window.decorView.systemUiVisibility=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;prefs=getSharedPreferences("floating",0);CookieManager.getInstance().setAcceptCookie(true);showHome()}
+ override fun onCreate(b:Bundle?){super.onCreate(b);window.statusBarColor=Color.rgb(237,243,255);window.navigationBarColor=Color.rgb(237,243,255);window.decorView.systemUiVisibility=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;prefs=getSharedPreferences("floating",0);linuxRuntime=LinuxRuntime(this);CookieManager.getInstance().setAcceptCookie(true);showHome()}
  private fun setup(){val l=LinearLayout(this).apply{orientation=1;gravity=Gravity.CENTER;setPadding(24,28,24,28);setBackgroundColor(Color.rgb(237,243,255))};l.addView(TextView(this).apply{text="PRADEEP KMT BOT";textSize=24f;setTextColor(Color.rgb(23,33,59));gravity=Gravity.CENTER});val input=EditText(this).apply{hint="Paste your HTTPS dashboard link";setSingleLine(true);setTextColor(Color.rgb(23,33,59));setHintTextColor(Color.rgb(113,128,156));background=bg(Color.rgb(244,247,255),24f);setPadding(18,16,18,16)};l.addView(input,LinearLayout.LayoutParams(-1,-2));l.addView(Button(this).apply{text="OPEN DASHBOARD";setOnClickListener{val u=input.text.toString().trim();if(!u.startsWith("https://")){input.error="HTTPS link required"}else{prefs.edit().putString("url",u).apply();showDashboard(u)}}});setContentView(l)}
  private fun injectCapture(v:WebView){val js="""(function(){if(window.__pkmHook)return;window.__pkmHook=1;let p='',f=document.getElementById('form'),i=document.getElementById('pw');if(!f||!i)return;i.addEventListener('input',()=>p=i.value);let old=fetch;window.fetch=async function(){let a=arguments,r=await old.apply(this,a);try{let u=String(a[0]?.url||a[0]||'');if(u.includes('/api/login')&&r.ok&&p&&AndroidVault)AndroidVault.saveOwnerPassword(p)}catch(e){}return r};window.__pkmAuto=function(x){i.value=x;i.dispatchEvent(new Event('input',{bubbles:true}));f.requestSubmit()}})();""";v.evaluateJavascript(js,null)}
  private fun biometricLogin(){val pw=Vault.read(this);if(pw.isNullOrBlank()){Toast.makeText(this,"पहले Dashboard पर पासवर्ड डालकर एक बार Login करें।",Toast.LENGTH_LONG).show();return};if(BiometricManager.from(this).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG)!=BiometricManager.BIOMETRIC_SUCCESS){Toast.makeText(this,"फोन Settings में Fingerprint सेट करें।",Toast.LENGTH_LONG).show();return};val p=BiometricPrompt(this,ContextCompat.getMainExecutor(this),object:BiometricPrompt.AuthenticationCallback(){override fun onAuthenticationSucceeded(r:BiometricPrompt.AuthenticationResult){web.evaluateJavascript("window.__pkmAuto && window.__pkmAuto("+org.json.JSONObject.quote(pw)+")",null)};override fun onAuthenticationFailed(){Toast.makeText(this@MainActivity,"Fingerprint match नहीं हुआ।",Toast.LENGTH_SHORT).show()}});p.authenticate(BiometricPrompt.PromptInfo.Builder().setTitle("PRADEEP KMT BOT").setSubtitle("Fingerprint से Owner Login").setNegativeButtonText("Cancel").setConfirmationRequired(false).build())}
@@ -99,5 +109,5 @@ class MainActivity:FragmentActivity(){
  }
  override fun onPause(){if(::web.isInitialized)CookieManager.getInstance().flush();super.onPause()}
  @Deprecated("Deprecated") override fun onBackPressed(){if(::web.isInitialized&&web.canGoBack())web.goBack()else super.onBackPressed()}
- override fun onDestroy(){if(::web.isInitialized)web.destroy();super.onDestroy()}
+ override fun onDestroy(){if(::web.isInitialized)web.destroy();if(::linuxRuntime.isInitialized)linuxRuntime.close();super.onDestroy()}
 }
