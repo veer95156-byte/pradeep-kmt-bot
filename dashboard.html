@@ -318,7 +318,53 @@ button{padding:5px 8px;font-size:9px;border-radius:8px;min-height:27px;box-shado
 @keyframes neonActionPulse{from{filter:brightness(.82);box-shadow:0 0 4px rgba(65,255,170,.25),inset 0 0 5px rgba(65,255,170,.05)}to{filter:brightness(1.16);box-shadow:0 0 12px rgba(65,255,170,.62),inset 0 0 10px rgba(65,255,170,.14)}}
 @media(prefers-reduced-motion:reduce){.live-count-actions button{animation:none}}
 .remember-row{display:flex;align-items:center;gap:10px;text-align:left;margin:4px 2px 13px;padding:10px 11px;border:1px solid #d7aa4844;border-radius:12px;background:linear-gradient(110deg,#d7aa4810,#6ccfff0b);color:#f2e4bf;font-size:12px;cursor:pointer}.remember-row input{position:absolute;opacity:0;width:1px;height:1px}.remember-box{width:19px;height:19px;flex:0 0 19px;border:1.5px solid #d7aa48;border-radius:6px;background:#071329;display:grid;place-items:center}.remember-row input:checked+.remember-box{background:linear-gradient(135deg,#d8ae50,#9c7429);box-shadow:0 0 12px #d7aa4855}.remember-row input:checked+.remember-box:after{content:"✓";color:#111;font-weight:900;font-size:13px}.remember-row small{display:block;color:#aebfdd;font-size:9px;margin-top:3px}.remember-row:focus-within{outline:2px solid #8feaff;outline-offset:2px}</style>
-</head><body>
+<style id="premium-theme-redesign">
+/* PRADEEP KMT — premium graphite / forest / champagne theme */
+:root{color-scheme:dark;--bg:#080d0a;--panel:rgba(17,28,21,.94);--panel2:rgba(24,39,29,.92);--line:rgba(196,160,91,.22);--text:#f4f1e8;--muted:#a9b3a8;--cyan:#d5b878;--violet:#9eaa8d;--green:#7dc59a;--shadow:0 18px 48px #0008,inset 0 1px #ffffff0c}
+body{background:radial-gradient(ellipse at 8% 0%,#27442d66,transparent 35%),radial-gradient(ellipse at 100% 10%,#7d633022,transparent 32%),linear-gradient(145deg,#080d0a,#0b120d 52%,#080c09);color:var(--text)}
+body:before,body:after{display:none}
+.glass,.sidebar,.glass-panel,.stat,#zero-section,.member-tool{background:linear-gradient(145deg,rgba(22,35,26,.96),rgba(11,18,13,.96));border-color:var(--line);box-shadow:var(--shadow);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.sidebar{border-radius:20px}
+.brand-mark,.profile-avatar,.group-dp,.stat-icon{background:linear-gradient(145deg,#b99a58,#6c814e);color:#10150f;border-color:#d7c28d;box-shadow:0 5px 18px #b99a5828}
+.nav a{color:#c5cbbf}
+.nav a:hover,.nav a.active{color:#f8efd9;background:linear-gradient(100deg,#526b4380,#a88b4b2b);border-color:#c5a76866;box-shadow:inset 3px 0 #c9aa6a}
+.nav-icon,.eyebrow,.login-brand{color:#d6bd83}
+#status{background:#193c29;border-color:#5d9b70;color:#a9e2b8}
+.time-widget{background:#111d15;border-color:#b99a584f;box-shadow:0 0 18px #b99a5812}
+.time-widget strong,.login-time strong{color:#e1c98f}
+.time-live-dot,.quick-dot{background:#83c89a;box-shadow:0 0 10px #83c89a}
+.welcome-hero{background:linear-gradient(110deg,#1b3424,#29432d 58%,#62502d);border-color:#c7aa6b66;box-shadow:0 8px 0 #070b08,0 17px 30px #0007,inset 0 1px #ffffff25}
+.hero-chip{background:linear-gradient(100deg,#a88b4b,#657d50);color:#10150f}
+.stat{border-radius:16px}
+.stat-note{color:#9bd2a7}
+.group,.member{border-color:#b99a582b;background:#ffffff06}
+.group:hover,.member:hover{background:#b99a5810}
+.toggle input[type=checkbox]:checked{background:linear-gradient(90deg,#6d9a70,#c3a15c)}
+.toggle:has(input:checked){color:#dcebdc}
+input,select,textarea{background:#0c160f;border-color:#8b794b66;color:#f4f1e8}
+input:focus,select:focus{border-color:#d0b477;box-shadow:0 0 0 3px #c3a15c20}
+button{background:linear-gradient(110deg,#b99a58,#71875a);color:#10150f;border:1px solid #e0c98f66;box-shadow:0 5px 15px #0005}
+button.alt{background:#1b2a1e;color:#e4d5ae;border-color:#b99a5844}
+.progress-line span{background:linear-gradient(90deg,#6e9c70,#d2b16d);box-shadow:0 0 12px #b99a5840}
+.login-scene{min-height:calc(100vh - 36px);background:radial-gradient(ellipse at 50% 38%,#263e2b 0%,#111b13 42%,#080d0a 78%);border:1px solid #b99a5824}
+.login-cloud{border-color:#c7aa6b28;box-shadow:0 0 0 22px #c7aa6b08,0 0 0 48px #c7aa6b05}
+.login-card{width:min(100%,430px);padding:34px 32px;border-radius:28px;background:linear-gradient(145deg,#1b2b20f5,#0d160ff5);border:1px solid #c4a66a70;box-shadow:0 24px 70px #000b,0 0 45px #b99a5817,inset 0 1px #ffffff18}
+.login-logo{width:76px;height:76px;margin:0 auto 17px;border-radius:24px;background:linear-gradient(145deg,#d6bd83,#7d925f);border:1px solid #f0dfb4;box-shadow:0 12px 28px #0007,0 0 28px #c5a76822;color:#11180f}
+.login-logo span,.login-logo i{color:#11180f}
+.login-heading{font-size:30px;letter-spacing:-.8px;color:#f5efdf;text-shadow:none}
+.login-subtitle,.login-private{color:#aeb9aa}
+.login-form-wrap{padding:18px;border-radius:19px;background:#0b150e;border:1px solid #b99a5838}
+.login-input{background:#101d13;border-color:#b99a5848}
+.login-input>span{color:#d5bd83}
+.login-time{background:#111d15;border-color:#b99a5844}
+.login-private{margin-bottom:0}
+.remember-row{color:#e1d4b3}
+.remember-box{border-color:#c5a768;background:#101a12}
+.remember-row input:checked+.remember-box{background:linear-gradient(135deg,#d8bf82,#8b9d68);box-shadow:0 0 12px #d7aa4830}
+#form button{background:linear-gradient(110deg,#d5bd83,#8a9b6b);color:#11180f;border:0;min-height:46px;font-size:13px;letter-spacing:.2px}
+#form button:hover{filter:brightness(1.08);box-shadow:0 8px 22px #b99a5830}
+@media(max-width:720px){.sidebar{background:rgba(9,17,11,.96);border-color:#b99a5855}.login-scene{background:radial-gradient(ellipse at 50% 38%,#263e2b,#080d0a 78%);border:0}.login-card{padding:25px 18px}.login-logo{width:68px;height:68px;border-radius:21px}}
+</style></head><body>
 <section id="login" class="login-scene"><div class="login-cloud cloud-one"></div><div class="login-cloud cloud-two"></div><div class="login-card"><div class="login-logo" aria-hidden="true"><span>P</span><i>K</i></div><div class="login-heading">Welcome Back</div><div class="login-subtitle">Sign in to continue</div><div class="login-form-wrap"><div class="login-brand">PRADEEP KMT BOT · OWNER ACCESS</div><form id="form"><label class="login-input"><span>♙</span><input id="pw" type="password" placeholder="Owner Password" required autocomplete="current-password"></label><label class="remember-row"><input id="rememberMe" type="checkbox"><span class="remember-box"></span><span>Remember me <small>Keep me signed in on this device</small></span></label><button type="submit">Login <b>➜</b></button><p id="err" class="err"></p></form><p class="login-private">♙ &nbsp; Secure private owner access</p></div></div></section>
 <div id="app" class="app-shell hidden">
 <aside class="sidebar glass"><div class="profile-card"><div class="profile-avatar">👧🏻</div><div><div class="profile-greeting">Hi, Admin! <span>✦</span></div><div class="profile-caption">PRADEEP KMT BOT</div></div></div>
