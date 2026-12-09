@@ -13,7 +13,6 @@
     "@whiskeysockets/baileys": "^7.1.1",
     "dotenv": "^16.4.7",
     "pino": "^9.6.0",
-    "jimp": "^1.6.0",
-    "wa-sound-sticker": "^1.0.0"
+    "jimp": "^1.6.0"
   }
 }
