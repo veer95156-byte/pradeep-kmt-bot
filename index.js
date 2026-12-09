@@ -1079,34 +1079,38 @@ async function startBot(phone) {
         postingLoop: for (const item of prepared) {
           if (photoPostStopRequests.has(ownerKey)) break postingLoop;
           const delivered = new Set(globalSettings.photoDeliveryProgress[item.filename] || []);
-          for (const [groupId, targetGroup] of selectedGroups) {
-            if (photoPostStopRequests.has(ownerKey)) break postingLoop;
-            if (delivered.has(groupId)) continue;
-            // Conservative pacing to reduce WhatsApp rate-limit responses.
-            if (sentCount > 0) await new Promise(resolve => setTimeout(resolve, 3000));
-            if (photoPostStopRequests.has(ownerKey)) break postingLoop;
-            // Convert every queued photo to a standard JPEG before sending.
-            // This ensures WhatsApp generates a normal inline image thumbnail,
-            // including for WEBP imports and unusual PNG/JPEG encodings.
-            const convertedPath = item.filePath + ".wa-preview.jpg";
-            try {
-              await execFileAsync("ffmpeg", [
-                "-y", "-i", item.filePath,
-                "-frames:v", "1",
-                "-q:v", "2",
-                "-f", "image2",
-                convertedPath
-              ], { timeout: 60000, maxBuffer: 2 * 1024 * 1024 });
-              const imageBuffer = fs.readFileSync(convertedPath);
-              if (!imageBuffer.length) throw new Error("Converted photo is empty: " + item.filename);
+          // Convert each source photo once, then reuse the JPEG for all selected groups.
+          // Previously ffmpeg ran once per group, adding avoidable delay for 5+ groups.
+          const convertedPath = item.filePath + ".wa-preview.jpg";
+          try {
+            await execFileAsync("ffmpeg", [
+              "-y", "-i", item.filePath,
+              "-frames:v", "1",
+              "-q:v", "2",
+              "-f", "image2",
+              convertedPath
+            ], { timeout: 60000, maxBuffer: 2 * 1024 * 1024 });
+            const imageBuffer = fs.readFileSync(convertedPath);
+            if (!imageBuffer.length) throw new Error("Converted photo is empty: " + item.filename);
+            for (const [groupId, targetGroup] of selectedGroups) {
+              if (photoPostStopRequests.has(ownerKey)) break postingLoop;
+              if (delivered.has(groupId)) continue;
+              // Keep a modest 3-second gap between group sends to avoid rapid-fire posting.
+              if (sentCount > 0) await new Promise(resolve => setTimeout(resolve, 3000));
+              if (photoPostStopRequests.has(ownerKey)) break postingLoop;
               console.log("[Photo Posting] Sending normalized JPEG:", { filename: item.filename, bytes: imageBuffer.length, group: targetGroup.subject || groupId });
               const sendResult = await sock.sendMessage(groupId, { image: imageBuffer, mimetype: "image/jpeg", caption: item.caption });
-              if(sendResult?.key?.id){globalSettings.thankYouOwnPosts??={};globalSettings.thankYouOwnPosts[groupId]??=[];const ids=globalSettings.thankYouOwnPosts[groupId];if(!ids.includes(sendResult.key.id))ids.push(sendResult.key.id);if(ids.length>100)ids.splice(0,ids.length-100);saveSettings();}
+              if (sendResult?.key?.id) {
+                globalSettings.thankYouOwnPosts ??= {};
+                globalSettings.thankYouOwnPosts[groupId] ??= [];
+                const ids = globalSettings.thankYouOwnPosts[groupId];
+                if (!ids.includes(sendResult.key.id)) ids.push(sendResult.key.id);
+                if (ids.length > 100) ids.splice(0, ids.length - 100);
+              }
               const confirmedRemoteJid = sendResult?.key?.remoteJid;
               if (confirmedRemoteJid && confirmedRemoteJid !== groupId) {
                 throw new Error("WhatsApp delivery target mismatch. Selected: " + groupId + "; returned: " + confirmedRemoteJid);
               }
-              // Mark a group complete only after its own sendMessage call resolves.
               delivered.add(groupId);
               globalSettings.photoDeliveryProgress[item.filename] = [...delivered];
               saveSettings();
@@ -1120,28 +1124,9 @@ async function startBot(phone) {
               photoPostingProgress.etaMs = averageDeliveryMs === null ? null : Math.round(photoPostingProgress.remaining * averageDeliveryMs);
               photoPostingProgress.message = "फोटो चुने हुए ग्रुपों में भेजी जा रही हैं…";
               console.log("Photo delivery accepted:", { groupId, groupName: targetGroup.subject || groupId, filename: item.filename, returnedRemoteJid: confirmedRemoteJid || "not-provided" });
-            } finally {
-              if (fs.existsSync(convertedPath)) fs.unlinkSync(convertedPath);
             }
-            if(sendResult?.key?.id){globalSettings.thankYouOwnPosts??={};globalSettings.thankYouOwnPosts[groupId]??=[];const ids=globalSettings.thankYouOwnPosts[groupId];if(!ids.includes(sendResult.key.id))ids.push(sendResult.key.id);if(ids.length>100)ids.splice(0,ids.length-100);saveSettings();}
-            const confirmedRemoteJid = sendResult?.key?.remoteJid;
-            if (confirmedRemoteJid && confirmedRemoteJid !== groupId) {
-              throw new Error("WhatsApp delivery target mismatch. Selected: " + groupId + "; returned: " + confirmedRemoteJid);
-            }
-            // Mark a group complete only after its own sendMessage call resolves.
-            delivered.add(groupId);
-            globalSettings.photoDeliveryProgress[item.filename] = [...delivered];
-            saveSettings();
-            sentCount++;
-            const progressGroup = photoPostingProgress.groups.find(group => group.id === groupId);
-            if (progressGroup) progressGroup.sent++;
-            photoPostingProgress.sent++;
-            photoPostingProgress.remaining = Math.max(0, photoPostingProgress.total - photoPostingProgress.sent);
-            photoPostingProgress.elapsedMs = Date.now() - progressStartedAt;
-            const averageDeliveryMs = photoPostingProgress.sent > alreadySent ? photoPostingProgress.elapsedMs / (photoPostingProgress.sent - alreadySent) : null;
-            photoPostingProgress.etaMs = averageDeliveryMs === null ? null : Math.round(photoPostingProgress.remaining * averageDeliveryMs);
-            photoPostingProgress.message = "फोटो चुने हुए ग्रुपों में भेजी जा रही हैं…";
-            console.log("Photo delivery accepted:", { groupId, groupName: targetGroup.subject || groupId, filename: item.filename, returnedRemoteJid: confirmedRemoteJid || "not-provided" });
+          } finally {
+            if (fs.existsSync(convertedPath)) fs.unlinkSync(convertedPath);
           }
           delete globalSettings.photoDeliveryProgress[item.filename];
           const index = photoPool.indexOf(item.filename);
