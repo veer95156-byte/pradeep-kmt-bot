@@ -684,8 +684,19 @@ async function startBot(phone) {
       if(library.length>=300){console.warn("[Sticker Library] 300 sticker limit reached.");return false;}
       fs.mkdirSync("./sticker_library",{recursive:true});
       const id=crypto.randomUUID(),file=id+".webp";
-      fs.writeFileSync(path.join("./sticker_library",file),buffer,{mode:0o600});
-      library.push({id,file,hash,animated:!!media.isAnimated,source,addedAt:Date.now()});
+      const stickerPath=path.join("./sticker_library",file);
+      fs.writeFileSync(stickerPath,buffer,{mode:0o600});
+      // Read visible sticker text when Tesseract OCR is installed; otherwise keep it as a general reaction.
+      let ocrText="";
+      try { const result=await execFileAsync("tesseract",[stickerPath,"stdout","-l","eng+hin"],{timeout:12000,maxBuffer:256*1024});ocrText=String(result.stdout||"").trim(); }
+      catch(error) { try { const result=await execFileAsync("tesseract",[stickerPath,"stdout","-l","eng"],{timeout:10000,maxBuffer:256*1024});ocrText=String(result.stdout||"").trim(); } catch(ocrError) { console.warn("[Sticker OCR] Tesseract unavailable; sticker saved as general reaction. Install with: pkg install tesseract"); } }
+      const normalizedOcr=ocrText.toLowerCase().replace(/[^a-z\u0900-\u097f]/g,"");
+      let timeCategory="general";
+      if(/goodmorning|शुभप्रभात|सुप्रभात|morning/.test(normalizedOcr))timeCategory="morning";
+      else if(/goodafternoon|शुभदोपहर|नमस्कार|afternoon/.test(normalizedOcr))timeCategory="afternoon";
+      else if(/goodevening|शुभसंध्या|evening/.test(normalizedOcr))timeCategory="evening";
+      else if(/goodnight|शुभरात्रि|शुभरात्री|night/.test(normalizedOcr))timeCategory="night";
+      library.push({id,file,hash,animated:!!media.isAnimated,source,ocrText,timeCategory,addedAt:Date.now()});
       saveSettings();
       console.log("[Sticker Library] Saved",source,"sticker",id);
       return true;
@@ -717,9 +728,16 @@ async function startBot(phone) {
     if(Date.now()-(Number(g.stickerReplyLastSentAt[groupId])||0)<8000)return false;
     const library=(g.stickerLibrary||[]).filter(item=>fs.existsSync(path.join("./sticker_library",item.file)));
     if(!library.length)return false;
+    const hour=Number(new Intl.DateTimeFormat("en-IN",{timeZone:"Asia/Kolkata",hour:"2-digit",hourCycle:"h23"}).format(new Date()));
+    const timeCategory=hour>=4&&hour<12?"morning":hour>=12&&hour<17?"afternoon":hour>=17&&hour<21?"evening":"night";
+    const timeSpecific=library.filter(item=>item.timeCategory===timeCategory);
+    const general=library.filter(item=>!item.timeCategory||item.timeCategory==="general");
+    // A time-labelled greeting is only eligible in its matching IST time window.
+    let eligible=timeSpecific.length?timeSpecific:general;
+    if(!eligible.length)return false;
     const used=g.stickerReplyUsed[groupId] ||= [];
-    let choices=library.filter(item=>!used.includes(item.id));
-    if(!choices.length){used.length=0;choices=library;}
+    let choices=eligible.filter(item=>!used.includes(item.id));
+    if(!choices.length){used.length=0;choices=eligible;}
     const selected=choices[crypto.randomInt(choices.length)];
     try {
       const buffer=fs.readFileSync(path.join("./sticker_library",selected.file));
