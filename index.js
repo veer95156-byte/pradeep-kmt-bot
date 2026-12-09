@@ -1065,9 +1065,10 @@ async function startBot(phone) {
           let mime = filename.toLowerCase().endsWith(".png") ? "image/png" : filename.toLowerCase().endsWith(".webp") ? "image/webp" : "image/jpeg";
           let buffer = fs.readFileSync(filePath);
           if (!buffer.length) throw new Error("Saved photo is empty: " + filename);
-          // Match the earlier working preview fix: normalize Dashboard imports
-          // into an oriented, standard JPEG before Baileys creates WhatsApp media.
-          if (dashboardImportedSet.has(filename)) {
+          // Jimp does not decode WEBP in this Termux build. Keep WEBP bytes
+          // intact and pass their actual MIME type to Baileys; normalize only
+          // formats Jimp supports reliably.
+          if (dashboardImportedSet.has(filename) && mime !== "image/webp") {
             const decodedImage = await Jimp.read(buffer);
             buffer = await decodedImage.getBuffer("image/jpeg");
             mime = "image/jpeg";
