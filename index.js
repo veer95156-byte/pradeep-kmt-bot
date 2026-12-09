@@ -236,6 +236,8 @@ function updatePhotoTargetGroups(ids) {
   saveSettings();
 }
 function getThankYouSettings() { settings.__global ??= {}; const c=settings.__global.thankYouAutoReply||{}; return {enabled:!!c.enabled,groupIds:Array.isArray(c.groupIds)?c.groupIds:[]}; }
+function getShayariReplySettings() { settings.__global ??= {}; return { enabled: settings.__global.shayariAutoReply?.enabled === true }; }
+function updateShayariReplyEnabled(enabled) { if(typeof enabled!=="boolean") throw new Error("Invalid shayari reply setting"); settings.__global ??= {}; settings.__global.shayariAutoReply ??= {}; settings.__global.shayariAutoReply.enabled=enabled; saveSettings(); }
 function updateThankYouSettings(enabled,groupIds) {
   if(typeof enabled!=="boolean"||!Array.isArray(groupIds)||groupIds.length>200||groupIds.some(id=>typeof id!=="string"||!id.endsWith("@g.us"))) throw new Error("Invalid Thank You settings");
   settings.__global??={}; settings.__global.thankYouAutoReply={enabled,groupIds:[...new Set(groupIds)]}; saveSettings();
@@ -572,6 +574,30 @@ async function startBot(phone) {
   });
   activeSocket = sock;
   sock.ev.on("creds.update", saveCreds);
+  const shayariReplyLines = ["लाजवाब! ❤️","वाह जी वाह! 😍","क्या बात है! 🔥","बेमिसाल! ✨","शानदार! 👌","दिल जीत लिया! 💖","गज़ब! 🦋","एक नंबर! 💯","वाह कमाल! ❤️","बहुत खूब! 🥰","नायाब! 🌸","खूब कहा! 🥀","उम्दा! 👏","जबरदस्त! 🔥","कमाल! 💫","वाह! 🌹","सुपर्ब! 💕","दिलकश! ✨","अद्भुत! ❤️","मस्त! 😍","खूबसूरत! 🌷","बेहतरीन! 💯","क्या अंदाज़ है! 🦋","गज़ब लिखते हो! 🔥","वाह कमाल! 👌","शब्दों का जादू! ✨","दिल छू लिया! ❤️","लिखावट शानदार! 🌹","अल्फ़ाज़ कमाल! 💞","एकदम लाजवाब! 😍","बहुत सुंदर! 🌸","क्या खूब! 👏","जियो! ❤️","वाह भाई वाह! 🔥","निराला अंदाज़! ✨","खास लिखा है! 💖","मनमोहक! 🌺","सुकून भरा! 🥰","गहरी बात! 🥀","प्यारा अंदाज़! 💕","वाह वाह! 🌟","कमाल की बात! 💯","शानदार अल्फ़ाज़! ❤️","दिलकश अंदाज़! 🌹","खूब लिखा! 👌","अति सुंदर! ✨","मज़ेदार! 😍","सही बात! 💯","वाह क्या बात! 🦋","काबिल-ए-तारीफ़! 👏","बहुत प्यारा! 💗","गज़ब का हुनर! 🔥","अंदाज़ निराला! 🌸","एकदम सही! ❤️","लिखते रहो! ✨","खूब जमे! 😍","दिल से वाह! 💖","सुकून मिला! 🌷","क्या खूब अंदाज़! 🥰","शब्द अनमोल! 💫","वाह उस्ताद! 👌","जबरदस्त अंदाज़! 🔥","मन खुश कर दिया! ❤️","बहुत उम्दा! 🌹","लाजवाब अल्फ़ाज़! 💞","वाह, शानदार! 🌟","दिल खुश हुआ! 😍","कितना प्यारा! 🌸","खूबसूरत सोच! ✨","कमाल कर दिया! 💯","बढ़िया जी! ❤️","शब्दों की चमक! 💫","बहुत खास! 🥀","वाह रे वाह! 😄","अंदाज़ पसंद आया! 💖","सच में खूब! 👏","एकदम बेमिसाल! 🌹","दिल से तारीफ़! ❤️","गजब का एहसास! ✨","शानदार प्रस्तुति! 👌","क्या खूब लिखा! 🥰","वाह, नायाब! 🌺","मोहक! 💕","अल्फ़ाज़ प्यारे! 🦋","सादगी कमाल! 🤍","बेहद खूबसूरत! 🌷","वाह, दिल खुश! ❤️","बात में दम है! 🔥","जबरदस्त सोच! 💯","बहुत ही खूब! 😍","खास अंदाज़! ✨","शब्दों में जान! 💖","सुकून ही सुकून! 🌸","तारीफ़ बनती है! 👏","वाह, क्या हुनर! 🌹","नायाब अंदाज़! 🥰","दिल से शानदार! ❤️","मज़ा आ गया! 🔥","कमाल की रचना! ✨","खूब खूब! 💞","बस वाह! 😍","बहुत बढ़िया! 👌","वाह, गज़ब! 💫","अद्भुत अंदाज़! 🌷","पढ़कर अच्छा लगा! ❤️","कितनी सुंदर बात! 🌸","जितनी बार पढ़ो, वाह! 😍","शानदार अभिव्यक्ति! ✨","दिल तक पहुँची! 💖","क्या खूब एहसास! 🥀","एकदम प्यारी! 🦋","लिखने का हुनर! 👏","वाह, बेमिसाल! 🌟","खूबसूरत अल्फ़ाज़! 💕","दिल से निकला! ❤️","बहुत नायाब! 🌹","अंदाज़ ही अलग! 🔥","सच में लाजवाब! 💯","वाह, मनमोहक! 🌺","खूब जच रहा! 👌","कमाल की पंक्तियाँ! ✨","दिल को भाया! 💖","प्यारी प्रस्तुति! 🌸","वाह, उम्दा! 🥰","अल्फ़ाज़ों का कमाल! ❤️","एक से बढ़कर एक! 🔥","शब्दों में एहसास! 💫","बहुत शानदार जी! 🌹","वाह, क्या खूब! 👏","दिल जीतने वाली! 💞","सादगी में कमाल! 🤍","काफी खूब! 😍","निखरा हुआ अंदाज़! ✨","लिखावट में जादू! 🦋","वाह, बहुत खूब! ❤️"];
+  async function replyToPhotoShayari(msg, groupId) {
+    const global = settings.__global || {};
+    if (global.shayariAutoReply?.enabled !== true || msg?.key?.fromMe) return false;
+    let m=msg.message; while(m?.ephemeralMessage?.message)m=m.ephemeralMessage.message; while(m?.viewOnceMessage?.message)m=m.viewOnceMessage.message;
+    const media=m?.imageMessage||m?.videoMessage; const caption=String(media?.caption||"").trim();
+    if(!media||!caption||caption.length<12||caption.length>1200) return false;
+    const words=caption.toLowerCase().match(/[a-zA-Z]+/g)||[];
+    const romanHindi=words.some(w=>romanHindiSignals.has(w));
+    const devanagari=/[\\u0900-\\u097F]/.test(caption);
+    const hasPoetryShape=caption.split(/\\r?\\n/).filter(x=>x.trim()).length>=2;
+    if(!devanagari&&!romanHindi) return false;
+    if(!hasPoetryShape && words.length<4 && !devanagari) return false;
+    const g=settings.__global ||= {}; g.shayariReplyHistory ||= {};
+    const history=g.shayariReplyHistory[groupId] ||= [];
+    const available=shayariReplyLines.filter(line=>!history.includes(line));
+    const pool=available.length?available:shayariReplyLines;
+    const reply=pool[crypto.randomInt(pool.length)];
+    try {
+      await sock.sendMessage(groupId,{text:reply},{quoted:msg});
+      history.push(reply); if(history.length>Math.min(300,shayariReplyLines.length-1)) history.splice(0,history.length- Math.min(300,shayariReplyLines.length-1));
+      saveSettings(); return true;
+    } catch(error) { console.error("[Shayari Auto Reply] Failed:",error.message); return false; }
+  }
   const thankYouLines=[
     "आपके प्यारे जवाब के लिए दिल से धन्यवाद! ❤️🙏",
     "इतना सारा प्यार देने के लिए बहुत शुक्रिया! 🥰✨",
@@ -1365,6 +1391,7 @@ async function startBot(phone) {
           saveSettings();
         }
         await handleThankYouMention(msg,jid,sender);
+        await replyToPhotoShayari(msg,jid);
         const metadata = await sock.groupMetadata(jid);
         const normalizedSender = sender ? jidNormalizedUser(sender) : "";
         const senderInfo = metadata.participants.find(p => {
@@ -1492,6 +1519,8 @@ try {
     clearWebsiteImportHistory,
     getThankYouSettings,
     updateThankYouSettings,
+    getShayariReplySettings,
+    updateShayariReplyEnabled,
     triggerPhotoPost: async () => {
       if (typeof dashboardPhotoPostTrigger !== "function") throw new Error("पहले बॉट को WhatsApp से कनेक्ट करें और Self-chat में Photo Caption Assistant चालू रखें।");
       return dashboardPhotoPostTrigger();
