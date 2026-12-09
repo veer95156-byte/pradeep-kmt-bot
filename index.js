@@ -254,12 +254,13 @@ function getStickerSettings() {
   settings.__global ??= {};
   const c=settings.__global.stickerAutomation||{};
   const library=Array.isArray(settings.__global.stickerLibrary)?settings.__global.stickerLibrary:[];
-  return {collectionGroupIds:Array.isArray(c.collectionGroupIds)?c.collectionGroupIds:[],replyEnabled:c.replyEnabled===true,replyGroupIds:Array.isArray(c.replyGroupIds)?c.replyGroupIds:[],libraryCount:library.length};
+  return {collectionGroupIds:Array.isArray(c.collectionGroupIds)?c.collectionGroupIds:[],replyEnabled:c.replyEnabled===true,replyGroupIds:Array.isArray(c.replyGroupIds)?c.replyGroupIds:[],soundStickerGroupIds:Array.isArray(c.soundStickerGroupIds)?c.soundStickerGroupIds:[],libraryCount:library.length};
 }
 function updateStickerSettings(section,enabled,groupIds) {
-  if(!["collection","reply"].includes(section)||typeof enabled!=="boolean"||!Array.isArray(groupIds)||groupIds.length>200||groupIds.some(id=>typeof id!=="string"||!id.endsWith("@g.us")))throw new Error("Invalid sticker settings");
+  if(!["collection","reply","sound"].includes(section)||typeof enabled!=="boolean"||!Array.isArray(groupIds)||groupIds.length>200||groupIds.some(id=>typeof id!=="string"||!id.endsWith("@g.us")))throw new Error("Invalid sticker settings");
   settings.__global ??= {};const c=settings.__global.stickerAutomation||{};
   if(section==="collection")c.collectionGroupIds=[...new Set(groupIds)];
+  else if(section==="sound")c.soundStickerGroupIds=[...new Set(groupIds)];
   else {c.replyEnabled=enabled;c.replyGroupIds=[...new Set(groupIds)];}
   settings.__global.stickerAutomation=c;saveSettings();
 }
@@ -765,8 +766,9 @@ async function startBot(phone) {
     }
     return wrapped?.videoMessage || null;
   }
-  async function makeSelfChatSoundSticker(msg,jid) {
-    if(!msg?.key?.fromMe || !isOwnerSelfChat(jid))return false;
+  async function makeSelfChatSoundSticker(msg,jid,source="self") {
+    if(source==="self" && (!msg?.key?.fromMe || !isOwnerSelfChat(jid)))return false;
+    if(source==="group" && (!jid?.endsWith("@g.us") || msg?.key?.fromMe || !getStickerSettings().soundStickerGroupIds.includes(jid)))return false;
     const video=unwrapVideoPayload(msg.message);
     if(!video)return false;
     const messageId=String(msg.key.id||"");
@@ -774,7 +776,7 @@ async function startBot(phone) {
     selfChatSoundStickerJobs.add(messageId);
     let tempDir=null;
     try {
-      console.log("[Sound Sticker] Self-chat video detected; creating native audio sticker.");
+      console.log(source==="self"?"[Sound Sticker] Self-chat video detected; creating native audio sticker.":"[Sound Sticker] Selected-group video detected; creating native audio sticker.",{groupId:source==="group"?jid:undefined});
       const videoBuffer=await downloadMediaMessage(msg,"buffer",{});
       if(!Buffer.isBuffer(videoBuffer)||!videoBuffer.length||videoBuffer.length>64*1024*1024) {
         throw new Error("वीडियो खाली है या 64 MB से बड़ा है।");
@@ -828,7 +830,7 @@ async function startBot(phone) {
         emojis:["🔊"],packName:"PRADEEP KMT",publisher:""
       });
       if(!result?.hasAudio)throw new Error("इस वीडियो में usable audio track नहीं मिला; कोई silent sticker नहीं भेजा गया।");
-      console.log("[Sound Sticker] Native sound sticker sent to owner self-chat.",{
+      console.log("[Sound Sticker] Native sound sticker sent.",{target:jid,source,
         messageId:result.messageId,audioSeconds:result.audioSeconds,
         webpBytes:result.webpBytes,audioBytes:result.audioBytes
       });
@@ -1717,7 +1719,10 @@ async function startBot(phone) {
       // Sticker collection must inspect both notify and append events. Baileys may
       // deliver synced/self-sent messages through append, so do not discard that event.
       if (jid.endsWith("@g.us")) {
-        if (!msg.key?.fromMe) await collectGroupSticker(msg,jid);
+        if (!msg.key?.fromMe) {
+          await collectGroupSticker(msg,jid);
+          await makeSelfChatSoundSticker(msg,jid,"group");
+        }
         if (type === "append") continue;
       } else {
         if (await makeSelfChatSoundSticker(msg,jid)) continue;
