@@ -1282,8 +1282,45 @@ button:active{animation:none}
 }
 </style>
 </html>
-
-
-
-
-
+<style id="video-matched-timer-led-final">
+/* Match the 8px timer LED and its original pulse animation exactly. */
+#app .toggle{
+  display:inline-flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  gap:9px!important;
+  position:relative!important;
+}
+#app .toggle::before{
+  content:""!important;
+  display:inline-block!important;
+  box-sizing:border-box!important;
+  width:8px!important;height:8px!important;
+  min-width:8px!important;min-height:8px!important;
+  max-width:8px!important;max-height:8px!important;
+  flex:0 0 8px!important;
+  border:0!important;outline:0!important;
+  border-radius:50%!important;
+  background:#ff416d!important;
+  background-color:#ff416d!important;
+  color:#ff416d!important;
+  opacity:1!important;
+  box-shadow:0 0 10px currentColor!important;
+  animation:pulse 1.6s infinite!important;
+}
+#app .toggle:has(input[type="checkbox"]:checked)::before{
+  background:#49e18f!important;
+  background-color:#49e18f!important;
+  color:#49e18f!important;
+  animation:pulse 1.6s infinite!important;
+}
+#app .toggle input[type="checkbox"]{
+  position:absolute!important;
+  width:1px!important;height:1px!important;
+  min-width:1px!important;min-height:1px!important;
+  opacity:0!important;pointer-events:none!important;
+  margin:0!important;padding:0!important;
+}
+#app .toggle input[type="checkbox"]::before,
+#app .toggle input[type="checkbox"]::after{content:none!important;display:none!important}
+</style>
