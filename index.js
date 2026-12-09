@@ -16,7 +16,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import readline from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
-import { sendSoundSticker, createSoundSticker, injectWhatsAppExif } from "wa-sound-sticker";
+import { sendSoundSticker, createSoundSticker } from "wa-sound-sticker";
 
 const execFileAsync = promisify(execFile);
 const mediaChoices = new Map();
@@ -813,19 +813,17 @@ async function startBot(phone) {
       if(!stickerMedia.audioBuffer||!stickerMedia.audioBuffer.length) {
         throw new Error("Sound Sticker audio track could not be generated.");
       }
-      // Keep sound-sha256 out of WebP EXIF. The audio remains a separate
-      // OGG/Opus attachment in the sound-sticker protobuf payload.
-      const stickerExifMeta={...(stickerMedia.exifMeta||{})};
-      delete stickerExifMeta["sound-sha256"];
-      // Rebuild the actual WebP EXIF chunk; passing exifMeta alone would not
-      // change the already-encoded WebP buffer.
-      const stickerWebpBuffer=injectWhatsAppExif(stickerMedia.webpBuffer,stickerExifMeta);
+      // Preserve the sound-sha256 EXIF metadata generated from the exact
+      // OGG/Opus bytes. WhatsApp uses this hash to link the sticker to its audio.
+      // Do not strip or rebuild the WebP EXIF after createSoundSticker().
+      const stickerExifMeta=stickerMedia.exifMeta||{};
+      const stickerWebpBuffer=stickerMedia.webpBuffer;
       const result=await sendSoundSticker(sock,jid,{
         webpBuffer:stickerWebpBuffer,
         audioBuffer:stickerMedia.audioBuffer,
         audioSeconds:stickerMedia.audioSeconds,
         audioMimetype:"audio/ogg; codecs=opus",
-        soundSha256:null,
+        soundSha256:stickerMedia.soundSha256||null,
         exifMeta:stickerExifMeta,
         width:stickerMedia.width,
         height:stickerMedia.height,
