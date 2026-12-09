@@ -1243,6 +1243,44 @@ button:active{animation:none}
   animation:pulse 1.6s infinite!important;
 }
 </style>
+<style id="fixed-size-neon-halo-breathing-led">
+/* Fixed 8px solid LED core; animate only the neon halo, never the dot size. */
+@keyframes fixedLedNeonBreath{
+  0%,100%{
+    box-shadow:0 0 3px 1px currentColor,0 0 7px 2px currentColor,0 0 12px 3px currentColor;
+    filter:brightness(1);
+  }
+  50%{
+    box-shadow:0 0 6px 2px currentColor,0 0 14px 4px currentColor,0 0 23px 6px currentColor;
+    filter:brightness(1.35);
+  }
+}
+#app label.toggle{
+  display:inline-flex!important;align-items:center!important;
+  flex-direction:row!important;gap:9px!important;
+}
+#app label.toggle::before{
+  content:""!important;display:inline-block!important;
+  box-sizing:border-box!important;
+  width:8px!important;height:8px!important;
+  min-width:8px!important;max-width:8px!important;
+  min-height:8px!important;max-height:8px!important;
+  flex:0 0 8px!important;
+  padding:0!important;margin:0!important;
+  border:0!important;outline:0!important;border-radius:50%!important;
+  background:#ff416d!important;background-color:#ff416d!important;
+  color:#ff416d!important;opacity:1!important;transform:none!important;
+  animation:fixedLedNeonBreath 1.6s ease-in-out infinite!important;
+}
+#app label.toggle:has(input[type="checkbox"]:checked)::before{
+  background:#35ff91!important;background-color:#35ff91!important;
+  color:#35ff91!important;
+  animation:fixedLedNeonBreath 1.6s ease-in-out infinite!important;
+}
+@media(prefers-reduced-motion:reduce){
+  #app label.toggle::before{animation:fixedLedNeonBreath 1.6s ease-in-out infinite!important}
+}
+</style>
 </html>
 
 
