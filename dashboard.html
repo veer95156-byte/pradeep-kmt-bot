@@ -997,6 +997,54 @@ button:active{animation:none}
 
 
 
+<style id="force-visible-neon-led-pulse">
+@keyframes hardLedBlink{
+  0%,100%{opacity:1;filter:brightness(1.45);box-shadow:0 0 4px currentColor,0 0 10px currentColor,0 0 18px currentColor}
+  50%{opacity:.24;filter:brightness(.65);box-shadow:0 0 1px currentColor,0 0 3px currentColor}
+}
+/* Override reduced-motion blanket rule for the requested status LEDs only. */
+#app .toggle::before,
+#app .toggle input[type="checkbox"],
+#app .quick-dot,
+#app .time-live-dot,
+#app .group-dp{
+  animation:hardLedBlink .9s ease-in-out infinite!important;
+  will-change:opacity,filter,box-shadow;
+}
+#app .toggle::before,
+#app .toggle input[type="checkbox"]:not(:checked){
+  color:#ff416d!important;
+}
+#app .toggle:has(input:checked)::before,
+#app .toggle input[type="checkbox"]:checked{
+  color:#35ff91!important;
+}
+#app .toggle::before{
+  background:#ff416d!important;
+  box-shadow:0 0 5px #ff416d,0 0 13px #ff416d,0 0 22px #ff416d99!important;
+}
+#app .toggle:has(input:checked)::before{
+  background:#35ff91!important;
+  box-shadow:0 0 5px #35ff91,0 0 13px #35ff91,0 0 22px #35ff9199!important;
+}
+#app .toggle input[type="checkbox"]{
+  box-shadow:0 0 7px currentColor,0 0 15px currentColor!important;
+}
+#app .toggle input[type="checkbox"]:checked{
+  color:#35ff91!important;
+  background:#35ff91!important;
+  border-color:#35ff91!important;
+}
+#app .toggle input[type="checkbox"]:not(:checked){
+  color:#ff416d!important;
+}
+@media(prefers-reduced-motion:reduce){
+  #app .toggle::before,#app .toggle input[type="checkbox"],
+  #app .quick-dot,#app .time-live-dot,#app .group-dp{
+    animation:hardLedBlink .9s ease-in-out infinite!important;
+  }
+}
+</style>
 </html>
 
 
