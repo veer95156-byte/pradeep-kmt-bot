@@ -928,6 +928,45 @@ document.querySelectorAll('.member-tab').forEach(tab=>tab.addEventListener('clic
  .toggle input[type=checkbox],.toggle input[type=checkbox]:after{animation:none!important}
 }
 </style>
+<style id="smooth-neon-breathing-all-controls">
+@keyframes neonBreathe{
+  0%,100%{filter:brightness(.82);opacity:.78;box-shadow:0 0 5px currentColor,0 0 10px currentColor}
+  50%{filter:brightness(1.55);opacity:1;box-shadow:0 0 10px currentColor,0 0 22px currentColor,0 0 34px currentColor}
+}
+@keyframes neonPointBreathe{
+  0%,100%{transform:scale(.88);opacity:.72;filter:brightness(.9)}
+  50%{transform:scale(1.16);opacity:1;filter:brightness(1.65)}
+}
+.group-dp,.quick-dot,.time-live-dot{
+  animation:neonPointBreathe 1.7s ease-in-out infinite!important;
+}
+.toggle input[type=checkbox]{
+  animation:neonBreathe 1.7s ease-in-out infinite!important;
+}
+.toggle input[type=checkbox]:after{
+  animation:neonPointBreathe 1.7s ease-in-out infinite!important;
+}
+.toggle input[type=checkbox]:checked{
+  color:#59ff98!important;
+}
+.toggle input[type=checkbox]:not(:checked){
+  color:#ff526f!important;
+}
+button:not(:disabled),.hero-chip,#status{
+  animation:neonBreathe 2.4s ease-in-out infinite;
+}
+button:active{animation:none}
+.group,.member-tool .member{
+  transition:box-shadow .3s ease,border-color .3s ease;
+}
+.group:hover,.member-tool .member:hover{
+  box-shadow:0 0 12px #b7ff4530,0 0 22px #55dfff20;
+}
+@media(prefers-reduced-motion:reduce){
+ .group-dp,.quick-dot,.time-live-dot,.toggle input[type=checkbox],
+ .toggle input[type=checkbox]:after,button:not(:disabled),.hero-chip,#status{animation:none!important}
+}
+</style>
 </body>
 
 
