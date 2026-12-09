@@ -671,6 +671,16 @@ async function startBot(phone) {
     }
     return {lang,theme,text:clean};
   }
+  function classifyStickerTimeCategory(ocrText) {
+    const normalized=String(ocrText||"").toLowerCase().replace(/[^a-z\u0900-\u097f]/g,"");
+    if(/goodmorning|morning|शुभप्रभात|सुप्रभात/.test(normalized))return "morning";
+    if(/goodafternoon|afternoon|शुभदोपहर|नमस्कार/.test(normalized))return "afternoon";
+    if(/goodevening|evening|शुभसंध्या/.test(normalized))return "evening";
+    if(/goodnight|night|शुभरात्रि|शुभरात्री/.test(normalized))return "night";
+    // Only positively recognized non-time reactions may be used at any hour.
+    if(/wow|nice|super|great|वाह|शानदार|बेहतरीन|अच्छा|अच्छी|सहीकहा|lovely|excellent/.test(normalized))return "general";
+    return "unknown";
+  }
   async function saveStickerToLibrary(msg,source) {
     try {
       const wrapped=unwrapStickerPayload(msg.message);
@@ -690,12 +700,7 @@ async function startBot(phone) {
       let ocrText="";
       try { const result=await execFileAsync("tesseract",[stickerPath,"stdout","-l","eng+hin"],{timeout:12000,maxBuffer:256*1024});ocrText=String(result.stdout||"").trim(); }
       catch(error) { try { const result=await execFileAsync("tesseract",[stickerPath,"stdout","-l","eng"],{timeout:10000,maxBuffer:256*1024});ocrText=String(result.stdout||"").trim(); } catch(ocrError) { console.warn("[Sticker OCR] Tesseract unavailable; sticker saved as general reaction. Install with: pkg install tesseract"); } }
-      const normalizedOcr=ocrText.toLowerCase().replace(/[^a-z\u0900-\u097f]/g,"");
-      let timeCategory="general";
-      if(/goodmorning|शुभप्रभात|सुप्रभात|morning/.test(normalizedOcr))timeCategory="morning";
-      else if(/goodafternoon|शुभदोपहर|नमस्कार|afternoon/.test(normalizedOcr))timeCategory="afternoon";
-      else if(/goodevening|शुभसंध्या|evening/.test(normalizedOcr))timeCategory="evening";
-      else if(/goodnight|शुभरात्रि|शुभरात्री|night/.test(normalizedOcr))timeCategory="night";
+      const timeCategory=classifyStickerTimeCategory(ocrText);
       library.push({id,file,hash,animated:!!media.isAnimated,source,ocrText,timeCategory,addedAt:Date.now()});
       saveSettings();
       console.log("[Sticker Library] Saved",source,"sticker",id);
@@ -760,13 +765,36 @@ async function startBot(phone) {
     if(Date.now()-(Number(g.stickerReplyLastSentAt[groupId])||0)<8000)return false;
     const library=(g.stickerLibrary||[]).filter(item=>fs.existsSync(path.join("./sticker_library",item.file)));
     if(!library.length)return false;
+    // Re-check older library entries that were saved before OCR classification existed.
+    let libraryChanged=false;
+    for(const item of library){
+      if(!item.timeCategory||item.timeCategory==="general"||item.timeCategory==="unknown"){
+        try{
+          const result=await execFileAsync("tesseract",[path.join("./sticker_library",item.file),"stdout","-l","eng+hin","--psm","11"],{timeout:10000,maxBuffer:256*1024});
+          const text=String(result.stdout||"").trim();
+          const category=classifyStickerTimeCategory(text);
+          item.ocrText=text;
+          item.timeCategory=category;
+          libraryChanged=true;
+          console.log("[Sticker OCR] Reclassified saved sticker.",{stickerId:item.id,timeCategory:category,ocrText:text.slice(0,100)});
+        }catch(error){
+          item.timeCategory="unknown";
+          libraryChanged=true;
+          console.warn("[Sticker OCR] Could not classify saved sticker; excluded from replies.",{stickerId:item.id,error:error.message});
+        }
+      }
+    }
+    if(libraryChanged)saveSettings();
     const hour=Number(new Intl.DateTimeFormat("en-IN",{timeZone:"Asia/Kolkata",hour:"2-digit",hourCycle:"h23"}).format(new Date()));
     const timeCategory=hour>=4&&hour<12?"morning":hour>=12&&hour<17?"afternoon":hour>=17&&hour<21?"evening":"night";
     const timeSpecific=library.filter(item=>item.timeCategory===timeCategory);
-    const general=library.filter(item=>!item.timeCategory||item.timeCategory==="general");
-    // A time-labelled greeting is only eligible in its matching IST time window.
-    let eligible=timeSpecific.length?timeSpecific:general;
-    if(!eligible.length)return false;
+    const general=library.filter(item=>item.timeCategory==="general");
+    // Never fall back to an unknown or time-mismatched greeting.
+    const eligible=[...timeSpecific,...general];
+    if(!eligible.length){
+      console.warn("[Sticker Auto Reply] No sticker classified for current time; skipped to prevent wrong greeting.",{timeCategory,librarySize:library.length});
+      return false;
+    }
     const used=g.stickerReplyUsed[groupId] ||= [];
     let choices=eligible.filter(item=>!used.includes(item.id));
     if(!choices.length){used.length=0;choices=eligible;}
