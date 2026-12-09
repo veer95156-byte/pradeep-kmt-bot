@@ -804,14 +804,15 @@ async function startBot(phone) {
       const audioSeconds=Math.max(1,Math.min(10,Math.round(Number(video.seconds)||10)));
       await execFileAsync("ffmpeg",[
         "-y","-v","error","-i",videoPath,"-vn","-map","0:a:0","-t",String(audioSeconds),
-        "-ac","1","-ar","48000","-c:a","libopus","-b:a","32k","-application","voip","-f","ogg",audioPath
+        "-ac","1","-ar","48000","-c:a","libopus","-b:a","64k","-application","audio","-f","ogg",audioPath
       ]);
       const audioBuffer=fs.readFileSync(audioPath);
       if(!audioBuffer.length||audioBuffer.length>950000)throw new Error("Encoded audio exceeds WhatsApp sound-sticker size limit.");
-      const soundSha256=crypto.createHash("sha256").update(audioBuffer).digest("base64");
+      // Keep the EXIF to standard pack metadata only. Some current clients reject
+      // stickers when sound-sha256 is embedded even though the audio is attached.
       const exifMeta=buildWhatsAppStickerMeta({
         packName:"PRADEEP KMT",publisher:"",
-        emojis:["🔊"],soundSha256
+        emojis:["🔊"]
       });
       // Adaptively compress animation until it fits the sound-sticker limit.
       // Every pass preserves the original aspect ratio; no crop and no square stretch.
