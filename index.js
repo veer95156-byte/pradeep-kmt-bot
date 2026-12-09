@@ -707,11 +707,32 @@ async function startBot(phone) {
     if(msg?.key?.fromMe||!config.collectionGroupIds.includes(groupId))return false;
     return saveStickerToLibrary(msg,"group");
   }
+  function unwrapStickerPayload(message) {
+    let wrapped=message;
+    for(let i=0;i<8;i++){
+      if(wrapped?.ephemeralMessage?.message)wrapped=wrapped.ephemeralMessage.message;
+      else if(wrapped?.viewOnceMessage?.message)wrapped=wrapped.viewOnceMessage.message;
+      else if(wrapped?.viewOnceMessageV2?.message)wrapped=wrapped.viewOnceMessageV2.message;
+      else if(wrapped?.viewOnceMessageV2Extension?.message)wrapped=wrapped.viewOnceMessageV2Extension.message;
+      else if(wrapped?.documentWithCaptionMessage?.message)wrapped=wrapped.documentWithCaptionMessage.message;
+      else break;
+    }
+    return wrapped;
+  }
+  function isOwnerSelfChat(jid) {
+    const user=sock.user||{};
+    const candidates=[user.id,user.lid,user.phoneNumber,user.jid].filter(v=>typeof v==="string"&&v.includes("@"));
+    const target=String(jid||"");
+    if(!target||target.endsWith("@g.us"))return false;
+    const normalizedTarget=jidNormalizedUser(target);
+    return candidates.some(candidate=>{
+      try{return jidNormalizedUser(candidate)===normalizedTarget;}catch{return false;}
+    });
+  }
   async function importPersonalChatSticker(msg,jid) {
-    const owner=jidNormalizedUser(sock.user?.id||"");
-    let wrapped=msg.message;for(let i=0;i<6;i++){if(wrapped?.ephemeralMessage?.message)wrapped=wrapped.ephemeralMessage.message;else if(wrapped?.viewOnceMessage?.message)wrapped=wrapped.viewOnceMessage.message;else if(wrapped?.viewOnceMessageV2?.message)wrapped=wrapped.viewOnceMessageV2.message;else break;}
-    if(!owner||jidNormalizedUser(jid)!==owner||!msg?.key?.fromMe||!wrapped?.stickerMessage)return false;
-    console.log("[Sticker Library] Owner self-chat sticker detected.",{remoteJid:jid,ownerJid:owner,animated:!!wrapped.stickerMessage.isAnimated});
+    const wrapped=unwrapStickerPayload(msg?.message);
+    if(!isOwnerSelfChat(jid)||!wrapped?.stickerMessage)return false;
+    console.log("[Sticker Library] Self-chat sticker received.",{remoteJid:jid,ownerIds:{id:sock.user?.id||null,lid:sock.user?.lid||null,phoneNumber:sock.user?.phoneNumber||null},fromMe:!!msg?.key?.fromMe,animated:!!wrapped.stickerMessage.isAnimated});
     return saveStickerToLibrary(msg,"personal-chat");
   }
   async function replyWithCollectedSticker(msg,groupId) {
@@ -1563,14 +1584,15 @@ async function startBot(phone) {
       if (!msg.message) continue;
       const jid = msg.key.remoteJid;
       if (!jid || jid === "status@broadcast") continue;
-      // Baileys delivers messages sent from this account (including self-chat stickers) as "append".
-      // Import only stickers explicitly sent by the owner to their own personal chat.
-      if (type === "append") {
-        if (!jid.endsWith("@g.us") && msg.key.fromMe) {
-          const imported = await importPersonalChatSticker(msg,jid);
-          if (imported) console.log("[Sticker Library] Imported sticker from owner self-chat.");
-        }
-        continue;
+      // Sticker collection must inspect both notify and append events. Baileys may
+      // deliver synced/self-sent messages through append, so do not discard that event.
+      if (jid.endsWith("@g.us")) {
+        if (!msg.key?.fromMe) await collectGroupSticker(msg,jid);
+        if (type === "append") continue;
+      } else {
+        const imported = await importPersonalChatSticker(msg,jid);
+        if (imported) console.log("[Sticker Library] Imported sticker from owner self-chat.");
+        if (type === "append") continue;
       }
       const text = messageText(msg.message);
       const sender = msg.key.participant || (msg.key.fromMe ? sock.user?.id : jid);
@@ -1593,7 +1615,6 @@ async function startBot(phone) {
           saveSettings();
         }
         await handleThankYouMention(msg,jid,sender);
-        await collectGroupSticker(msg,jid);
         await replyWithCollectedSticker(msg,jid);
         await replyToPhotoShayari(msg,jid);
         const metadata = await sock.groupMetadata(jid);
