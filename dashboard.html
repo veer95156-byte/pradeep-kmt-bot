@@ -444,6 +444,42 @@ document.querySelectorAll('.member-tab').forEach(tab=>tab.addEventListener('clic
 /* Local India clock for login and dashboard */
 (()=>{const timeFmt=new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});const dateFmt=new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',weekday:'long',day:'2-digit',month:'short',year:'numeric'});function tick(){const now=new Date(),t=timeFmt.format(now),d=dateFmt.format(now);for(const id of ['dashClock','loginClock']){const n=document.getElementById(id);if(n)n.textContent=t}for(const id of ['dashDate','loginDateText']){const n=document.getElementById(id);if(n)n.textContent=d}}tick();setInterval(tick,1000)})();
 </script>
+<script>
+/* Reliable START POSTING handler, independent of the main dashboard script. */
+(()=> {
+  const bind = () => {
+    const button = document.getElementById("postPhotosNow");
+    if (!button || button.dataset.reliablePostBound === "1") return;
+    button.dataset.reliablePostBound = "1";
+    button.onclick = null;
+    button.addEventListener("click", async (event) => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      const message = document.getElementById("postPhotosMsg");
+      if (!window.confirm("क्या कतार में मौजूद फोटो अभी डैशबोर्ड में चुने गए सभी ग्रुपों में भेजनी हैं?")) return;
+      button.disabled = true;
+      if (message) message.textContent = "पोस्टिंग अनुरोध भेजा जा रहा है…";
+      try {
+        const response = await fetch("/api/post-photos", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Panel-Request": "1" },
+          credentials: "same-origin", cache: "no-store", body: "{}"
+        });
+        let result;
+        try { result = await response.json(); }
+        catch { throw new Error("Server ने सही response नहीं दिया (HTTP " + response.status + ")"); }
+        if (!response.ok) throw new Error(result.error || "Request failed (HTTP " + response.status + ")");
+        if (message) message.textContent = "✅ पोस्टिंग अनुरोध स्वीकार हुआ। कतार में फोटो: " + (result.queued ?? "देखें") + "।";
+      } catch (error) {
+        if (message) message.textContent = "❌ पोस्ट शुरू नहीं हुई: " + (error?.message || error);
+      } finally { button.disabled = false; }
+    }, true);
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind, { once: true });
+  else bind();
+})();
+</script>
+
 </body></html>
 <style>
 /* Remove the initial-letter circles beside group names */
