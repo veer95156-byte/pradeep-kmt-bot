@@ -811,7 +811,7 @@ async function startBot(phone) {
         publisher:""
       });
       if(!stickerMedia.audioBuffer||!stickerMedia.audioBuffer.length) {
-        throw new Error("Sound Sticker audio/hash could not be generated.");
+        throw new Error("Sound Sticker audio track could not be generated.");
       }
       // Keep sound-sha256 out of WebP EXIF. The audio remains a separate
       // OGG/Opus attachment in the sound-sticker protobuf payload.
