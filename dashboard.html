@@ -779,6 +779,94 @@ document.querySelectorAll('.member-tab').forEach(tab=>tab.addEventListener('clic
 }
 </style>
 
+
+<style id="ahmedxmd-inspired-dashboard-ui">
+/* Inspired by AHMED XMD's clear hierarchy and spacing, adapted only to existing PRADEEP KMT controls. */
+:root{
+ --px-bg:#080d12;--px-card:#101a21;--px-card-hi:#15232b;
+ --px-line:rgba(183,255,69,.22);--px-lime:#b7ff45;--px-ink:#f4f7ef;--px-muted:#a8b5ae;
+}
+#app .main{gap:0!important}
+#app .topbar{margin-bottom:14px!important}
+#app .topbar h1{font-weight:850!important;letter-spacing:-1.1px!important}
+#app .topbar .sub{max-width:680px!important;line-height:1.65!important;color:var(--px-muted)!important}
+#app .glass-panel,#app .member-tool,#app #zero-section{
+ position:relative!important;isolation:isolate!important;overflow:hidden!important;
+ background:linear-gradient(145deg,rgba(19,31,39,.98),rgba(10,16,22,.985))!important;
+ border:1px solid var(--px-line)!important;border-radius:20px!important;
+ box-shadow:0 14px 34px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.055),0 0 18px rgba(183,255,69,.035)!important;
+ padding:clamp(16px,2vw,23px)!important;
+}
+#app .glass-panel:before,#app .member-tool:before,#app #zero-section:before{
+ content:""!important;position:absolute!important;z-index:-1!important;left:18px!important;right:18px!important;top:0!important;height:1px!important;
+ background:linear-gradient(90deg,transparent,#b7ff4590,#ffcf7270,transparent)!important;
+ opacity:.8!important;pointer-events:none!important
+}
+#app .section-title{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:10px!important;margin:0 0 15px!important;padding:0 0 11px!important;
+ border-bottom:1px solid rgba(183,255,69,.13)!important
+}
+#app .section-title h2,#app .section-title h3{
+ margin:0!important;color:var(--px-ink)!important;font-weight:850!important;
+ letter-spacing:-.35px!important;line-height:1.25!important
+}
+#app .section-title h2{font-size:clamp(16px,1.8vw,20px)!important}
+#app .section-title h3{font-size:15px!important}
+#app .section-title .muted,#app .section-title small{color:#9eaea5!important;font-size:11px!important;font-weight:550!important}
+#app .glass-panel p,#app .member-tool p,#app #zero-section p{
+ color:#aebbb2!important;line-height:1.65!important
+}
+#app label:not(.toggle){color:#d4ded4!important;font-weight:650!important}
+#app input:not([type=checkbox]):not([type=file]),#app select,#app textarea{
+ color:#f4f7ef!important;background:linear-gradient(145deg,#0b141a,#111e24)!important;
+ border:1px solid rgba(183,255,69,.27)!important;border-radius:12px!important;
+ box-shadow:inset 0 1px 5px #0005!important
+}
+#app input:focus,#app select:focus,#app textarea:focus{
+ outline:none!important;border-color:#b7ff45!important;box-shadow:0 0 0 3px #b7ff4522,0 0 18px #b7ff4520!important
+}
+#app button{min-height:43px!important;border-radius:12px!important;padding:10px 16px!important;font-size:12px!important}
+#app button.alt{background:linear-gradient(145deg,#1b2a32,#101a21)!important;border-color:#b7ff4550!important;color:#e8f0e7!important}
+#app .stat-grid{gap:13px!important}
+#app .stat{border-radius:18px!important;background:linear-gradient(145deg,#172730,#101920)!important;border-color:#b7ff4538!important}
+#app .stat-value{font-weight:900!important;letter-spacing:-1px!important}
+#app .stat-note{color:#9fafa5!important;line-height:1.5!important}
+#app .toggle,#app .group{
+ border:1px solid rgba(183,255,69,.19)!important;border-radius:13px!important;
+ background:linear-gradient(145deg,rgba(22,35,42,.94),rgba(12,20,26,.98))!important;
+ color:#e4ede3!important
+}
+#app .toggle:has(input:checked),#app .group.active{
+ border-color:#b7ff4570!important;box-shadow:0 0 15px #b7ff4514,inset 0 0 0 1px #b7ff4510!important
+}
+#app .group-list,#app .member-list{gap:9px!important}
+#app .live-count-card{border:1px solid #b7ff4530!important;border-radius:15px!important;background:#111e24!important}
+#app .section-group-select{border:1px solid #b7ff4528!important;border-radius:14px!important;background:#0d171d!important}
+#app #website-import-section .stat,
+#app #website-import-section .glass-panel{border-radius:16px!important}
+#app #website-import-section .section-title{margin-bottom:16px!important}
+#app #websiteImportSources{gap:9px!important}
+#app #zeroList{display:grid!important;gap:9px!important}
+#app #zeroList .member{border:1px solid #b7ff4525!important;border-radius:13px!important;background:linear-gradient(145deg,#17252c,#0e171d)!important;padding:11px!important}
+#app .member-tool{margin-bottom:12px!important}
+#app .glass-panel table,#app .member-tool table{border-collapse:separate!important;border-spacing:0 6px!important}
+#app .glass-panel th,#app .member-tool th{color:#cfff8a!important;font-size:11px!important;text-transform:uppercase!important;letter-spacing:.7px!important}
+#app .glass-panel td,#app .member-tool td{color:#dbe4da!important}
+#app .muted,.muted{color:var(--px-muted)!important}
+#app .content-grid{align-items:start!important}
+#app .glass-panel + .glass-panel{margin-top:2px!important}
+#mobile-app-dock{border-color:#b7ff4570!important;background:rgba(10,18,23,.96)!important}
+@media(max-width:720px){
+ #app .glass-panel,#app .member-tool,#app #zero-section{padding:15px!important;border-radius:17px!important;margin-bottom:12px!important}
+ #app .section-title{align-items:flex-start!important;margin-bottom:12px!important;padding-bottom:9px!important}
+ #app .section-title h2{font-size:15px!important}
+ #app .section-title .muted,#app .section-title small{font-size:10px!important}
+ #app button{min-height:42px!important;padding:9px 11px!important}
+ #app .stat-grid{gap:9px!important}
+}
+</style>
+
 </body>
 
 
