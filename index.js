@@ -1564,8 +1564,19 @@ async function startBot(phone) {
       if(messageId && globalSettings.selfChatShayariImportSeen.includes(messageId)) return true;
 
       const list=globalSettings.savedPhotoCaptions[kind] ||= [];
-
-      for(const entry of entries) list.push(kind==="shayari" ? addContextualShayariEmojis(entry) : entry);
+      const normalizeEntry = value => String(value || "")
+        .replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, " ")
+        .replace(/[^\p{L}\p{M}\p{N}]+/gu, " ")
+        .replace(/\s+/g, " ").trim().toLowerCase();
+      const knownEntries = new Set(list.map(normalizeEntry));
+      let addedCount = 0;
+      for (const entry of entries) {
+        const key = normalizeEntry(entry);
+        if (!key || knownEntries.has(key)) continue;
+        list.push(kind==="shayari" ? addContextualShayariEmojis(entry) : entry);
+        knownEntries.add(key);
+        addedCount++;
+      }
 
       if(messageId) {
 
@@ -1576,7 +1587,7 @@ async function startBot(phone) {
       }
 
       saveSettings();
-      await sock.sendMessage(notifyJid,{text:"✅ "+kind.toUpperCase()+" में "+entries.length+" रचनाएँ ऐड हो गईं। कुल सेव: "+list.length+"। आपकी भेजी हुई कोई रचना डुप्लीकेट कहकर हटाई नहीं गई।"});
+      await sock.sendMessage(notifyJid,{text:"✅ "+kind.toUpperCase()+" में "+addedCount+" नई रचनाएँ ऐड हुईं। डुप्लीकेट छोड़ी गईं: "+(entries.length-addedCount)+"। कुल सेव: "+list.length+"।"});
       return true;
     }
     async function postQueuedPhotos() {
