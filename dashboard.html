@@ -953,5 +953,28 @@ document.querySelectorAll('.member-tab').forEach(tab=>tab.addEventListener('clic
   }
 }
 </style>
+<style id="exact-timer-pulse-on-off-final">
+/* Reuse the timer indicator's actual pulse keyframes and exact 1.6s cadence. */
+#app label.toggle input[type="checkbox"],
+#app label.toggle input[type="checkbox"]:checked{
+  animation:pulse 1.6s infinite!important;
+  animation-name:pulse!important;
+  animation-duration:1.6s!important;
+  animation-timing-function:linear!important;
+  animation-iteration-count:infinite!important;
+  animation-play-state:running!important;
+  will-change:opacity,transform!important;
+}
+#app label.toggle input[type="checkbox"]{
+  background:#ff315c!important;
+  background-color:#ff315c!important;
+  box-shadow:0 0 10px #ff315c!important;
+}
+#app label.toggle input[type="checkbox"]:checked{
+  background:#35ff91!important;
+  background-color:#35ff91!important;
+  box-shadow:0 0 10px #35ff91!important;
+}
+</style>
 </body>
 </html>
