@@ -77,6 +77,13 @@ function updateSetting(id, key, value) {
   settings[id][key] = value;
   saveSettings();
 }
+function updateWelcomeMessage(id, message) {
+  if (typeof id !== "string" || !id.endsWith("@g.us")) throw new Error("Invalid group");
+  if (typeof message !== "string" || message.length > 1500) throw new Error("Welcome message must be 1500 characters or less");
+  settings[id] ??= { antilink: false, welcome: false };
+  settings[id].welcomeMessage = message.trim();
+  saveSettings();
+}
 function getMediaAccess() {
   settings.__global ??= {};
   settings.__global.mediaAccess ??= { publicEnabled: false, ownerEnabled: false };
@@ -339,6 +346,7 @@ async function getGroups({ forceRefresh = false } = {}) {
       name: group.subject || settings[id]?.name || id,
       antilink: !!settings[id]?.antilink,
       welcome: !!settings[id]?.welcome,
+      welcomeMessage: settings[id]?.welcomeMessage || "",
       canManageMembers: !!settings[id]?.canManageMembers
     }));
     cachedGroupsAt = Date.now();
@@ -1568,15 +1576,37 @@ async function startBot(phone) {
 
   sock.ev.on("group-participants.update", async ({ id, participants, action }) => {
     if (action !== "add" || !settings[id]?.welcome) return;
-    for (const participant of participants) {
-      const number = participant.split("@")[0];
-      await sock.sendMessage(id, {
-        text: `Welcome @${number} to the group!\n— PRADEEP KMT BOT`,
-        mentions: [participant]
-      });
+    const group = settings[id];
+    const template = (typeof group.welcomeMessage === "string" && group.welcomeMessage.trim())
+      ? group.welcomeMessage.trim()
+      : "🌸 स्वागत है {mention}! हमारे ग्रुप में आपका हार्दिक स्वागत है।\\n\\nकृपया ग्रुप के नियमों का पालन करें और सभी के साथ सम्मान से पेश आएँ।";
+    for (const entry of (Array.isArray(participants) ? participants : [])) {
+      try {
+        const rawId = typeof entry === "string" ? entry : (entry?.id || entry?.jid || entry?.phoneNumber);
+        if (!rawId) continue;
+        let mentionJid = jidNormalizedUser(rawId);
+        if (mentionJid.endsWith("@lid")) {
+          try {
+            const mapped = await sock.signalRepository?.lidMapping?.getPNForLID?.(mentionJid);
+            if (mapped) mentionJid = jidNormalizedUser(mapped);
+          } catch (error) {
+            console.error("Welcome mention ID lookup failed:", error.message);
+          }
+        }
+        const mentionNumber = mentionJid.split("@")[0].split(":")[0];
+        if (!mentionNumber) continue;
+        const mentionToken = `@${mentionNumber}`;
+        let message = template.includes("{mention}")
+          ? template.replace(/\\{mention\\}/g, mentionToken)
+          : `${mentionToken}\\n\\n${template}`;
+        message = message.replace(/\\n{3,}/g, "\\n\\n").trim();
+        message += "\\n\\nPRADEEP KMT";
+        await sock.sendMessage(id, { text: message, mentions: [mentionJid] });
+      } catch (error) {
+        console.error("Welcome message send failed:", error.message);
+      }
     }
-  });
-}
+  });}
 
 if (getImportSettings().running) startWebsiteImport();
 
