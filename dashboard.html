@@ -319,7 +319,7 @@ button{padding:5px 8px;font-size:9px;border-radius:8px;min-height:27px;box-shado
 @media(prefers-reduced-motion:reduce){.live-count-actions button{animation:none}}
 </style>
 </head><body>
-<section id="login" class="login-scene"><div class="login-cloud cloud-one"></div><div class="login-cloud cloud-two"></div><div class="login-card"><div class="login-heart">♥</div><div class="login-heading">Welcome Back</div><div class="login-subtitle">Login to continue your journey</div><div class="login-time"><strong id="loginClock">--:--:--</strong><span id="loginDateText">Loading date…</span></div><div class="login-girl" aria-hidden="true">👧🏻</div><div class="login-form-wrap"><div class="login-brand">✦ PRADEEP KMT BOT</div><form id="form"><div class="login-input"><span>♙</span><input id="pw" type="password" placeholder="Owner password" required autocomplete="current-password"></div><button type="submit">Login</button><p id="err" class="err"></p></form><p class="login-private">🔒 Private owner access only</p></div></div></section>
+<section id="login" class="login-scene"><div class="login-cloud cloud-one"></div><div class="login-cloud cloud-two"></div><div class="login-card"><div class="login-logo" aria-hidden="true"><span>P</span><i>K</i></div><div class="login-heading">Welcome Back</div><div class="login-subtitle">Sign in to continue</div><div class="login-form-wrap"><div class="login-brand">PRADEEP KMT BOT · OWNER ACCESS</div><form id="form"><label class="login-input"><span>♙</span><input id="pw" type="password" placeholder="Owner Password" required autocomplete="current-password"></label><button type="submit">Login <b>➜</b></button><p id="err" class="err"></p></form><p class="login-private">♙ &nbsp; Secure private owner access</p></div></div></section>
 <div id="app" class="app-shell hidden">
 <aside class="sidebar glass"><div class="profile-card"><div class="profile-avatar">👧🏻</div><div><div class="profile-greeting">Hi, Admin! <span>✦</span></div><div class="profile-caption">PRADEEP KMT BOT</div></div></div>
 <nav class="nav"><a class="active" href="#overview"><span class="nav-icon">⌂</span>Overview</a><a href="#download-section"><span class="nav-icon">⇩</span>Downloads</a><a href="#photo-caption-section"><span class="nav-icon">✎</span>Photo Captions</a><a href="#groups-section"><span class="nav-icon">▥</span>Groups</a><a href="#zero-section"><span class="nav-icon">♧</span>0 POST Members</a></nav>
@@ -709,4 +709,56 @@ input,select,textarea{
   background-color:rgba(7,29,20,.94)!important;
  }
 }
+
+/* Reference-inspired soft blue / white neumorphic app skin */
+:root{color-scheme:light;--bg:#edf3ff;--panel:#f3f6ff;--panel2:#e9efff;--line:#d7e2fa;--text:#17213b;--muted:#71809e;--cyan:#397be9;--violet:#7460e9;--green:#2d83ef;--shadow:9px 9px 22px #cbd5e8,-9px -9px 22px #ffffff}
+html,body{background:#edf3ff!important;color:#17213b!important}
+body{background:radial-gradient(ellipse at 12% 5%,#d9e8ff 0,transparent 35%),radial-gradient(ellipse at 88% 20%,#e7ddff 0,transparent 32%),linear-gradient(145deg,#f6f8ff,#e9efff)!important;background-attachment:fixed}
+body:before,body:after{display:none}
+.glass,.sidebar,.glass-panel,.stat,#zero-section,.member-tool{background:linear-gradient(145deg,#f7f9ff,#e9effb)!important;border:1px solid #fff!important;box-shadow:7px 7px 18px #cbd5e8,-7px -7px 18px #fff!important;color:#17213b!important;backdrop-filter:blur(16px)}
+.sidebar{border-radius:24px!important}
+.brand,.profile-greeting,.topbar h1,.section-title h2,.section-title h3,.group-name,.owner-details h2{color:#17213b!important}
+.profile-card,.group,.member,.sidebar-foot{background:linear-gradient(145deg,#f7f9ff,#e8efff)!important;border:1px solid #fff!important;box-shadow:inset 2px 2px 5px #d4deef,inset -2px -2px 5px #fff!important;color:#273451!important}
+.profile-avatar,.brand-mark,.stat-icon,.group-dp{background:linear-gradient(145deg,#a7c8ff,#7567e9)!important;color:white!important;border:0!important;box-shadow:0 5px 13px #809ce955!important}
+.profile-caption,.muted,.sub,.stat-label,.stat-note,.sidebar-foot small,.owner-kicker{color:#71809e!important}
+.nav a{color:#62718f!important;border:1px solid transparent!important}
+.nav a:hover,.nav a.active{color:#285ec7!important;background:linear-gradient(145deg,#e5edff,#f8faff)!important;border:1px solid #fff!important;box-shadow:inset 3px 3px 7px #d1dbed,inset -3px -3px 7px #fff!important}
+.eyebrow,.nav-icon{color:#527fe0!important}
+#status{background:#e3f7ef!important;border:1px solid #b9ebd7!important;color:#18845c!important}
+.time-widget{background:linear-gradient(145deg,#f7faff,#e6edfb)!important;border:1px solid #fff!important;box-shadow:5px 5px 12px #cbd5e8,-5px -5px 12px #fff!important}
+.time-widget strong{color:#356bd3!important}.time-widget small{color:#71809e!important}
+.owner-banner{background:linear-gradient(115deg,#dceaff,#e9e3ff)!important;border:1px solid #fff!important;box-shadow:8px 8px 18px #cbd5e8,-8px -8px 18px #fff!important}
+.owner-emblem{background:linear-gradient(145deg,#fff,#dce8ff)!important;color:#456fd1!important;border-color:#fff!important;box-shadow:inset 4px 4px 9px #cbd5e8,inset -4px -4px 9px #fff!important}
+.owner-details h2 strong{color:#5e60d9!important}
+.welcome-hero{background:linear-gradient(115deg,#4e8cf0,#7762e9)!important;border:1px solid #fff!important;box-shadow:0 12px 22px #728de955!important}
+.welcome-copy h2,.welcome-copy p,.hero-chip{color:#fff!important}
+.hero-chip{background:#ffffff26!important;border:1px solid #ffffff55!important}
+.stat{background:linear-gradient(145deg,#f8faff,#e8effc)!important;border:1px solid #fff!important}
+.stat-value{color:#202b49!important}.stat-note{color:#397be9!important}
+.glass-panel:before,.member-tool:before,#zero-section:before{background:linear-gradient(90deg,transparent,#77a8ff,#9a88ff,transparent)!important}
+input,select,textarea,.login-input{background:linear-gradient(145deg,#edf3ff,#f8faff)!important;border:1px solid #fff!important;color:#263451!important;box-shadow:inset 4px 4px 8px #d1dced,inset -4px -4px 8px #fff!important}
+input::placeholder{color:#8290aa!important}
+input:focus,select:focus{border-color:#9abaff!important;box-shadow:inset 2px 2px 5px #d1dced,0 0 0 3px #77a8ff2b!important}
+button{background:linear-gradient(110deg,#3185f3,#564de0)!important;border:1px solid #a9c8ff!important;color:white!important;box-shadow:0 6px 14px #547fe955!important}
+button.alt{background:linear-gradient(145deg,#f7faff,#e7eefc)!important;color:#4569b8!important;border:1px solid #fff!important;box-shadow:5px 5px 11px #cbd5e8,-5px -5px 11px #fff!important}
+.toggle{color:#435271!important}
+.toggle input[type=checkbox]{accent-color:#4b78e8!important}
+.login-scene{min-height:100dvh!important;border-radius:0!important;padding:24px 14px!important;background:radial-gradient(circle at 10% 0%,#d9e9ff,transparent 34%),radial-gradient(circle at 95% 95%,#e3ddff,transparent 34%),linear-gradient(145deg,#f7f9ff,#eaf0ff)!important}
+.login-cloud{border-color:#c6d9ff!important;box-shadow:0 0 0 18px #d5e4ff55,0 0 0 40px #fff8!important}
+.login-card{width:min(100%,420px)!important;padding:30px 26px!important;border-radius:30px!important;background:linear-gradient(145deg,#f8faff,#e8efff)!important;border:1px solid #fff!important;box-shadow:12px 12px 28px #cbd5e8,-12px -12px 28px #fff!important}
+.login-logo{width:116px;height:116px;margin:0 auto 22px;border-radius:30px;display:grid;place-items:center;position:relative;background:linear-gradient(145deg,#f9fbff,#e7efff);box-shadow:8px 8px 18px #cbd5e8,-8px -8px 18px #fff,inset 1px 1px 2px #fff}
+.login-logo span,.login-logo i{font-style:normal;font-weight:900;font-size:52px;line-height:1;position:absolute;color:#2878ed;text-shadow:0 4px 8px #7caeff77}
+.login-logo span{transform:translate(-9px,-3px)}.login-logo i{transform:translate(14px,10px);color:#6d5be4}
+.login-heading{font-size:31px!important;color:#17213b!important;text-shadow:none!important;margin:8px 0!important}
+.login-subtitle,.login-private{color:#71809e!important;font-size:12px!important;letter-spacing:2px}
+.login-form-wrap{margin-top:26px;padding:18px!important;border-radius:22px!important;background:linear-gradient(145deg,#edf3ff,#f8faff)!important;border:1px solid #fff!important;box-shadow:inset 5px 5px 10px #d1dced,inset -5px -5px 10px #fff!important}
+.login-brand{color:#7185ae!important;font-weight:800;letter-spacing:1.5px!important;margin-bottom:16px!important}
+.login-input{display:flex!important;min-height:60px!important;padding:8px 14px!important;margin:0 0 13px!important;border-radius:17px!important;background:linear-gradient(145deg,#edf3ff,#f8faff)!important;box-shadow:inset 4px 4px 8px #d1dced,inset -4px -4px 8px #fff!important}
+.login-input>span{color:#61769c!important;font-size:20px}
+.login-input input{background:transparent!important;box-shadow:none!important;border:0!important;font-size:15px!important}
+#form button{height:58px!important;border-radius:18px!important;font-size:17px!important;background:linear-gradient(105deg,#258cf4,#214edc 72%,#7258e9)!important;box-shadow:0 9px 18px #477be866!important}
+#form button b{float:right;font-size:20px;margin-right:8px}
+.login-private{letter-spacing:.3px!important;margin-top:18px!important}
+@media(max-width:720px){.sidebar{background:linear-gradient(145deg,#f7faff,#e9effb)!important}.login-card{padding:25px 17px!important}.login-logo{width:100px;height:100px}.login-logo span,.login-logo i{font-size:46px}}
+
 </style>
