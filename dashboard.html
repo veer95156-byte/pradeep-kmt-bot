@@ -924,56 +924,32 @@ document.querySelectorAll('.member-tab').forEach(tab=>tab.addEventListener('clic
  .owner-banner{margin-top:2px!important}
 }
 </style>
-<style id="final-neon-pulse-override">
-/* Final override: keep the single 8px LED, and pulse its size + neon glow. */
-#app label.toggle input[type="checkbox"]{
+<style id="unified-on-off-neon-led">
+/* Every existing ON/OFF checkbox stays clickable; only its visible control becomes one pulsing LED. */
+#app label.toggle input[type="checkbox"],
+#app label.toggle input[type="checkbox"]:checked{
   width:8px!important;height:8px!important;min-width:8px!important;min-height:8px!important;
   max-width:8px!important;max-height:8px!important;flex:0 0 8px!important;
-  appearance:none!important;-webkit-appearance:none!important;border:0!important;border-radius:50%!important;
+  padding:0!important;margin:0!important;
+  appearance:none!important;-webkit-appearance:none!important;
+  border:0!important;border-radius:50%!important;
+  opacity:1!important;transform:none!important;
+  animation:pulse 1.6s infinite!important;
+  animation-name:pulse!important;animation-duration:1.6s!important;
+  animation-timing-function:linear!important;animation-iteration-count:infinite!important;
+  animation-play-state:running!important;will-change:opacity,transform!important;
+}
+#app label.toggle input[type="checkbox"]::before,
+#app label.toggle input[type="checkbox"]::after{
+  content:none!important;display:none!important;
+}
+#app label.toggle input[type="checkbox"]{
   background:#ff315c!important;background-color:#ff315c!important;
-  opacity:1!important;transform:scale(1)!important;
-  box-shadow:0 0 3px 1px rgba(255,49,92,.65),0 0 8px 2px rgba(255,49,92,.42)!important;
-  animation:toggleNeonPulse 1.6s ease-in-out infinite!important;
-  animation-play-state:running!important;will-change:transform,opacity,box-shadow!important;
+  box-shadow:0 0 4px 1px rgba(255,49,92,.8),0 0 11px 3px rgba(255,49,92,.5)!important;
 }
 #app label.toggle input[type="checkbox"]:checked{
   background:#35ff91!important;background-color:#35ff91!important;
-  box-shadow:0 0 3px 1px rgba(53,255,145,.72),0 0 8px 2px rgba(53,255,145,.48)!important;
-  animation:toggleNeonPulse 1.6s ease-in-out infinite!important;
-  animation-play-state:running!important;
-}
-@keyframes toggleNeonPulse{
-  0%,100%{opacity:.48;transform:scale(.68);filter:brightness(.82)}
-  50%{opacity:1;transform:scale(1.28);filter:brightness(1.3)}
-}
-@media(prefers-reduced-motion:reduce){
-  #app label.toggle input[type="checkbox"],
-  #app label.toggle input[type="checkbox"]:checked{
-    animation:toggleNeonPulse 1.6s ease-in-out infinite!important;
-  }
-}
-</style>
-<style id="exact-timer-pulse-on-off-final">
-/* Reuse the timer indicator's actual pulse keyframes and exact 1.6s cadence. */
-#app label.toggle input[type="checkbox"],
-#app label.toggle input[type="checkbox"]:checked{
-  animation:pulse 1.6s infinite!important;
-  animation-name:pulse!important;
-  animation-duration:1.6s!important;
-  animation-timing-function:linear!important;
-  animation-iteration-count:infinite!important;
-  animation-play-state:running!important;
-  will-change:opacity,transform!important;
-}
-#app label.toggle input[type="checkbox"]{
-  background:#ff315c!important;
-  background-color:#ff315c!important;
-  box-shadow:0 0 10px #ff315c!important;
-}
-#app label.toggle input[type="checkbox"]:checked{
-  background:#35ff91!important;
-  background-color:#35ff91!important;
-  box-shadow:0 0 10px #35ff91!important;
+  box-shadow:0 0 4px 1px rgba(53,255,145,.85),0 0 11px 3px rgba(53,255,145,.58)!important;
 }
 </style>
 </body>
