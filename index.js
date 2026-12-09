@@ -739,9 +739,18 @@ async function startBot(phone) {
     const target=String(jid||"");
     if(!target||target.endsWith("@g.us"))return false;
     const normalizedTarget=jidNormalizedUser(target);
-    return candidates.some(candidate=>{
+    const exact=candidates.some(candidate=>{
       try{return jidNormalizedUser(candidate)===normalizedTarget;}catch{return false;}
     });
+    if(exact)return true;
+    // WhatsApp may expose the same self-chat as a PN JID with a device suffix.
+    const pnDigits=value=>{
+      const raw=String(value||"");
+      if(!raw.endsWith("@s.whatsapp.net")&&!raw.endsWith("@c.us"))return "";
+      return raw.split("@")[0].split(":")[0].replace(/\\D/g,"");
+    };
+    const targetDigits=pnDigits(target);
+    return !!targetDigits&&candidates.some(candidate=>pnDigits(candidate)===targetDigits);
   }
   async function importPersonalChatSticker(msg,jid) {
     const wrapped=unwrapStickerPayload(msg?.message);
@@ -767,7 +776,11 @@ async function startBot(phone) {
     return wrapped?.videoMessage || null;
   }
   async function makeSelfChatSoundSticker(msg,jid,source="self") {
-    if(source==="self" && (!msg?.key?.fromMe || !isOwnerSelfChat(jid)))return false;
+    if(source==="self" && !msg?.key?.fromMe)return false;
+    if(source==="self" && !isOwnerSelfChat(jid)){
+      if(unwrapVideoPayload(msg?.message))console.warn("[Sound Sticker] Outgoing video skipped: self-chat JID did not match bot account.",{remoteJid:jid,fromMe:!!msg?.key?.fromMe,ownerId:sock.user?.id,ownerLid:sock.user?.lid,ownerPhone:sock.user?.phoneNumber});
+      return false;
+    }
     if(source==="group" && (!jid?.endsWith("@g.us") || msg?.key?.fromMe || !getStickerSettings().soundStickerGroupIds.includes(jid)))return false;
     const video=unwrapVideoPayload(msg.message);
     if(!video)return false;
@@ -837,6 +850,10 @@ async function startBot(phone) {
       return true;
     } catch(error) {
       console.error("[Sound Sticker] Self-chat conversion failed:",error?.stack||error);
+      if(source==="self"){
+        try{await sock.sendMessage(jid,{text:"⚠️ Sound Sticker नहीं बन पाया: "+String(error?.message||error).slice(0,220)});}
+        catch(notifyError){console.error("[Sound Sticker] Could not send failure notice:",notifyError.message);}
+      }
       return true;
     } finally {
       if(tempDir)try{fs.rmSync(tempDir,{recursive:true,force:true});}catch{}
