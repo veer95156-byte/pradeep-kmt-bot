@@ -16,7 +16,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import readline from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
-import { sendSoundSticker, buildWhatsAppStickerMeta, injectWhatsAppExif, parseWebpInfo } from "wa-sound-sticker";
+import { sendSoundSticker, createSoundSticker } from "wa-sound-sticker";
 
 const execFileAsync = promisify(execFile);
 const mediaChoices = new Map();
@@ -799,54 +799,34 @@ async function startBot(phone) {
       const ext=mime.includes("3gpp")?".3gp":mime.includes("quicktime")?".mov":".mp4";
       const videoPath=path.join(tempDir,"source"+ext);
       fs.writeFileSync(videoPath,videoBuffer,{mode:0o600});
-      // One-pass audio encode: avoid the extra transcode and ffprobe process.
-      const audioPath=path.join(tempDir,"audio-mono.ogg");
-      const audioSeconds=Math.max(1,Math.min(10,Math.round(Number(video.seconds)||10)));
-      await execFileAsync("ffmpeg",[
-        "-y","-v","error","-i",videoPath,"-vn","-map","0:a:0","-t",String(audioSeconds),
-        "-ac","1","-ar","48000","-c:a","libopus","-b:a","64k","-application","audio","-f","ogg",audioPath
-      ]);
-      const audioBuffer=fs.readFileSync(audioPath);
-      if(!audioBuffer.length||audioBuffer.length>950000)throw new Error("Encoded audio exceeds WhatsApp sound-sticker size limit.");
-      // Keep the EXIF to standard pack metadata only. Some current clients reject
-      // stickers when sound-sha256 is embedded even though the audio is attached.
-      const exifMeta=buildWhatsAppStickerMeta({
-        packName:"PRADEEP KMT",publisher:"",
-        emojis:["🔊"]
+      // Use the package's complete sound-sticker pipeline so the Ogg audio,
+      // sound-sha256 EXIF metadata, animated WebP duration, and protobuf payload
+      // are generated from the same audio result.
+      const stickerMedia=await createSoundSticker({
+        filePath:videoPath,
+        useVideoAudio:true,
+        durationSec:audioSeconds,
+        maxDurationSec:audioSeconds,
+        emojis:["🔊"],
+        packName:"PRADEEP KMT",
+        publisher:""
       });
-      // Adaptively compress animation until it fits the sound-sticker limit.
-      // Every pass preserves the original aspect ratio; no crop and no square stretch.
-      const webpPath=path.join(tempDir,"animated.webp");
-      let webpResult=null;
-      const encodeProfiles=[
-        {side:384,fps:8,q:38},
-        {side:288,fps:6,q:32}
-      ];
-      for(const profile of encodeProfiles){
-        await execFileAsync("ffmpeg",[
-          "-y","-hide_banner","-loglevel","error","-threads","2","-i",videoPath,
-          "-t",String(audioSeconds),"-an",
-          "-vf",`fps=${profile.fps},scale=${profile.side}:${profile.side}:force_original_aspect_ratio=decrease:force_divisible_by=2,format=rgba`,
-          "-c:v","libwebp_anim","-loop","0","-q:v",String(profile.q),"-compression_level","0",webpPath
-        ]);
-        const rawWebp=fs.readFileSync(webpPath);
-        const candidate=injectWhatsAppExif(rawWebp,exifMeta,{
-          forceAnimatedDurationMs:Math.round(audioSeconds*1000)
-        });
-        console.log("[Sound Sticker] Fast encode attempt.",{
-          side:profile.side,fps:profile.fps,quality:profile.q,bytes:candidate.length
-        });
-        if(candidate.length<=950000){
-          webpResult={webpBuffer:candidate,...parseWebpInfo(candidate)};
-          break;
-        }
+      if(!stickerMedia.audioBuffer||!stickerMedia.soundSha256) {
+        throw new Error("Sound Sticker audio/hash could not be generated.");
       }
-      if(!webpResult)throw new Error("वीडियो Sound Sticker की सीमा से बड़ा है। वीडियो को छोटा करके फिर भेजें।");
       const result=await sendSoundSticker(sock,jid,{
-        webpBuffer:webpResult.webpBuffer,audioBuffer,audioSeconds,
-        audioMimetype:"audio/ogg; codecs=opus",soundSha256,
-        width:webpResult.width,height:webpResult.height,isAnimated:true,
-        emojis:["🔊"],packName:"PRADEEP KMT",publisher:""
+        webpBuffer:stickerMedia.webpBuffer,
+        audioBuffer:stickerMedia.audioBuffer,
+        audioSeconds:stickerMedia.audioSeconds,
+        audioMimetype:stickerMedia.audioMimetype,
+        soundSha256:stickerMedia.soundSha256,
+        exifMeta:stickerMedia.exifMeta,
+        width:stickerMedia.width,
+        height:stickerMedia.height,
+        isAnimated:stickerMedia.isAnimated,
+        emojis:stickerMedia.emojis,
+        packName:"PRADEEP KMT",
+        publisher:""
       });
       if(!result?.hasAudio)throw new Error("इस वीडियो में usable audio track नहीं मिला; कोई silent sticker नहीं भेजा गया।");
       console.log("[Sound Sticker] Native sound sticker sent.",{target:jid,source,
