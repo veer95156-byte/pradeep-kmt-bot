@@ -16,7 +16,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import readline from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
-import { sendSoundSticker, createSoundSticker } from "wa-sound-sticker";
+import { sendSoundSticker } from "wa-sound-sticker";
 
 const execFileAsync = promisify(execFile);
 const mediaChoices = new Map();
@@ -800,42 +800,25 @@ async function startBot(phone) {
       const videoPath=path.join(tempDir,"source"+ext);
       fs.writeFileSync(videoPath,videoBuffer,{mode:0o600});
       const audioSeconds=Math.max(1,Math.min(10,Math.round(Number(video.seconds)||10)));
-      // Generate the WebP animation and OGG/Opus audio from the same video.
-      const stickerMedia=await createSoundSticker({
+      // Let wa-sound-sticker create BOTH the WebP and Ogg/Opus in one
+      // operation, then send that exact media object. This keeps the EXIF
+      // sound-sha256 tied to the exact Ogg bytes and avoids split-pipeline drift.
+      const audioSeconds=Math.max(1,Math.min(10,Math.round(Number(video.seconds)||10)));
+      const result=await sendSoundSticker(sock,jid,{
         filePath:videoPath,
         useVideoAudio:true,
         durationSec:audioSeconds,
         maxDurationSec:audioSeconds,
         emojis:["🔊"],
         packName:"PRADEEP KMT",
-        publisher:""
+        publisher:"",
+        fit:"contain"
       });
-      if(!stickerMedia.audioBuffer||!stickerMedia.audioBuffer.length) {
-        throw new Error("Sound Sticker audio track could not be generated.");
-      }
-      // Preserve the sound-sha256 EXIF metadata generated from the exact
-      // OGG/Opus bytes. WhatsApp uses this hash to link the sticker to its audio.
-      // Do not strip or rebuild the WebP EXIF after createSoundSticker().
-      const stickerExifMeta=stickerMedia.exifMeta||{};
-      const stickerWebpBuffer=stickerMedia.webpBuffer;
-      const result=await sendSoundSticker(sock,jid,{
-        webpBuffer:stickerWebpBuffer,
-        audioBuffer:stickerMedia.audioBuffer,
-        audioSeconds:stickerMedia.audioSeconds,
-        audioMimetype:"audio/ogg; codecs=opus",
-        soundSha256:stickerMedia.soundSha256||null,
-        exifMeta:stickerExifMeta,
-        width:stickerMedia.width,
-        height:stickerMedia.height,
-        isAnimated:stickerMedia.isAnimated,
-        emojis:stickerMedia.emojis,
-        packName:"PRADEEP KMT",
-        publisher:""
-      });
-      if(!result?.hasAudio)throw new Error("इस वीडियो में usable audio track नहीं मिला; कोई silent sticker नहीं भेजा गया।");
-      console.log("[Sound Sticker] Native sound sticker sent.",{target:jid,source,
-        messageId:result.messageId,audioSeconds:result.audioSeconds,
-        webpBytes:result.webpBytes,audioBytes:result.audioBytes
+      if(!result?.hasAudio)throw new Error("Sound sticker sender did not attach an audio message.");
+      console.log("[Sound Sticker] Native sound sticker sent.",{
+        target:jid,source,messageId:result.messageId,audioSeconds:result.audioSeconds,
+        webpBytes:result.webpBytes,audioBytes:result.audioBytes,
+        soundSha256Present:!!result.soundSha256
       });
       return true;
     } catch(error) {
