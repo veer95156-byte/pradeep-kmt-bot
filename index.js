@@ -673,7 +673,7 @@ async function startBot(phone) {
   }
   async function saveStickerToLibrary(msg,source) {
     try {
-      let wrapped=msg.message;for(let i=0;i<6;i++){if(wrapped?.ephemeralMessage?.message)wrapped=wrapped.ephemeralMessage.message;else if(wrapped?.viewOnceMessage?.message)wrapped=wrapped.viewOnceMessage.message;else if(wrapped?.viewOnceMessageV2?.message)wrapped=wrapped.viewOnceMessageV2.message;else break;}
+      const wrapped=unwrapStickerPayload(msg.message);
       const media=wrapped?.stickerMessage;
       if(!media)return false;
       const buffer=await downloadMediaMessage(msg,"buffer",{});
