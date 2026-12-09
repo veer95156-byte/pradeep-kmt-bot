@@ -4,7 +4,11 @@ import makeWASocket, {
   DisconnectReason,
   useMultiFileAuthState,
   jidNormalizedUser,
-  downloadMediaMessage
+  downloadMediaMessage,
+  proto,
+  prepareWAMessageMedia,
+  generateWAMessageFromContent,
+  getMediaKeys
 } from "@whiskeysockets/baileys";
 import pino from "pino";
 import { Jimp } from "jimp";
@@ -16,9 +20,42 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import readline from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
-import { sendSoundSticker } from "wa-sound-sticker";
+import {
+  createSoundSticker,
+  installSoundStickerCodec,
+  registerPendingSoundSticker
+} from "wa-sound-sticker";
 
 const execFileAsync = promisify(execFile);
+
+// WhatsApp sound stickers need a streamingSidecar calculated from the exact
+// encrypted Ogg upload. prepareWAMessageMedia uploads the audio but does not
+// populate this sticker-specific sidecar in every Baileys version.
+async function buildSoundStickerStreamingSidecar(audioBuffer, audioMessage) {
+  if (!audioMessage?.mediaKey || !audioMessage?.fileEncSha256) {
+    throw new Error("Audio upload did not return mediaKey/fileEncSha256.");
+  }
+  const { iv, cipherKey, macKey } = await getMediaKeys(Buffer.from(audioMessage.mediaKey), "audio");
+  if (!iv || !cipherKey || !macKey) throw new Error("Could not derive WhatsApp audio media keys.");
+
+  const cipher = crypto.createCipheriv("aes-256-cbc", cipherKey, iv);
+  const encrypted = Buffer.concat([cipher.update(audioBuffer), cipher.final()]);
+  const mac = crypto.createHmac("sha256", macKey).update(iv).update(encrypted).digest().subarray(0, 10);
+  const encryptedHash = crypto.createHash("sha256").update(encrypted).update(mac).digest();
+  const expectedHash = Buffer.from(audioMessage.fileEncSha256);
+  if (encryptedHash.length !== expectedHash.length || !crypto.timingSafeEqual(encryptedHash, expectedHash)) {
+    throw new Error("Uploaded audio encryption hash mismatch; refusing to send a broken sound sticker.");
+  }
+
+  const chunks = [];
+  for (let offset = 0; offset < encrypted.length; offset += 64 * 1024) {
+    const previous = offset === 0 ? iv : encrypted.subarray(offset - 16, offset);
+    const chunk = encrypted.subarray(offset, offset + 64 * 1024);
+    chunks.push(crypto.createHmac("sha256", macKey).update(previous).update(chunk).digest().subarray(0, 10));
+  }
+  return Buffer.concat(chunks);
+}
+
 const mediaChoices = new Map();
 const mediaBusy = new Set();
 const pendingPhotoPosts = new Map();
@@ -799,25 +836,79 @@ async function startBot(phone) {
       const ext=mime.includes("3gpp")?".3gp":mime.includes("quicktime")?".mov":".mp4";
       const videoPath=path.join(tempDir,"source"+ext);
       fs.writeFileSync(videoPath,videoBuffer,{mode:0o600});
-      // Let wa-sound-sticker create BOTH the WebP and Ogg/Opus in one
-      // operation, then send that exact media object. This keeps the EXIF
-      // sound-sha256 tied to the exact Ogg bytes and avoids split-pipeline drift.
-      const audioSeconds=Math.max(1,Math.min(10,Math.round(Number(video.seconds)||10)));
-      const result=await sendSoundSticker(sock,jid,{
+      // Encode the video audio in two passes. A direct single-pass mono Opus
+      // encode is known to produce stickers that show the sound icon but fail
+      // with "Couldn't play sticker sound" on some WhatsApp Android clients.
+      const audioSeconds=Math.max(0.5,Math.min(9.9,Number(video.seconds)||9.9));
+      const stereoAudioPath=path.join(tempDir,"audio-stereo.ogg");
+      const audioPath=path.join(tempDir,"audio-mono.ogg");
+      await execFileAsync("ffmpeg",[
+        "-y","-hide_banner","-loglevel","error","-i",videoPath,
+        "-t",audioSeconds.toFixed(3),"-map","0:a:0","-vn","-sn","-dn",
+        "-ac","2","-ar","48000","-c:a","libopus","-b:a","64k",
+        "-application","audio","-f","ogg",stereoAudioPath
+      ],{timeout:60000,maxBuffer:4*1024*1024});
+      await execFileAsync("ffmpeg",[
+        "-y","-hide_banner","-loglevel","error","-i",stereoAudioPath,
+        "-map","0:a:0","-vn","-sn","-dn","-ac","1","-ar","48000",
+        "-c:a","libopus","-b:a","32k","-application","audio",
+        "-f","ogg",audioPath
+      ],{timeout:60000,maxBuffer:4*1024*1024});
+      const audioBuffer=fs.readFileSync(audioPath);
+      if(!audioBuffer.length||audioBuffer.length>950000)throw new Error("Encoded Ogg/Opus audio is empty or exceeds WhatsApp's sound-sticker limit.");
+
+      // Create the animated WebP separately, without sound-sha256 EXIF.
+      // The audio is linked in the protobuf AudioMessage field instead.
+      const visual=await createSoundSticker({
         filePath:videoPath,
-        useVideoAudio:true,
-        durationSec:audioSeconds,
-        maxDurationSec:audioSeconds,
         emojis:["🔊"],
         packName:"PRADEEP KMT",
         publisher:"",
-        fit:"contain"
+        fit:"contain",
+        durationSec:audioSeconds,
+        maxDurationSec:audioSeconds
       });
-      if(!result?.hasAudio)throw new Error("Sound sticker sender did not attach an audio message.");
+      installSoundStickerCodec(proto);
+
+      const uploadOptions={upload:sock.waUploadToServer,logger:sock.logger,jid};
+      const [stickerPrepared,audioPrepared]=await Promise.all([
+        prepareWAMessageMedia({
+          sticker:visual.webpBuffer,
+          isAnimated:true,
+          width:visual.width,
+          height:visual.height
+        },uploadOptions),
+        prepareWAMessageMedia({
+          audio:audioBuffer,
+          mimetype:"audio/ogg; codecs=opus",
+          ptt:false,
+          seconds:1
+        },uploadOptions)
+      ]);
+      const audioMessage=audioPrepared?.audioMessage;
+      if(!stickerPrepared?.stickerMessage||!audioMessage)throw new Error("WhatsApp media upload did not return sticker/audio messages.");
+      audioMessage.seconds=Math.max(1,Math.ceil(audioSeconds));
+      audioMessage.streamingSidecar=await buildSoundStickerStreamingSidecar(audioBuffer,audioMessage);
+
+      const userJid=sock.authState?.creds?.me?.id||sock.user?.id;
+      if(!userJid)throw new Error("WhatsApp socket user ID is unavailable.");
+      const outgoing=generateWAMessageFromContent(jid,stickerPrepared,{userJid});
+      const stickerMessage=outgoing?.message?.stickerMessage;
+      if(!stickerMessage||!outgoing?.key?.id)throw new Error("Could not build the outgoing sound-sticker message.");
+      // Keep field 24 at zero; omit optional field 25 and sound-sha256 EXIF.
+      // The embedded AudioMessage includes the verified streamingSidecar.
+      registerPendingSoundSticker(stickerMessage,{
+        audioBytes:proto.Message.AudioMessage.encode(audioMessage).finish(),
+        premium:0,
+        emojis:""
+      });
+      await sock.relayMessage(jid,outgoing.message,{messageId:outgoing.key.id});
+
       console.log("[Sound Sticker] Native sound sticker sent.",{
-        target:jid,source,messageId:result.messageId,audioSeconds:result.audioSeconds,
-        webpBytes:result.webpBytes,audioBytes:result.audioBytes,
-        soundSha256Present:!!result.soundSha256
+        target:jid,source,messageId:outgoing.key.id,audioSeconds,
+        webpBytes:visual.webpBuffer.length,audioBytes:audioBuffer.length,
+        streamingSidecarBytes:audioMessage.streamingSidecar.length,
+        soundSha256Present:false
       });
       return true;
     } catch(error) {
