@@ -1,10 +1,10 @@
 import "dotenv/config";
 import { startDashboard } from "./dashboard.js";
 import makeWASocket, {
-  DisconnectReason,  useMultiFileAuthState,
+  DisconnectReason,
+  useMultiFileAuthState,
   jidNormalizedUser,
-  downloadMediaMessage,
-}
+  downloadMediaMessage
 } from "@whiskeysockets/baileys";
 import pino from "pino";
 import { Jimp } from "jimp";
@@ -54,17 +54,30 @@ function filterEnglishOnlyShayari(list) {
 function loadSettings() {
   try {
     const loaded = JSON.parse(fs.readFileSync(SETTINGS_PATH, "utf8"));
+    let removedLegacyStickerData = false;
     if (loaded.__global) {
-      delete loaded.__global.stickerAutomation;
-      delete loaded.__global.stickerLibrary;
-      for (const group of Object.values(loaded)) {
-        if (!group || typeof group !== "object" || Array.isArray(group)) continue;
-        delete group.stickerReplySeen;
-        delete group.stickerReplyLastSentAt;
-        delete group.stickerReplyUsed;
+      for (const key of ["stickerAutomation", "stickerLibrary"]) {
+        if (Object.prototype.hasOwnProperty.call(loaded.__global, key)) {
+          delete loaded.__global[key];
+          removedLegacyStickerData = true;
+        }
       }
     }
-    try { fs.rmSync("./sticker_library", { recursive: true, force: true }); } catch {}
+    for (const group of Object.values(loaded)) {
+      if (!group || typeof group !== "object" || Array.isArray(group)) continue;
+      for (const key of ["stickerReplySeen", "stickerReplyLastSentAt", "stickerReplyUsed"]) {
+        if (Object.prototype.hasOwnProperty.call(group, key)) {
+          delete group[key];
+          removedLegacyStickerData = true;
+        }
+      }
+    }
+    try {
+      if (fs.existsSync("./sticker_library")) {
+        fs.rmSync("./sticker_library", { recursive: true, force: true });
+        removedLegacyStickerData = true;
+      }
+    } catch {}
 
     const saved = loaded.__global?.savedPhotoCaptions;
     if (saved && Array.isArray(saved.shayari)) {
@@ -72,9 +85,10 @@ function loadSettings() {
       if (filtered.removed) {
         saved.shayari = filtered.list;
         console.log(`[Shayari Filter] Removed ${filtered.removed} English-only entries; kept Hindi, Roman Hindi and mixed entries.`);
-        fs.writeFileSync(SETTINGS_PATH, JSON.stringify(loaded, null, 2));
+        removedLegacyStickerData = true;
       }
     }
+    if (removedLegacyStickerData) fs.writeFileSync(SETTINGS_PATH, JSON.stringify(loaded, null, 2));
     return loaded;
   } catch {
     return {};
