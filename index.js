@@ -1532,21 +1532,25 @@ async function startBot(phone) {
     const rawInput=saveMatch?saveMatch[2]:text;
     // A heading starts a new entry; its title/number/emoji are never saved.
     // Separator rules are delimiters only and are always removed from captions.
-    const headingMatch = line => line.trim().match(/^\s*(?:\*{1,2}\s*)?SHAYARI\s*#?\s*(\d{1,3})(?=\s|[^\p{L}\p{N}]|$).*$/iu);
-    const genericNumberedHeading = line => /^\s*(?:\*{1,2}\s*)?\d{1,3}(?:[.)\-:]|\s).*$/u.test(line.trim());
-    const rawLines = rawInput.split(/\r?\n/);
-    const hasShayariBlocks = rawLines.some(line => headingMatch(line));
+    const normalizeShayariDigits = value => String(value).replace(/[०-९]/g, digit => String("०१२३४५६७८९".indexOf(digit)));
+    const headingNumber = line => {
+      const match = String(line).trim().match(/^(?:\*{1,2}\s*)?(?:SHAYARI|शायरी)\s*(?:NO\.?\s*)?#?\s*([0-9०-९]{1,3})(?=\s|[^\p{L}\p{N}]|$).*$/iu);
+      return match ? Number(normalizeShayariDigits(match[1])) : null;
+    };
+    const genericNumberedHeading = line => /^\s*(?:\*{1,2}\s*)?(?:[0-9०-९]{1,3})(?:[.)\-:]|\s).*$/u.test(String(line).trim());
+    const rawLines = rawInput.replace(/\r/g, "").split("\n");
+    const headingRows = rawLines.map((line,index) => ({ number: headingNumber(line), index })).filter(row => row.number !== null && row.number > 0);
+    const hasShayariBlocks = headingRows.length > 0;
     const numberedShayari = rawLines.some(genericNumberedHeading);
     if(saveMatch||hasShayariBlocks||numberedShayari){
       const kind=saveMatch?saveMatch[1].toLowerCase():"shayari";
       const raw=rawInput;
-      const headings = rawLines.filter(line => headingMatch(line));
-      const useExplicitHeadings = headings.length > 0;
+      const useExplicitHeadings = headingRows.length > 0;
       const blocks = [];
       let current = [];
       let started = !!saveMatch;
       for (const line of raw.split(/\r?\n/)) {
-        const isHeading = useExplicitHeadings ? !!headingMatch(line) : genericNumberedHeading(line);
+        const isHeading = useExplicitHeadings ? headingNumber(line) !== null : genericNumberedHeading(line);
         if (isHeading) {
           if (started && current.some(part => part.trim())) blocks.push(current.join("\n"));
           current = [];
@@ -1562,8 +1566,17 @@ async function startBot(phone) {
         .map(line=>line.trim().replace(/^\*+\s*/,"").replace(/\s*\*+\s*$/,""))
         .filter(Boolean).join("\n").trim()).filter(Boolean);
       if(!entries.length){
-        await sock.sendMessage(notifyJid,{text:"शायरी/जोक्स सेव करने के लिए SHAYARI 01 🌙 जैसे हेडिंग लगाएँ या हर रचना के बीच अलग लाइन में --- लगाएँ।"});
+        await sock.sendMessage(notifyJid,{text:"शायरी सेव करने के लिए SHAYARI 1 🌙 जैसी हेडिंग रखें।"});
         return true;
+      }
+      const headingNumbers = headingRows.map(row => row.number);
+      const uniqueHeadingNumbers = [...new Set(headingNumbers)];
+      const duplicateHeadingNumbers = headingNumbers.filter((number,index) => headingNumbers.indexOf(number) !== index);
+      const firstHeading = headingNumbers.length ? Math.min(...headingNumbers) : 1;
+      const lastHeading = headingNumbers.length ? Math.max(...headingNumbers) : entries.length;
+      const missingHeadingNumbers = [];
+      for (let number = firstHeading; number <= lastHeading; number++) {
+        if (!uniqueHeadingNumbers.includes(number)) missingHeadingNumbers.push(number);
       }
       const messageId=String(msg?.key?.id||"");
 
@@ -1604,7 +1617,7 @@ async function startBot(phone) {
       }
 
       saveSettings();
-      await sock.sendMessage(notifyJid,{text:"✅ "+kind.toUpperCase()+" इम्पोर्ट पूरा।\nपहचानी गई रचनाएँ: "+entries.length+"\nनई जोड़ी गईं: "+addedCount+"\nडुप्लीकेट छोड़ी गईं: "+(entries.length-addedCount)+"\nकुल सेव: "+list.length+"।"});
+      const sequenceReport = headingNumbers.length ? "\nनंबर वाली हेडिंग: "+headingNumbers.length+"\nसीरीज़: "+firstHeading+" से "+lastHeading+"\nछूटे नंबर: "+(missingHeadingNumbers.length ? missingHeadingNumbers.join(", ") : "कोई नहीं")+"\nदोहराए नंबर: "+(duplicateHeadingNumbers.length ? [...new Set(duplicateHeadingNumbers)].join(", ") : "कोई नहीं") : "";\n      await sock.sendMessage(notifyJid,{text:"✅ "+kind.toUpperCase()+" इम्पोर्ट पूरा।\nपहचानी गई रचनाएँ: "+entries.length+sequenceReport+"\nनई जोड़ी गईं: "+addedCount+"\nडुप्लीकेट रचनाएँ: "+(entries.length-addedCount)+"\nकुल सेव: "+list.length+"।"});
       return true;
     }
     async function postQueuedPhotos() {
