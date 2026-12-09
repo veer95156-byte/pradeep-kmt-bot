@@ -16,7 +16,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import readline from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
-import { sendSoundSticker, createSoundSticker } from "wa-sound-sticker";
+import { sendSoundSticker, createSoundSticker, injectWhatsAppExif } from "wa-sound-sticker";
 
 const execFileAsync = promisify(execFile);
 const mediaChoices = new Map();
@@ -800,9 +800,7 @@ async function startBot(phone) {
       const videoPath=path.join(tempDir,"source"+ext);
       fs.writeFileSync(videoPath,videoBuffer,{mode:0o600});
       const audioSeconds=Math.max(1,Math.min(10,Math.round(Number(video.seconds)||10)));
-      // Use the package's complete sound-sticker pipeline so the Ogg audio,
-      // sound-sha256 EXIF metadata, animated WebP duration, and protobuf payload
-      // are generated from the same audio result.
+      // Generate the WebP animation and OGG/Opus audio from the same video.
       const stickerMedia=await createSoundSticker({
         filePath:videoPath,
         useVideoAudio:true,
@@ -812,15 +810,18 @@ async function startBot(phone) {
         packName:"PRADEEP KMT",
         publisher:""
       });
-      if(!stickerMedia.audioBuffer||!stickerMedia.soundSha256) {
+      if(!stickerMedia.audioBuffer||!stickerMedia.audioBuffer.length) {
         throw new Error("Sound Sticker audio/hash could not be generated.");
       }
       // Keep sound-sha256 out of WebP EXIF. The audio remains a separate
       // OGG/Opus attachment in the sound-sticker protobuf payload.
       const stickerExifMeta={...(stickerMedia.exifMeta||{})};
       delete stickerExifMeta["sound-sha256"];
+      // Rebuild the actual WebP EXIF chunk; passing exifMeta alone would not
+      // change the already-encoded WebP buffer.
+      const stickerWebpBuffer=injectWhatsAppExif(stickerMedia.webpBuffer,stickerExifMeta);
       const result=await sendSoundSticker(sock,jid,{
-        webpBuffer:stickerMedia.webpBuffer,
+        webpBuffer:stickerWebpBuffer,
         audioBuffer:stickerMedia.audioBuffer,
         audioSeconds:stickerMedia.audioSeconds,
         audioMimetype:"audio/ogg; codecs=opus",
