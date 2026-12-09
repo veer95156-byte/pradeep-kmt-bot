@@ -804,7 +804,7 @@ async function startBot(phone) {
       const audioSeconds=Math.max(1,Math.min(10,Math.round(Number(String(probe.stdout).trim())||1)));
       const soundSha256=crypto.createHash("sha256").update(audioBuffer).digest("base64");
       const exifMeta=buildWhatsAppStickerMeta({
-        packName:"PRADEEP KMT BOT",publisher:"PRADEEP KMT BOT",
+        packName:"PRADEEP KMT",publisher:"",
         emojis:["🔊"],soundSha256
       });
       const webpResult=await transcodeToStickerWebp(videoPath,{
@@ -815,7 +815,7 @@ async function startBot(phone) {
         webpBuffer:webpResult.webpBuffer,audioBuffer,audioSeconds,
         audioMimetype:"audio/ogg; codecs=opus",soundSha256,
         width:webpResult.width,height:webpResult.height,isAnimated:true,
-        emojis:["🔊"],packName:"PRADEEP KMT BOT",publisher:"PRADEEP KMT BOT"
+        emojis:["🔊"],packName:"PRADEEP KMT",publisher:""
       });
       if(!result?.hasAudio)throw new Error("इस वीडियो में usable audio track नहीं मिला; कोई silent sticker नहीं भेजा गया।");
       console.log("[Sound Sticker] Native sound sticker sent to owner self-chat.",{
