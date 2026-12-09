@@ -1,14 +1,10 @@
 import "dotenv/config";
 import { startDashboard } from "./dashboard.js";
 import makeWASocket, {
-  DisconnectReason,
-  useMultiFileAuthState,
+  DisconnectReason,  useMultiFileAuthState,
   jidNormalizedUser,
   downloadMediaMessage,
-  proto,
-  prepareWAMessageMedia,
-  generateWAMessageFromContent,
-  getMediaKeys
+}
 } from "@whiskeysockets/baileys";
 import pino from "pino";
 import { Jimp } from "jimp";
@@ -20,41 +16,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import readline from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
-import {
-  createSoundSticker,
-  installSoundStickerCodec,
-  registerPendingSoundSticker
-} from "wa-sound-sticker";
-
 const execFileAsync = promisify(execFile);
-
-// WhatsApp sound stickers need a streamingSidecar calculated from the exact
-// encrypted Ogg upload. prepareWAMessageMedia uploads the audio but does not
-// populate this sticker-specific sidecar in every Baileys version.
-async function buildSoundStickerStreamingSidecar(audioBuffer, audioMessage) {
-  if (!audioMessage?.mediaKey || !audioMessage?.fileEncSha256) {
-    throw new Error("Audio upload did not return mediaKey/fileEncSha256.");
-  }
-  const { iv, cipherKey, macKey } = await getMediaKeys(Buffer.from(audioMessage.mediaKey), "audio");
-  if (!iv || !cipherKey || !macKey) throw new Error("Could not derive WhatsApp audio media keys.");
-
-  const cipher = crypto.createCipheriv("aes-256-cbc", cipherKey, iv);
-  const encrypted = Buffer.concat([cipher.update(audioBuffer), cipher.final()]);
-  const mac = crypto.createHmac("sha256", macKey).update(iv).update(encrypted).digest().subarray(0, 10);
-  const encryptedHash = crypto.createHash("sha256").update(encrypted).update(mac).digest();
-  const expectedHash = Buffer.from(audioMessage.fileEncSha256);
-  if (encryptedHash.length !== expectedHash.length || !crypto.timingSafeEqual(encryptedHash, expectedHash)) {
-    throw new Error("Uploaded audio encryption hash mismatch; refusing to send a broken sound sticker.");
-  }
-
-  const chunks = [];
-  for (let offset = 0; offset < encrypted.length; offset += 64 * 1024) {
-    const previous = offset === 0 ? iv : encrypted.subarray(offset - 16, offset);
-    const chunk = encrypted.subarray(offset, offset + 64 * 1024);
-    chunks.push(crypto.createHmac("sha256", macKey).update(previous).update(chunk).digest().subarray(0, 10));
-  }
-  return Buffer.concat(chunks);
-}
 
 const mediaChoices = new Map();
 const mediaBusy = new Set();
@@ -92,6 +54,18 @@ function filterEnglishOnlyShayari(list) {
 function loadSettings() {
   try {
     const loaded = JSON.parse(fs.readFileSync(SETTINGS_PATH, "utf8"));
+    if (loaded.__global) {
+      delete loaded.__global.stickerAutomation;
+      delete loaded.__global.stickerLibrary;
+      for (const group of Object.values(loaded)) {
+        if (!group || typeof group !== "object" || Array.isArray(group)) continue;
+        delete group.stickerReplySeen;
+        delete group.stickerReplyLastSentAt;
+        delete group.stickerReplyUsed;
+      }
+    }
+    try { fs.rmSync("./sticker_library", { recursive: true, force: true }); } catch {}
+
     const saved = loaded.__global?.savedPhotoCaptions;
     if (saved && Array.isArray(saved.shayari)) {
       const filtered = filterEnglishOnlyShayari(saved.shayari);
@@ -286,20 +260,6 @@ function updateShayariReplySettings(enabled,groupIds) { if(typeof enabled!=="boo
 function updateThankYouSettings(enabled,groupIds) {
   if(typeof enabled!=="boolean"||!Array.isArray(groupIds)||groupIds.length>200||groupIds.some(id=>typeof id!=="string"||!id.endsWith("@g.us"))) throw new Error("Invalid Thank You settings");
   settings.__global??={}; settings.__global.thankYouAutoReply={enabled,groupIds:[...new Set(groupIds)]}; saveSettings();
-}
-function getStickerSettings() {
-  settings.__global ??= {};
-  const c=settings.__global.stickerAutomation||{};
-  const library=Array.isArray(settings.__global.stickerLibrary)?settings.__global.stickerLibrary:[];
-  return {collectionGroupIds:Array.isArray(c.collectionGroupIds)?c.collectionGroupIds:[],replyEnabled:c.replyEnabled===true,replyGroupIds:Array.isArray(c.replyGroupIds)?c.replyGroupIds:[],soundStickerGroupIds:Array.isArray(c.soundStickerGroupIds)?c.soundStickerGroupIds:[],libraryCount:library.length};
-}
-function updateStickerSettings(section,enabled,groupIds) {
-  if(!["collection","reply","sound"].includes(section)||typeof enabled!=="boolean"||!Array.isArray(groupIds)||groupIds.length>200||groupIds.some(id=>typeof id!=="string"||!id.endsWith("@g.us")))throw new Error("Invalid sticker settings");
-  settings.__global ??= {};const c=settings.__global.stickerAutomation||{};
-  if(section==="collection")c.collectionGroupIds=[...new Set(groupIds)];
-  else if(section==="sound")c.soundStickerGroupIds=[...new Set(groupIds)];
-  else {c.replyEnabled=enabled;c.replyGroupIds=[...new Set(groupIds)];}
-  settings.__global.stickerAutomation=c;saveSettings();
 }
 function clearSavedShayari() {
   settings.__global ??= {};
@@ -709,279 +669,6 @@ async function startBot(phone) {
       if(count>best){best=count;theme=name;}
     }
     return {lang,theme,text:clean};
-  }
-  function classifyStickerTimeCategory(ocrText) {
-    const normalized=String(ocrText||"").toLowerCase().replace(/[^a-z\u0900-\u097f]/g,"");
-    if(/goodmorning|morning|शुभप्रभात|सुप्रभात/.test(normalized))return "morning";
-    if(/goodafternoon|afternoon|शुभदोपहर|नमस्कार/.test(normalized))return "afternoon";
-    if(/goodevening|evening|शुभसंध्या/.test(normalized))return "evening";
-    if(/goodnight|night|शुभरात्रि|शुभरात्री/.test(normalized))return "night";
-    // Only positively recognized non-time reactions may be used at any hour.
-    if(/wow|nice|super|great|वाह|शानदार|बेहतरीन|अच्छा|अच्छी|सहीकहा|lovely|excellent/.test(normalized))return "general";
-    return "unknown";
-  }
-  async function saveStickerToLibrary(msg,source) {
-    try {
-      const wrapped=unwrapStickerPayload(msg.message);
-      const media=wrapped?.stickerMessage;
-      if(!media)return false;
-      const buffer=await downloadMediaMessage(msg,"buffer",{});
-      if(!Buffer.isBuffer(buffer)||!buffer.length||buffer.length>2*1024*1024)return false;
-      const hash=crypto.createHash("sha256").update(buffer).digest("hex");
-      settings.__global ||= {};const library=settings.__global.stickerLibrary ||= [];
-      if(library.some(item=>item.hash===hash)){console.log("[Sticker Library] Duplicate sticker skipped.",{source});return false;}
-      if(library.length>=300){console.warn("[Sticker Library] 300 sticker limit reached.");return false;}
-      fs.mkdirSync("./sticker_library",{recursive:true});
-      const id=crypto.randomUUID(),file=id+".webp";
-      const stickerPath=path.join("./sticker_library",file);
-      fs.writeFileSync(stickerPath,buffer,{mode:0o600});
-      // Read visible sticker text when Tesseract OCR is installed; otherwise keep it as a general reaction.
-      let ocrText="";
-      try { const result=await execFileAsync("tesseract",[stickerPath,"stdout","-l","eng+hin"],{timeout:12000,maxBuffer:256*1024});ocrText=String(result.stdout||"").trim(); }
-      catch(error) { try { const result=await execFileAsync("tesseract",[stickerPath,"stdout","-l","eng"],{timeout:10000,maxBuffer:256*1024});ocrText=String(result.stdout||"").trim(); } catch(ocrError) { console.warn("[Sticker OCR] Tesseract unavailable; sticker saved as general reaction. Install with: pkg install tesseract"); } }
-      const timeCategory=classifyStickerTimeCategory(ocrText);
-      library.push({id,file,hash,animated:!!media.isAnimated,source,ocrText,timeCategory,addedAt:Date.now()});
-      saveSettings();
-      console.log("[Sticker Library] Saved",source,"sticker",id);
-      return true;
-    } catch(error) { console.error("[Sticker Library] Save failed:",error.message);return false; }
-  }
-  async function collectGroupSticker(msg,groupId) {
-    const config=getStickerSettings();
-    if(msg?.key?.fromMe)return false;
-    const wrapped=unwrapStickerPayload(msg?.message);
-    if(!wrapped?.stickerMessage)return false;
-    if(!config.collectionGroupIds.includes(groupId)){
-      console.log("[Sticker Library] Group sticker ignored: collection is not enabled for this group.",{groupId});
-      return false;
-    }
-    console.log("[Sticker Library] Group sticker detected.",{groupId,animated:!!wrapped.stickerMessage.isAnimated});
-    return saveStickerToLibrary(msg,"group");
-  }
-  function unwrapStickerPayload(message) {
-    let wrapped=message;
-    for(let i=0;i<8;i++){
-      if(wrapped?.ephemeralMessage?.message)wrapped=wrapped.ephemeralMessage.message;
-      else if(wrapped?.viewOnceMessage?.message)wrapped=wrapped.viewOnceMessage.message;
-      else if(wrapped?.viewOnceMessageV2?.message)wrapped=wrapped.viewOnceMessageV2.message;
-      else if(wrapped?.viewOnceMessageV2Extension?.message)wrapped=wrapped.viewOnceMessageV2Extension.message;
-      else if(wrapped?.documentWithCaptionMessage?.message)wrapped=wrapped.documentWithCaptionMessage.message;
-      else break;
-    }
-    return wrapped;
-  }
-  function isOwnerSelfChat(jid) {
-    const user=sock.user||{};
-    const candidates=[user.id,user.lid,user.phoneNumber,user.jid].filter(v=>typeof v==="string"&&v.includes("@"));
-    const target=String(jid||"");
-    if(!target||target.endsWith("@g.us"))return false;
-    const normalizedTarget=jidNormalizedUser(target);
-    const exact=candidates.some(candidate=>{
-      try{return jidNormalizedUser(candidate)===normalizedTarget;}catch{return false;}
-    });
-    if(exact)return true;
-    // WhatsApp may expose the same self-chat as a PN JID with a device suffix.
-    const pnDigits=value=>{
-      const raw=String(value||"");
-      if(!raw.endsWith("@s.whatsapp.net")&&!raw.endsWith("@c.us"))return "";
-      return raw.split("@")[0].split(":")[0].replace(/\\D/g,"");
-    };
-    const targetDigits=pnDigits(target);
-    return !!targetDigits&&candidates.some(candidate=>pnDigits(candidate)===targetDigits);
-  }
-  async function importPersonalChatSticker(msg,jid) {
-    const wrapped=unwrapStickerPayload(msg?.message);
-    if(!wrapped?.stickerMessage)return false;
-    if(!isOwnerSelfChat(jid)){
-      console.log("[Sticker Library] Sticker ignored: this chat did not match the bot account's self-chat.",{remoteJid:jid,fromMe:!!msg?.key?.fromMe,ownerIdAvailable:!!sock.user?.id,ownerLidAvailable:!!sock.user?.lid});
-      return false;
-    }
-    console.log("[Sticker Library] Self-chat sticker received.",{remoteJid:jid,fromMe:!!msg?.key?.fromMe,animated:!!wrapped.stickerMessage.isAnimated});
-    return saveStickerToLibrary(msg,"personal-chat");
-  }
-  const selfChatSoundStickerJobs = new Set();
-  function unwrapVideoPayload(message) {
-    let wrapped=message;
-    for(let i=0;i<8;i++){
-      if(wrapped?.ephemeralMessage?.message)wrapped=wrapped.ephemeralMessage.message;
-      else if(wrapped?.viewOnceMessage?.message)wrapped=wrapped.viewOnceMessage.message;
-      else if(wrapped?.viewOnceMessageV2?.message)wrapped=wrapped.viewOnceMessageV2.message;
-      else if(wrapped?.viewOnceMessageV2Extension?.message)wrapped=wrapped.viewOnceMessageV2Extension.message;
-      else if(wrapped?.documentWithCaptionMessage?.message)wrapped=wrapped.documentWithCaptionMessage.message;
-      else break;
-    }
-    return wrapped?.videoMessage || null;
-  }
-  async function makeSelfChatSoundSticker(msg,jid,source="self") {
-    if(source==="self" && !msg?.key?.fromMe)return false;
-    if(source==="self" && !isOwnerSelfChat(jid)){
-      if(unwrapVideoPayload(msg?.message))console.warn("[Sound Sticker] Outgoing video skipped: self-chat JID did not match bot account.",{remoteJid:jid,fromMe:!!msg?.key?.fromMe,ownerId:sock.user?.id,ownerLid:sock.user?.lid,ownerPhone:sock.user?.phoneNumber});
-      return false;
-    }
-    if(source==="group" && (!jid?.endsWith("@g.us") || msg?.key?.fromMe || !getStickerSettings().soundStickerGroupIds.includes(jid)))return false;
-    const video=unwrapVideoPayload(msg.message);
-    if(!video)return false;
-    const messageId=String(msg.key.id||"");
-    if(!messageId || selfChatSoundStickerJobs.has(messageId))return true;
-    selfChatSoundStickerJobs.add(messageId);
-    let tempDir=null;
-    try {
-      console.log(source==="self"?"[Sound Sticker] Self-chat video detected; creating native audio sticker.":"[Sound Sticker] Selected-group video detected; creating native audio sticker.",{groupId:source==="group"?jid:undefined});
-      const videoBuffer=await downloadMediaMessage(msg,"buffer",{});
-      if(!Buffer.isBuffer(videoBuffer)||!videoBuffer.length||videoBuffer.length>64*1024*1024) {
-        throw new Error("वीडियो खाली है या 64 MB से बड़ा है।");
-      }
-      tempDir=fs.mkdtempSync(path.join(os.tmpdir(),"pkm-sound-sticker-"));
-      const mime=String(video.mimetype||"video/mp4");
-      const ext=mime.includes("3gpp")?".3gp":mime.includes("quicktime")?".mov":".mp4";
-      const videoPath=path.join(tempDir,"source"+ext);
-      fs.writeFileSync(videoPath,videoBuffer,{mode:0o600});
-      // Encode the video audio in two passes. A direct single-pass mono Opus
-      // encode is known to produce stickers that show the sound icon but fail
-      // with "Couldn't play sticker sound" on some WhatsApp Android clients.
-      const audioSeconds=Math.max(0.5,Math.min(9.9,Number(video.seconds)||9.9));
-      const stereoAudioPath=path.join(tempDir,"audio-stereo.ogg");
-      const audioPath=path.join(tempDir,"audio-mono.ogg");
-      await execFileAsync("ffmpeg",[
-        "-y","-hide_banner","-loglevel","error","-i",videoPath,
-        "-t",audioSeconds.toFixed(3),"-map","0:a:0","-vn","-sn","-dn",
-        "-ac","2","-ar","48000","-c:a","libopus","-b:a","64k",
-        "-application","audio","-f","ogg",stereoAudioPath
-      ],{timeout:60000,maxBuffer:4*1024*1024});
-      await execFileAsync("ffmpeg",[
-        "-y","-hide_banner","-loglevel","error","-i",stereoAudioPath,
-        "-map","0:a:0","-vn","-sn","-dn","-ac","1","-ar","48000",
-        "-c:a","libopus","-b:a","32k","-application","audio",
-        "-f","ogg",audioPath
-      ],{timeout:60000,maxBuffer:4*1024*1024});
-      const audioBuffer=fs.readFileSync(audioPath);
-      if(!audioBuffer.length||audioBuffer.length>950000)throw new Error("Encoded Ogg/Opus audio is empty or exceeds WhatsApp's sound-sticker limit.");
-
-      // Create the animated WebP separately, without sound-sha256 EXIF.
-      // The audio is linked in the protobuf AudioMessage field instead.
-      const visual=await createSoundSticker({
-        filePath:videoPath,
-        emojis:["🔊"],
-        packName:"PRADEEP KMT",
-        publisher:"",
-        fit:"contain",
-        durationSec:audioSeconds,
-        maxDurationSec:audioSeconds
-      });
-      installSoundStickerCodec(proto);
-
-      const uploadOptions={upload:sock.waUploadToServer,logger:sock.logger,jid};
-      const [stickerPrepared,audioPrepared]=await Promise.all([
-        prepareWAMessageMedia({
-          sticker:visual.webpBuffer,
-          isAnimated:true,
-          width:visual.width,
-          height:visual.height
-        },uploadOptions),
-        prepareWAMessageMedia({
-          audio:audioBuffer,
-          mimetype:"audio/ogg; codecs=opus",
-          ptt:false,
-          seconds:1
-        },uploadOptions)
-      ]);
-      const audioMessage=audioPrepared?.audioMessage;
-      if(!stickerPrepared?.stickerMessage||!audioMessage)throw new Error("WhatsApp media upload did not return sticker/audio messages.");
-      audioMessage.seconds=Math.max(1,Math.ceil(audioSeconds));
-      audioMessage.streamingSidecar=await buildSoundStickerStreamingSidecar(audioBuffer,audioMessage);
-
-      const userJid=sock.authState?.creds?.me?.id||sock.user?.id;
-      if(!userJid)throw new Error("WhatsApp socket user ID is unavailable.");
-      const outgoing=generateWAMessageFromContent(jid,stickerPrepared,{userJid});
-      const stickerMessage=outgoing?.message?.stickerMessage;
-      if(!stickerMessage||!outgoing?.key?.id)throw new Error("Could not build the outgoing sound-sticker message.");
-      // Keep field 24 at zero; omit optional field 25 and sound-sha256 EXIF.
-      // The embedded AudioMessage includes the verified streamingSidecar.
-      registerPendingSoundSticker(stickerMessage,{
-        audioBytes:proto.Message.AudioMessage.encode(audioMessage).finish(),
-        premium:0,
-        emojis:""
-      });
-      await sock.relayMessage(jid,outgoing.message,{messageId:outgoing.key.id});
-
-      console.log("[Sound Sticker] Native sound sticker sent.",{
-        target:jid,source,messageId:outgoing.key.id,audioSeconds,
-        webpBytes:visual.webpBuffer.length,audioBytes:audioBuffer.length,
-        streamingSidecarBytes:audioMessage.streamingSidecar.length,
-        soundSha256Present:false
-      });
-      return true;
-    } catch(error) {
-      console.error("[Sound Sticker] Self-chat conversion failed:",error?.stack||error);
-      if(source==="self"){
-        try{await sock.sendMessage(jid,{text:"⚠️ Sound Sticker नहीं बन पाया: "+String(error?.message||error).slice(0,220)});}
-        catch(notifyError){console.error("[Sound Sticker] Could not send failure notice:",notifyError.message);}
-      }
-      return true;
-    } finally {
-      if(tempDir)try{fs.rmSync(tempDir,{recursive:true,force:true});}catch{}
-      setTimeout(()=>selfChatSoundStickerJobs.delete(messageId),10*60*1000).unref?.();
-      if(selfChatSoundStickerJobs.size>500)selfChatSoundStickerJobs.clear();
-    }
-  }
-  async function replyWithCollectedSticker(msg,groupId) {
-    const config=getStickerSettings();
-    if(!config.replyEnabled||!config.replyGroupIds.includes(groupId)||msg?.key?.fromMe)return false;
-    // Accept shayari sent as a plain text message or as an image/video caption.
-    const caption=unwrapCaptionMessage(msg.message);
-    const shayariText=caption||messageText(msg.message);
-    if(!shayariText||!classifyShayariCaption(shayariText))return false;
-    const messageId=String(msg?.key?.id||"");if(!messageId)return false;
-    settings.__global ||= {};const g=settings.__global;
-    g.stickerReplySeen ||= {};g.stickerReplyLastSentAt ||= {};g.stickerReplyUsed ||= {};
-    const seen=g.stickerReplySeen[groupId] ||= [];if(seen.includes(messageId))return false;
-    if(Date.now()-(Number(g.stickerReplyLastSentAt[groupId])||0)<8000)return false;
-    const library=(g.stickerLibrary||[]).filter(item=>fs.existsSync(path.join("./sticker_library",item.file)));
-    if(!library.length)return false;
-    // Re-check older library entries that were saved before OCR classification existed.
-    let libraryChanged=false;
-    for(const item of library){
-      if(!item.timeCategory||item.timeCategory==="general"||item.timeCategory==="unknown"){
-        try{
-          const result=await execFileAsync("tesseract",[path.join("./sticker_library",item.file),"stdout","-l","eng+hin","--psm","11"],{timeout:10000,maxBuffer:256*1024});
-          const text=String(result.stdout||"").trim();
-          const category=classifyStickerTimeCategory(text);
-          item.ocrText=text;
-          item.timeCategory=category;
-          libraryChanged=true;
-          console.log("[Sticker OCR] Reclassified saved sticker.",{stickerId:item.id,timeCategory:category,ocrText:text.slice(0,100)});
-        }catch(error){
-          item.timeCategory="unknown";
-          libraryChanged=true;
-          console.warn("[Sticker OCR] Could not classify saved sticker; excluded from replies.",{stickerId:item.id,error:error.message});
-        }
-      }
-    }
-    if(libraryChanged)saveSettings();
-    const hour=Number(new Intl.DateTimeFormat("en-IN",{timeZone:"Asia/Kolkata",hour:"2-digit",hourCycle:"h23"}).format(new Date()));
-    const timeCategory=hour>=4&&hour<12?"morning":hour>=12&&hour<17?"afternoon":hour>=17&&hour<21?"evening":"night";
-    const timeSpecific=library.filter(item=>item.timeCategory===timeCategory);
-    const general=library.filter(item=>item.timeCategory==="general");
-    // Never fall back to an unknown or time-mismatched greeting.
-    const eligible=[...timeSpecific,...general];
-    if(!eligible.length){
-      console.warn("[Sticker Auto Reply] No sticker classified for current time; skipped to prevent wrong greeting.",{timeCategory,librarySize:library.length});
-      return false;
-    }
-    const used=g.stickerReplyUsed[groupId] ||= [];
-    let choices=eligible.filter(item=>!used.includes(item.id));
-    if(!choices.length){used.length=0;choices=eligible;}
-    const selected=choices[crypto.randomInt(choices.length)];
-    try {
-      const buffer=fs.readFileSync(path.join("./sticker_library",selected.file));
-      await sock.sendMessage(groupId,{sticker:buffer},{quoted:msg});
-      used.push(selected.id);seen.push(messageId);
-      if(seen.length>500)seen.splice(0,seen.length-400);
-      if(used.length>library.length)used.splice(0,used.length-library.length);
-      g.stickerReplyLastSentAt[groupId]=Date.now();saveSettings();
-      console.log("[Sticker Auto Reply]",{groupId,messageId,stickerId:selected.id});
-      return true;
-    } catch(error){console.error("[Sticker Auto Reply] Failed:",error.message);return false;}
   }
   async function replyToPhotoShayari(msg, groupId) {
     const config=getShayariReplySettings();
@@ -1796,15 +1483,7 @@ async function startBot(phone) {
       if (!msg.message) continue;
       const jid = msg.key.remoteJid;
       if (!jid || jid === "status@broadcast") continue;
-      // Sticker collection must inspect both notify and append events. Baileys may
-      // deliver synced/self-sent messages through append, so do not discard that event.
-      if (jid.endsWith("@g.us")) {
-        if (!msg.key?.fromMe) {
-        }
-        if (type === "append") continue;
-      } else {
-        if (type === "append") continue;
-      }
+      if (type === "append") continue;
       const text = messageText(msg.message);
       const sender = msg.key.participant || (msg.key.fromMe ? sock.user?.id : jid);
       if (!jid.endsWith("@g.us")) {
