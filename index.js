@@ -1605,7 +1605,7 @@ const normalizeEntry = value => String(value || "")
       await sock.sendMessage(notifyJid,{text:"✅ "+kind.toUpperCase()+" इम्पोर्ट पूरा।\nपहचानी गई रचनाएँ: "+entries.length+sequenceReport+"\nनई जोड़ी गईं: "+addedCount+"\nडुप्लीकेट रचनाएँ: "+(entries.length-addedCount)+"\nकुल सेव: "+list.length+"।"});
       return true;
     }
-    async function postQueuedPhotos(gapSeconds = 3) {
+    async function postQueuedPhotos(gapSeconds = ([3,6,9,12].includes(Number(globalSettings.photoPostingGapSeconds)) ? Number(globalSettings.photoPostingGapSeconds) : 3)) {
       if (pendingPhotoPosts.has(ownerKey) || photoPool.length === 0) return;
       pendingPhotoPosts.set(ownerKey, true);
       let sentCount = 0;
