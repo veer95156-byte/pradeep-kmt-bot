@@ -520,11 +520,7 @@ select option{background:#111b21!important;color:#f3f7ed!important}
 <nav class="nav"><a class="active" href="#overview"><span class="nav-icon">⌂</span>Overview</a><a href="#download-section"><span class="nav-icon">⇩</span>Downloads</a><a href="#photo-caption-section"><span class="nav-icon">✎</span>Photo Captions</a><a href="#groups-section"><span class="nav-icon">▥</span>Groups</a><a href="#zero-section"><span class="nav-icon">♧</span>0 POST Members</a></nav>
 <div class="sidebar-foot">✧ Bot Control Center<small>WhatsApp group management</small></div></aside>
 <main class="main" id="overview">
-<header class="topbar"><div><div class="eyebrow">YOUR CONTROL CENTER</div><h1>Good to see you, Admin! ☀️</h1><p class="sub">Your WhatsApp groups are ready to manage.</p><p id="status">Checking connection…</p></div><div class="top-actions"><div class="time-widget"><span class="time-live-dot"></span><div class="time-copy"><strong id="dashClock">--:--:--</strong><small id="dashDate">Loading date…</small></div><button class="time-logout" id="logout" type="button" aria-label="Logout">↗ Logout</button></div><button class="alt" id="refresh">↻ Refresh</button><button class="alt" id="updateRestart">⬆ Update &amp; Restart</button></div></header><section class="owner-banner" aria-label="Dashboard owner card"><div class="owner-emblem"><span>PK</span><small>✦</small></div><div class="owner-details"><div class="owner-kicker">PRADEEP KMT BOT · OFFICIAL OWNER</div><h2>PRADEEP <strong>KUMAWAT</strong></h2><a class="owner-phone" href="tel:+9609822400"><span aria-hidden="true">☎</span> +9609822400</a><div class="owner-role">♛ BOT OWNER &amp; ADMIN</div></div><div class="owner-shine" aria-hidden="true"></div></section>
-<div class="stat-grid">
-<div class="stat glass"><span class="stat-icon">▥</span><div class="stat-label">Connected Groups</div><div class="stat-value" id="statGroups">—</div><div class="stat-note">Groups discovered by bot</div></div>
-<div class="stat glass"><span class="stat-icon">◉</span><div class="stat-label">Bot Status</div><div class="stat-value" id="statStatus" style="font-size:20px">Checking</div><div class="stat-note">Live connection status</div></div>
-</div>
+<header class="topbar"><div><div class="eyebrow">YOUR CONTROL CENTER</div><h1>Good to see you, Admin! ☀️</h1><p class="sub">Your WhatsApp groups are ready to manage.</p><p id="status">Checking connection…</p></div><div class="top-actions"><div class="time-widget"><span class="time-live-dot"></span><div class="time-copy"><strong id="dashClock">--:--:--</strong><small id="dashDate">Loading date…</small></div><button class="time-logout" id="logout" type="button" aria-label="Logout">↗ Logout</button></div><button class="alt" id="refresh">↻ Refresh</button><button class="alt" id="updateRestart">⬆ Update &amp; Restart</button></div></header><section class="owner-banner" aria-label="Dashboard owner card"><div class="owner-emblem"><span>PK</span><small>✦</small></div><div class="owner-details"><div class="owner-kicker">PRADEEP KMT BOT · OFFICIAL OWNER</div><h2>PRADEEP <strong>KUMAWAT</strong></h2><a class="owner-phone" href="tel:+9609822400"><span aria-hidden="true">☎</span> +9609822400</a><div class="owner-role">♛ BOT OWNER &amp; ADMIN</div></div><div class="owner-stats" aria-label="Live dashboard statistics"><div class="owner-stat"><span>Connected Groups</span><strong id="statGroups">—</strong></div><div class="owner-stat"><span>Bot Status</span><strong id="statStatus">Checking</strong></div></div><div class="owner-shine" aria-hidden="true"></div></section>
 
 <div class="content-grid">
 <div>
@@ -964,5 +960,40 @@ document.querySelectorAll('.member-tab').forEach(tab=>tab.addEventListener('clic
   #app label.toggle input[type="checkbox"]:checked{animation:none!important}
 }
 </style>
+
+<style id="owner-banner-integrated-stats">
+/* Move the two live stat cards into the banner's open right corner. */
+#app .owner-banner{display:grid!important;grid-template-columns:clamp(58px,12vw,92px) minmax(0,1fr) 148px!important;gap:13px!important;align-items:center!important}
+#app .owner-emblem{width:clamp(58px,12vw,92px)!important;height:clamp(58px,12vw,92px)!important;min-width:0!important;flex-basis:auto!important}
+#app .owner-details{min-width:0!important}
+#app .owner-stats{position:relative;z-index:2;display:grid;grid-template-rows:1fr 1fr;gap:8px;min-width:0}
+#app .owner-stat{min-width:0;padding:9px 10px;border:1px solid #b7ff4560;border-radius:13px;background:linear-gradient(145deg,#172a25eF,#0b1714f5);box-shadow:inset 0 1px #ffffff12,0 0 13px #b7ff4510}
+#app .owner-stat span{display:block;color:#b8c7bc;font-size:9px;line-height:1.25;white-space:nowrap}
+#app .owner-stat strong{display:block;margin-top:4px;color:#d8ff8b;font-size:19px;line-height:1.1;font-weight:900;overflow-wrap:anywhere}
+#app #statStatus{font-size:15px!important}
+@media(max-width:720px){
+ #app .owner-banner{grid-template-columns:56px minmax(0,1fr) 104px!important;gap:8px!important;min-height:126px!important;padding:10px!important}
+ #app .owner-emblem{width:56px!important;height:56px!important;min-width:56px!important;flex-basis:auto!important;font-size:22px!important}
+ #app .owner-kicker{font-size:6px!important;letter-spacing:.55px!important;margin-bottom:5px!important}
+ #app .owner-details h2{font-size:clamp(12px,3.6vw,16px)!important;line-height:1.1!important;margin:3px 0 6px!important;overflow-wrap:anywhere!important}
+ #app .owner-phone{font-size:9px!important;padding:5px 6px!important;gap:5px!important;letter-spacing:0!important}
+ #app .owner-phone span{width:19px!important;height:19px!important;font-size:11px!important}
+ #app .owner-role{font-size:7px!important;padding:5px 6px!important;margin-top:5px!important;letter-spacing:0!important}
+ #app .owner-stats{gap:6px!important}
+ #app .owner-stat{padding:7px 6px!important;border-radius:10px!important}
+ #app .owner-stat span{font-size:8px!important;white-space:normal!important}
+ #app .owner-stat strong{font-size:16px!important;margin-top:3px!important}
+ #app #statStatus{font-size:12px!important}
+}
+@media(max-width:360px){
+ #app .owner-banner{grid-template-columns:48px minmax(0,1fr) 94px!important;gap:6px!important;padding:9px!important}
+ #app .owner-emblem{width:48px!important;height:48px!important;min-width:48px!important;font-size:19px!important}
+ #app .owner-details h2{font-size:12px!important}
+ #app .owner-phone{font-size:8px!important}
+ #app .owner-role{font-size:6px!important}
+ #app .owner-stat strong{font-size:14px!important}
+}
+</style>
+
 </body>
 </html>
