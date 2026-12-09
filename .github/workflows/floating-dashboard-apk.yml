@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - 'floating-companion/**'
+      - 'dashboard.html'
+      - 'dashboard.js'
       - '.github/workflows/floating-dashboard-apk.yml'
 jobs:
   build:
@@ -17,6 +19,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Sync latest owner dashboard into Android app
+        run: cp dashboard.html floating-companion/app/src/main/assets/dashboard.html
       - name: Build debug APK
         working-directory: floating-companion
         run: gradle assembleDebug
