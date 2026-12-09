@@ -799,24 +799,15 @@ async function startBot(phone) {
       const ext=mime.includes("3gpp")?".3gp":mime.includes("quicktime")?".mov":".mp4";
       const videoPath=path.join(tempDir,"source"+ext);
       fs.writeFileSync(videoPath,videoBuffer,{mode:0o600});
-      // Encode the source audio in two Opus passes for WhatsApp Android playback compatibility.
-      const audioPass1=path.join(tempDir,"audio-stereo.ogg");
+      // One-pass audio encode: avoid the extra transcode and ffprobe process.
       const audioPath=path.join(tempDir,"audio-mono.ogg");
-      const maxAudioSeconds=10;
+      const audioSeconds=Math.max(1,Math.min(10,Math.round(Number(video.seconds)||10)));
       await execFileAsync("ffmpeg",[
-        "-y","-v","error","-i",videoPath,"-vn","-map","0:a:0","-t",String(maxAudioSeconds),
-        "-ac","2","-ar","48000","-c:a","libopus","-b:a","64k",audioPass1
-      ]);
-      await execFileAsync("ffmpeg",[
-        "-y","-v","error","-i",audioPass1,"-vn","-ac","1","-ar","48000",
-        "-c:a","libopus","-b:a","32k","-f","ogg",audioPath
+        "-y","-v","error","-i",videoPath,"-vn","-map","0:a:0","-t",String(audioSeconds),
+        "-ac","1","-ar","48000","-c:a","libopus","-b:a","32k","-application","voip","-f","ogg",audioPath
       ]);
       const audioBuffer=fs.readFileSync(audioPath);
       if(!audioBuffer.length||audioBuffer.length>950000)throw new Error("Encoded audio exceeds WhatsApp sound-sticker size limit.");
-      const probe=await execFileAsync("ffprobe",[
-        "-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",audioPath
-      ]);
-      const audioSeconds=Math.max(1,Math.min(10,Math.round(Number(String(probe.stdout).trim())||1)));
       const soundSha256=crypto.createHash("sha256").update(audioBuffer).digest("base64");
       const exifMeta=buildWhatsAppStickerMeta({
         packName:"PRADEEP KMT",publisher:"",
@@ -827,22 +818,21 @@ async function startBot(phone) {
       const webpPath=path.join(tempDir,"animated.webp");
       let webpResult=null;
       const encodeProfiles=[
-        {side:512,fps:12,q:55},{side:480,fps:12,q:50},{side:448,fps:10,q:48},
-        {side:416,fps:10,q:44},{side:384,fps:9,q:42},{side:352,fps:8,q:40},
-        {side:320,fps:8,q:36},{side:288,fps:7,q:34}
+        {side:384,fps:8,q:38},
+        {side:288,fps:6,q:32}
       ];
       for(const profile of encodeProfiles){
         await execFileAsync("ffmpeg",[
-          "-y","-hide_banner","-loglevel","error","-i",videoPath,
+          "-y","-hide_banner","-loglevel","error","-threads","2","-i",videoPath,
           "-t",String(audioSeconds),"-an",
           "-vf",`fps=${profile.fps},scale=${profile.side}:${profile.side}:force_original_aspect_ratio=decrease:force_divisible_by=2,format=rgba`,
-          "-c:v","libwebp_anim","-loop","0","-q:v",String(profile.q),webpPath
+          "-c:v","libwebp_anim","-loop","0","-q:v",String(profile.q),"-compression_level","0",webpPath
         ]);
         const rawWebp=fs.readFileSync(webpPath);
         const candidate=injectWhatsAppExif(rawWebp,exifMeta,{
           forceAnimatedDurationMs:Math.round(audioSeconds*1000)
         });
-        console.log("[Sound Sticker] WebP encode attempt.",{
+        console.log("[Sound Sticker] Fast encode attempt.",{
           side:profile.side,fps:profile.fps,quality:profile.q,bytes:candidate.length
         });
         if(candidate.length<=950000){
