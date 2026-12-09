@@ -1582,13 +1582,28 @@ const normalizeEntry = value => String(value || "")
         .replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, " ")
         .replace(/[^\p{L}\p{M}\p{N}]+/gu, " ")
         .replace(/\s+/g, " ").trim().toLowerCase();
-      const knownEntries = new Set(list.map(normalizeEntry));
+      const knownEntries = new Map();
+      list.forEach((savedEntry,index) => {
+        const key = normalizeEntry(savedEntry);
+        if (key && !knownEntries.has(key)) knownEntries.set(key,index);
+      });
       let addedCount = 0;
+      let updatedCount = 0;
       for (const entry of entries) {
         const key = normalizeEntry(entry);
-        if (!key || knownEntries.has(key)) continue;
+        if (!key) continue;
+        if (knownEntries.has(key)) {
+          // Same Shayari text with updated emojis: keep the newest complete
+          // version instead of silently retaining the older emoji-free copy.
+          const existingIndex = knownEntries.get(key);
+          if (list[existingIndex] !== entry) {
+            list[existingIndex] = entry;
+            updatedCount++;
+          }
+          continue;
+        }
         list.push(entry);
-        knownEntries.add(key);
+        knownEntries.set(key,list.length-1);
         addedCount++;
       }
 
@@ -1602,7 +1617,7 @@ const normalizeEntry = value => String(value || "")
 
       saveSettings();
       const sequenceReport = headingNumbers.length ? "\nनंबर वाली हेडिंग: "+headingNumbers.length+"\nसीरीज़: "+firstHeading+" से "+lastHeading+"\nछूटे नंबर: "+(missingHeadingNumbers.length ? missingHeadingNumbers.join(", ") : "कोई नहीं")+"\nदोहराए नंबर: "+(duplicateHeadingNumbers.length ? [...new Set(duplicateHeadingNumbers)].join(", ") : "कोई नहीं") : "";
-      await sock.sendMessage(notifyJid,{text:"✅ "+kind.toUpperCase()+" इम्पोर्ट पूरा।\nपहचानी गई रचनाएँ: "+entries.length+sequenceReport+"\nनई जोड़ी गईं: "+addedCount+"\nडुप्लीकेट रचनाएँ: "+(entries.length-addedCount)+"\nकुल सेव: "+list.length+"।"});
+      await sock.sendMessage(notifyJid,{text:"✅ "+kind.toUpperCase()+" इम्पोर्ट पूरा।\nपहचानी गई रचनाएँ: "+entries.length+sequenceReport+"\nनई जोड़ी गईं: "+addedCount+"\nइमोजी सहित अपडेट हुईं: "+updatedCount+"\nडुप्लीकेट रचनाएँ: "+(entries.length-addedCount-updatedCount)+"\nकुल सेव: "+list.length+"।"});
       return true;
     }
     async function postQueuedPhotos(gapSeconds = ([3,6,9,12].includes(Number(globalSettings.photoPostingGapSeconds)) ? Number(globalSettings.photoPostingGapSeconds) : 3)) {
