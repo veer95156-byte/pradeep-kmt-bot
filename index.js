@@ -1456,30 +1456,46 @@ async function startBot(phone) {
   }
   function addContextualShayariEmojis(value) {
     const rules = [
-      [/चाँद|चांद|चाँदनी|चांदनी|रात|moon|night/i, "🌙"],
-      [/याद|यादें|यादों|मिस|miss|remember/i, "💭"],
-      [/दिल|मोहब्बत|प्यार|इश्क|प्रेम|love|heart/i, "❤️"],
-      [/दूर|जुदाई|बिछड़|फासले|तन्हा|अकेल|alone|distance/i, "🥀"],
-      [/चाय|कॉफी|कप|tea|coffee/i, "☕"],
-      [/बारिश|बूँद|बूंद|मौसम|rain/i, "🌧️"],
-      [/आँख|आंख|नज़र|नजर|देख|ख्वाब|सपने|dream|eye/i, "✨"],
-      [/मुस्कान|हँसी|हंसी|हँस|smile/i, "😊"],
-      [/रिश्ते|रिश्ता|रिश्तों|साथ|अपना|अपनों/i, "🤝"],
-      [/फूल|खुशबू|गुलाब|flower|rose/i, "🌸"],
-      [/वक्त|समय|पल|लम्हा|घड़ी|time/i, "⏳"],
-      [/दर्द|आंसू|आँसू|रोना|टूट|broken|pain/i, "💔"]
+      [/चाँद|चांद|चाँदनी|चांदनी|तारे|सितारे|रात|moon|night|star/i, ["🌙","⭐"]],
+      [/याद|यादें|यादों|ख्याल|खयाल|सोच|मिस|miss|remember/i, ["💭","🥀"]],
+      [/दिल|मोहब्बत|प्यार|इश्क|प्रेम|धड़कन|love|heart/i, ["❤️","💗"]],
+      [/दूर|जुदाई|बिछड़|फासले|तन्हा|अकेल|खामोश|alone|distance/i, ["🥀","🖤"]],
+      [/चाय|कॉफी|कप|शाम|सुबह|tea|coffee/i, ["☕","🍵"]],
+      [/बारिश|बूँद|बूंद|मौसम|बादल|हवा|rain|cloud/i, ["🌧️","🌦️"]],
+      [/आँख|आंख|नज़र|नजर|देख|ख्वाब|सपने|dream|eye/i, ["✨","👀"]],
+      [/मुस्कान|हँसी|हंसी|हँस|खुशी|खुश|smile|laugh/i, ["😊","🌸"]],
+      [/रिश्ते|रिश्ता|रिश्तों|साथ|अपना|अपनों|दोस्ती|यार|friend/i, ["🫶","🤝"]],
+      [/फूल|खुशबू|गुलाब|बाग|कलियाँ|flower|rose/i, ["🌹","🌷"]],
+      [/वक्त|समय|पल|लम्हा|घड़ी|दिन|time/i, ["⏳","⌛"]],
+      [/दर्द|आंसू|आँसू|रोना|टूट|broken|pain/i, ["💔","❤️‍🩹"]],
+      [/सफर|रास्ता|राह|मंजिल|मोड़|चलना|रास्ते|journey|road/i, ["🚶","🛤️"]],
+      [/सपना|मेहनत|कामयाबी|जीत|हौसला|मंजिल|dream|success/i, ["🔥","💪"]],
+      [/माँ|मां|घर|बचपन|गाँव|गांव|परिवार|mother|home/i, ["🏡","🌻"]],
+      [/फोन|मैसेज|संदेश|चैट|नोटिफिकेशन|message|phone/i, ["📩","📱"]]
     ];
-    const chooseEmoji = pair => {
-      const phrase = pair.join(" ");
-      return rules.find(([pattern]) => pattern.test(phrase))?.[1] || "✨";
-    };
-    const parts = String(value || "").split(/(\s+)/u);
+    const fallback = ["🍃","🦋","🌼","🤍","🎶","🌻","💫","🕊️","🍂","🌺","🌈","🪶"];
+    const parts = String(value || "").match(/[\\p{L}\\p{M}\\p{N}]+|[^\\p{L}\\p{M}\\p{N}]+/gu) || [];
     const output = [];
     let pair = [];
+    let previousEmoji = "";
+    let wordIndex = 0;
+    const chooseEmoji = currentPair => {
+      const phrase = currentPair.join(" ");
+      const matched = rules.find(([pattern]) => pattern.test(phrase));
+      const choices = matched ? matched[1] : fallback;
+      let hash = 0;
+      for (const ch of phrase) hash = (hash * 31 + ch.codePointAt(0)) >>> 0;
+      let emoji = choices[hash % choices.length];
+      if (emoji === previousEmoji && choices.length > 1) emoji = choices[(hash + 1) % choices.length];
+      if (emoji === previousEmoji) emoji = fallback[(hash + wordIndex) % fallback.length];
+      previousEmoji = emoji;
+      return emoji;
+    };
     for (const part of parts) {
       output.push(part);
-      if (/[\p{L}\p{M}\p{N}]/u.test(part)) {
-        pair.push(part.replace(/[^\p{L}\p{M}\p{N}]/gu, ""));
+      if (/^[\\p{L}\\p{M}\\p{N}]+$/u.test(part)) {
+        pair.push(part);
+        wordIndex++;
         if (pair.length === 2) {
           output.push(" " + chooseEmoji(pair));
           pair = [];
@@ -1509,32 +1525,34 @@ async function startBot(phone) {
     globalSettings.photoCaptionModeByOwner ||= {};
     const photoPool=globalSettings.shayariPhotoPools[ownerKey] ||= [];
 
-    const saveMatch=text.match(/^SAVE\s+(SHAYARI|JOKES)\s*\n([\s\S]+)$/i);
-    const headingLine = /^\s*\*{0,2}\s*(?:SHAYARI\s*)?\d{1,3}\s*\*{0,2}(?:\s+[\p{Extended_Pictographic}\uFE0F\u200D]+)?\s*$/u;
-    const hasShayariBlocks = text.split(/\r?\n/).some(line => /^\s*\*{0,2}\s*SHAYARI\s+\d{1,3}\s*\*{0,2}/iu.test(line));
-    const numberedShayari = text.split(/\r?\n/).some(line => headingLine.test(line));
+    const saveMatch=text.match(/^SAVE\\s+(SHAYARI|JOKES)\\s*\\n([\\s\\S]+)$/i);
+    const rawInput=saveMatch?saveMatch[2]:text;
+    // A heading starts a new entry; its title/number/emoji are never saved.
+    // Separator rules are delimiters only and are always removed from captions.
+    const isNumberedHeading = line => /^\\s*(?:\\*{1,2}\\s*)?(?:SHAYARI\\s+)?\\d{1,3}\\b.*$/iu.test(line.trim());
+    const hasShayariBlocks = rawInput.split(/\\r?\\n/).some(line => /^\\s*(?:\\*{1,2}\\s*)?SHAYARI\\s+\\d{1,3}\\b/iu.test(line));
+    const numberedShayari = rawInput.split(/\\r?\\n/).some(isNumberedHeading);
     if(saveMatch||hasShayariBlocks||numberedShayari){
       const kind=saveMatch?saveMatch[1].toLowerCase():"shayari";
-      const raw=saveMatch?saveMatch[2]:text;
-      let entries;
-      if(saveMatch){
-        entries=raw.split(/\r?\n\s*(?:---+|[━─═_]{3,})\s*\r?\n/).map(x=>x.trim()).filter(Boolean);
-      } else {
-        const numberedHeading = /^\s*\*{0,2}\s*(?:SHAYARI\s*)?\d{1,3}\s*\*{0,2}(?:\s+[\p{Extended_Pictographic}\uFE0F\u200D]+)?\s*$/u;
-        const blocks = [];
-        let current = [];
-        for (const line of raw.split(/\r?\n/)) {
-          if (numberedHeading.test(line)) {
-            if (current.some(part => part.trim())) blocks.push(current.join("\n"));
-            current = [];
-          } else current.push(line);
+      const raw=rawInput;
+      const blocks = [];
+      let current = [];
+      let started = !!saveMatch;
+      for (const line of raw.split(/\\r?\\n/)) {
+        if (isNumberedHeading(line)) {
+          if (started && current.some(part => part.trim())) blocks.push(current.join("\\n"));
+          current = [];
+          started = true;
+          continue;
         }
-        if (current.some(part => part.trim())) blocks.push(current.join("\n"));
-        entries = blocks.map(block => block.split(/\r?\n/)
-          .filter(line=>!/^\s*[━─═_]{3,}\s*$/.test(line))
-          .map(line=>line.trim().replace(/^\*+\s*/,"").replace(/\s*\*+\s*$/,""))
-          .filter(Boolean).join("\n").trim()).filter(Boolean);
+        if (!started) continue;
+        if (/^\\s*[━─═_]{3,}\\s*$/.test(line)) continue;
+        current.push(line);
       }
+      if (current.some(part => part.trim())) blocks.push(current.join("\\n"));
+      let entries = blocks.map(block => block.split(/\\r?\\n/)
+        .map(line=>line.trim().replace(/^\\*+\\s*/,"").replace(/\\s*\\*+\\s*$/,""))
+        .filter(Boolean).join("\\n").trim()).filter(Boolean);
       if(!entries.length){
         await sock.sendMessage(notifyJid,{text:"शायरी/जोक्स सेव करने के लिए SHAYARI 01 🌙 जैसे हेडिंग लगाएँ या हर रचना के बीच अलग लाइन में --- लगाएँ।"});
         return true;
