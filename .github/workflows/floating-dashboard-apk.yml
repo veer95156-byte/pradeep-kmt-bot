@@ -19,6 +19,24 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Fetch unmodified proroot arm64 runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          ABI_DIR="floating-companion/app/src/main/jniLibs/arm64-v8a"
+          mkdir -p "$ABI_DIR"
+          BASE="https://github.com/coderredlab/proroot/releases/download/v1.2.8"
+          curl -fL --retry 3 "$BASE/libproroot.so" -o "$ABI_DIR/libproroot.so"
+          curl -fL --retry 3 "$BASE/libproroot-runtime.so" -o "$ABI_DIR/libproroot-runtime.so"
+          curl -fL --retry 3 "$BASE/libproroot-linker.so" -o "$ABI_DIR/libproroot-linker.so"
+          curl -fL --retry 3 "$BASE/libproroot-stub-loader.so" -o "$ABI_DIR/libproroot-stub-loader.so"
+          curl -fL --retry 3 "$BASE/libproroot-bridge.so" -o "$ABI_DIR/libproroot-bridge.so"
+          cd "$ABI_DIR"
+          echo "a4e74d75b66cdc02b080adfe863dbf9951c3b30610d77beddc95488d5fe5de01  libproroot.so" | sha256sum -c -
+          echo "8c47a0a7db32d84c179ebb5bf3640f655a3181860ece5886ae44d92858730c34  libproroot-runtime.so" | sha256sum -c -
+          echo "51a0ec5bfed00e572a0de09e22d9057e2befc386b78e426613d3e0ab03f4ecee  libproroot-linker.so" | sha256sum -c -
+          echo "06c6624db3bdc45b9ced151cd781df439a37b47731d244b93e9d6a58cd48cde0  libproroot-stub-loader.so" | sha256sum -c -
+          echo "1c5bc9537a270e8bf8b1c70222813f57b60b828bfb5503ddf8fe37685092de2f  libproroot-bridge.so" | sha256sum -c -
       - name: Sync latest owner dashboard into Android app
         run: cp dashboard.html floating-companion/app/src/main/assets/dashboard.html
       - name: Build debug APK
