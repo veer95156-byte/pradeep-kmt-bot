@@ -815,13 +815,17 @@ async function startBot(phone) {
       if(!stickerMedia.audioBuffer||!stickerMedia.soundSha256) {
         throw new Error("Sound Sticker audio/hash could not be generated.");
       }
+      // Keep sound-sha256 out of WebP EXIF. The audio remains a separate
+      // OGG/Opus attachment in the sound-sticker protobuf payload.
+      const stickerExifMeta={...(stickerMedia.exifMeta||{})};
+      delete stickerExifMeta["sound-sha256"];
       const result=await sendSoundSticker(sock,jid,{
         webpBuffer:stickerMedia.webpBuffer,
         audioBuffer:stickerMedia.audioBuffer,
         audioSeconds:stickerMedia.audioSeconds,
-        audioMimetype:stickerMedia.audioMimetype,
-        soundSha256:stickerMedia.soundSha256,
-        exifMeta:stickerMedia.exifMeta,
+        audioMimetype:"audio/ogg; codecs=opus",
+        soundSha256:null,
+        exifMeta:stickerExifMeta,
         width:stickerMedia.width,
         height:stickerMedia.height,
         isAnimated:stickerMedia.isAnimated,
