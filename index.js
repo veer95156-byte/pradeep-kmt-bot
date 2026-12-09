@@ -16,7 +16,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import readline from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
-import { sendSoundSticker } from "wa-sound-sticker";
+import { sendSoundSticker } from "./sound-sticker-fix.js";
 
 const execFileAsync = promisify(execFile);
 const mediaChoices = new Map();
