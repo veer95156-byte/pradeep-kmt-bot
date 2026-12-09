@@ -749,10 +749,10 @@ async function startBot(phone) {
   async function replyWithCollectedSticker(msg,groupId) {
     const config=getStickerSettings();
     if(!config.replyEnabled||!config.replyGroupIds.includes(groupId)||msg?.key?.fromMe)return false;
+    // Accept shayari sent as a plain text message or as an image/video caption.
     const caption=unwrapCaptionMessage(msg.message);
-    if(!caption||!classifyShayariCaption(caption))return false;
-    let media=msg.message;for(let i=0;i<6;i++){if(media?.ephemeralMessage?.message)media=media.ephemeralMessage.message;else if(media?.viewOnceMessage?.message)media=media.viewOnceMessage.message;else if(media?.viewOnceMessageV2?.message)media=media.viewOnceMessageV2.message;else break;}
-    if(!media?.imageMessage&&!media?.videoMessage)return false;
+    const shayariText=caption||messageText(msg.message);
+    if(!shayariText||!classifyShayariCaption(shayariText))return false;
     const messageId=String(msg?.key?.id||"");if(!messageId)return false;
     settings.__global ||= {};const g=settings.__global;
     g.stickerReplySeen ||= {};g.stickerReplyLastSentAt ||= {};g.stickerReplyUsed ||= {};
