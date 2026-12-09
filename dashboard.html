@@ -631,7 +631,48 @@ el("shayariReplyEnabled").addEventListener("change",()=>{el("shayariReplyMsg").t
 el("saveShayariReplyGroups").addEventListener("click",async()=>{const b=el("saveShayariReplyGroups");b.disabled=true;el("shayariReplyMsg").textContent="Saving…";try{const groupIds=[...root.querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);const r=await fetch("/api/shayari-reply-settings",{method:"POST",headers:{"Content-Type":"application/json","X-Panel-Request":"1"},credentials:"same-origin",cache:"no-store",body:JSON.stringify({enabled:el("shayariReplyEnabled").checked,groupIds})});const d=await r.json();if(!r.ok)throw Error(d.error||"Save failed");saved=groupIds;el("shayariReplyMsg").textContent=(d.enabled?"Master ON":"Master OFF")+" · "+d.count+" ग्रुप सेव हुए।";}catch(e){el("shayariReplyMsg").textContent="❌ "+(e.message||e);}finally{b.disabled=false;}});
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",load,{once:true});else load();})();
 </script>
-</body></html>
+<style id="p-kmt-live-theme-v2">
+/* FINAL LIVE OVERRIDE — PRADEEP KMT premium forest + champagne */
+:root{color-scheme:dark!important;--bg:#080d0a!important;--panel:rgba(17,28,21,.96)!important;--panel2:rgba(24,39,29,.94)!important;--line:rgba(196,160,91,.30)!important;--text:#f4f1e8!important;--muted:#a9b3a8!important;--cyan:#d5b878!important;--violet:#a6ad83!important;--green:#83c99a!important;--shadow:0 18px 48px #0009,inset 0 1px #ffffff0c!important}
+html,body{background:#080d0a!important;color:#f4f1e8!important}
+body{background:radial-gradient(ellipse at 8% 0%,#28442e88,transparent 36%),radial-gradient(ellipse at 100% 12%,#80643133,transparent 34%),linear-gradient(145deg,#080d0a,#101a12 55%,#080d0a)!important;background-attachment:fixed!important}
+body:before,body:after{display:none!important}
+.glass,.sidebar,.glass-panel,.stat,#zero-section,.member-tool{background:linear-gradient(145deg,rgba(24,39,29,.97),rgba(11,18,13,.97))!important;border:1px solid #b99a584d!important;box-shadow:0 18px 48px #0008,inset 0 1px #ffffff0c!important;backdrop-filter:blur(22px)!important}
+.sidebar{background:rgba(10,18,12,.97)!important}
+.brand,.brand-mark,.profile-avatar,.group-dp,.stat-icon{color:#11180f!important}
+.brand-mark,.profile-avatar,.group-dp,.stat-icon{background:linear-gradient(145deg,#d2b878,#71885b)!important;border:1px solid #e3d09d!important;box-shadow:0 5px 18px #b99a5838!important}
+.nav a{color:#c8cdbf!important}
+.nav a:hover,.nav a.active{color:#f7efd9!important;background:linear-gradient(100deg,#526b4380,#a88b4b30)!important;border-color:#c5a76888!important;box-shadow:inset 3px 0 #d0b476!important}
+.nav-icon,.eyebrow,.login-brand{color:#d5bd83!important}
+.topbar h1,.welcome-copy h2,.section-title h2,.section-title h3,.stat-value{color:#f4f1e8!important}
+.sub,.muted,.stat-label,.time-widget small,.profile-caption{color:#a9b3a8!important}
+.time-widget,.login-time{background:#101b13!important;border:1px solid #b99a5866!important}
+.time-widget strong,.login-time strong{color:#e2c98e!important}
+#status{background:#173c28!important;border:1px solid #6da77a!important;color:#b5e4bf!important}
+.welcome-hero,.owner-banner{background:linear-gradient(112deg,#1b3524,#29432e 58%,#64512f)!important;border:1px solid #c7aa6b88!important;box-shadow:0 12px 28px #0008,inset 0 1px #ffffff22!important}
+.welcome-copy p{color:#d2d8c9!important}
+.hero-chip{background:linear-gradient(100deg,#c5a766,#7e925e)!important;color:#11180f!important}
+.group,.member{background:linear-gradient(145deg,#19291e,#101a13)!important;border:1px solid #b99a5838!important;box-shadow:inset 0 1px #ffffff0b!important;color:#f1eddf!important}
+.group-name,#thankYouGroups .group-name,#photoTargetGroups .group-name{color:#f1eddf!important}
+.toggle,.toggle label,label{color:#d9dccf!important}
+input,select,textarea,.login-input{background:#0c160f!important;border:1px solid #9a8453aa!important;color:#f4f1e8!important;box-shadow:none!important}
+input::placeholder,textarea::placeholder{color:#89958a!important}
+input:focus,select:focus,textarea:focus{border-color:#d7bd7e!important;box-shadow:0 0 0 3px #c4a35b25!important}
+button,#form button{background:linear-gradient(110deg,#d2b675,#829665)!important;color:#11180f!important;border:1px solid #e1cd99!important;box-shadow:0 5px 16px #0006!important}
+button.alt{background:#1b2b20!important;color:#e7d6ac!important;border:1px solid #b99a5866!important}
+.progress-line{background:#ffffff19!important}.progress-line span{background:linear-gradient(90deg,#739e72,#d5b878)!important;box-shadow:0 0 12px #b99a5866!important}
+.login-scene{background:radial-gradient(ellipse at 50% 38%,#263e2b 0%,#111b13 44%,#080d0a 82%)!important;border:0!important}
+.login-card{background:linear-gradient(145deg,#1b2b20f5,#0d160ff5)!important;border:1px solid #c4a66a88!important;box-shadow:0 24px 70px #000b,0 0 45px #b99a581c,inset 0 1px #ffffff18!important}
+.login-heading{color:#f5efdf!important;text-shadow:none!important}
+.login-subtitle,.login-private{color:#aeb9aa!important}
+.login-form-wrap{background:#0b150e!important;border:1px solid #b99a584d!important;box-shadow:none!important}
+.login-logo{background:linear-gradient(145deg,#d6bd83,#7d925f)!important;border:1px solid #f0dfb4!important;box-shadow:0 12px 28px #0007!important}
+.login-logo span,.login-logo i{color:#11180f!important;text-shadow:none!important}
+.login-input>span{color:#d5bd83!important}
+.login-cloud{border-color:#c7aa6b35!important;box-shadow:0 0 0 22px #c7aa6b08,0 0 0 48px #c7aa6b05!important}
+@media(max-width:900px){.sidebar{background:rgba(9,17,11,.97)!important;border:1px solid #b99a5866!important;box-shadow:0 -10px 30px #0009!important}.nav a.active{background:linear-gradient(145deg,#526b4380,#a88b4b30)!important}.owner-banner{background:linear-gradient(112deg,#1b5b37,#315a37 58%,#786039)!important}}
+@media(max-width:560px){body{background:radial-gradient(ellipse at 8% 0%,#28442e88,transparent 36%),linear-gradient(145deg,#080d0a,#101a12 55%,#080d0a)!important}}
+</style></body></html>
 <style>
 /* Remove the initial-letter circles beside group names */
 .group-dp{display:none!important}
