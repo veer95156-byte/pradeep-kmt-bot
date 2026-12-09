@@ -824,6 +824,135 @@ button:hover{filter:brightness(1.04)!important;box-shadow:0 7px 17px #6686c544!i
 }
 </style>
 
+
+<style id="full-cyber-neon-redesign">
+/* Full visual redesign: obsidian cyber lounge, electric cyan + ultraviolet + hot coral.
+   Keep existing LED checkbox blink rules and all application behavior untouched. */
+:root{
+ --bg:#070912;--panel:rgba(15,19,36,.94);--panel2:rgba(22,26,48,.96);
+ --line:rgba(91,229,255,.24);--text:#f1f4ff;--muted:#a1abc7;
+ --cyan:#58edff;--violet:#a18bff;--green:#53e6a6;
+ --shadow:0 18px 48px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.07)
+}
+html{background:#070912!important}
+body{
+ color:#eef3ff!important;background:
+ radial-gradient(ellipse at 4% 8%,rgba(0,221,255,.16),transparent 29%),
+ radial-gradient(ellipse at 96% 18%,rgba(146,75,255,.19),transparent 31%),
+ radial-gradient(ellipse at 52% 100%,rgba(255,55,139,.09),transparent 38%),
+ linear-gradient(145deg,#050710 0%,#0b1020 52%,#090817 100%)!important;
+ background-attachment:fixed!important
+}
+body:before,body:after{
+ display:block!important;width:70vw!important;height:1px!important;opacity:.72!important;
+ background:linear-gradient(90deg,transparent,#50f0ff,#a27aff,#ff4ca5,transparent)!important;
+ filter:drop-shadow(0 0 7px #51eaff)!important;animation:cyberBeam 9s ease-in-out infinite!important
+}
+body:before{top:17%!important;left:-18%!important;transform:rotate(-19deg)!important}
+body:after{bottom:13%!important;right:-18%!important;transform:rotate(-19deg)!important;animation-delay:-4.5s!important}
+@keyframes cyberBeam{0%,100%{opacity:.25;filter:drop-shadow(0 0 4px #51eaff)}50%{opacity:.95;filter:drop-shadow(0 0 14px #ff4ca5)}}
+.app-shell{gap:16px!important;max-width:1660px!important}
+.sidebar,.glass,.glass-panel,.stat,#zero-section,.member-tool{
+ background:linear-gradient(145deg,rgba(19,25,47,.96),rgba(8,12,27,.97))!important;
+ border:1px solid rgba(96,224,255,.22)!important;
+ box-shadow:0 16px 38px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.07),0 0 22px rgba(67,205,255,.055)!important;
+ -webkit-backdrop-filter:blur(20px) saturate(135%)!important;backdrop-filter:blur(20px) saturate(135%)!important
+}
+.sidebar{border-radius:23px!important;position:relative!important;overflow:hidden!important}
+.sidebar:before,.login-card:before{
+ content:"";position:absolute;inset:0 0 auto;height:1px;pointer-events:none;
+ background:linear-gradient(90deg,transparent,#53edff,#a78bff,#ff5ba8,transparent)
+}
+.brand{color:#f2f5ff!important;letter-spacing:1.6px!important}
+.brand-mark{background:linear-gradient(140deg,#05bcd6,#7658ed)!important;color:#fff!important;box-shadow:0 0 18px #28dcff77,0 0 32px #8c61ff33!important}
+.profile-card,.sidebar-foot{background:rgba(255,255,255,.035)!important;border:1px solid #6deaff24!important;color:#e5eaff!important}
+.profile-avatar{background:linear-gradient(145deg,#0aaec5,#754fe0)!important;border:1px solid #78f0ff!important;box-shadow:0 0 16px #3ee8ff66!important}
+.profile-greeting{color:#f5f6ff!important}
+.profile-caption,.sidebar-foot small,.sub,.muted,.member small{color:#9da9c6!important}
+.nav{gap:6px!important}
+.nav a{color:#b9c5e2!important;border-radius:12px!important;border:1px solid transparent!important}
+.nav-icon,.eyebrow{color:#63eaff!important}
+.nav a:hover,.nav a.active{
+ color:#fff!important;background:linear-gradient(105deg,#073b50aa,#38245faa)!important;
+ border-color:#5deaff66!important;box-shadow:inset 3px 0 #5deaff,0 0 18px #26cfff22!important
+}
+.topbar h1{color:#f5f5ff!important;text-shadow:0 0 22px #8e80ff33!important}
+#status{background:#0d342e!important;border:1px solid #46e5ae77!important;color:#91ffd2!important;box-shadow:0 0 14px #36e6a522!important}
+.time-widget{background:linear-gradient(135deg,#101a31,#17132d)!important;border:1px solid #6bdbff55!important;box-shadow:0 0 20px #35cfff20,inset 0 1px #ffffff14!important}
+.time-widget strong{color:#65efff!important;text-shadow:0 0 13px #43dfff66!important}
+.time-widget small{color:#aab8d7!important}
+.welcome-hero,.owner-banner{
+ background:radial-gradient(ellipse at 10% 50%,#00d9ff30,transparent 36%),radial-gradient(ellipse at 92% 10%,#a14cff38,transparent 38%),linear-gradient(112deg,#101d39 0%,#1b2450 52%,#32183f 100%)!important;
+ border:1px solid #6ceaff88!important;border-radius:23px!important;
+ box-shadow:0 16px 36px #0007,0 0 25px #3acfff20,inset 0 1px #ffffff24!important
+}
+.welcome-hero:after{border-color:#72edff55!important;box-shadow:0 0 0 28px #72edff0d,0 0 0 60px #b17cff0b!important}
+.welcome-copy h2,.owner-details h2{color:#fff!important;text-shadow:0 0 18px #8c83ff44!important}
+.welcome-copy p,.owner-kicker{color:#c2d8f5!important}
+.hero-chip,.owner-role{background:linear-gradient(100deg,#4eeaff,#a58aff,#ff70b5)!important;color:#11152a!important;box-shadow:0 0 18px #64dfff55!important}
+.owner-emblem{background:radial-gradient(circle at 35% 25%,#273d66,#101327 75%)!important;border:2px solid #73eaff!important;color:#8ff5ff!important;box-shadow:0 0 0 5px #63eaff20,0 0 26px #4ddfff55!important}
+.owner-details h2 strong{color:#82efff!important}
+.owner-phone{background:#080d1b!important;border:1px solid #59e9ff!important;color:#fff!important;box-shadow:0 0 18px #3bdfff33!important}
+.owner-phone span{box-shadow:0 0 12px #1eea9c77!important}
+.stat{border-radius:17px!important;background:linear-gradient(145deg,#18213c,#0d1428)!important;border-color:#6edfff3d!important}
+.stat-label{color:#aab8d6!important}
+.stat-value{color:#f4f5ff!important;text-shadow:0 0 14px #7f8dff30!important}
+.stat-note{color:#75e9c1!important}
+.stat-icon{background:linear-gradient(145deg,#087e9e,#684ed2)!important;color:#e9fbff!important;box-shadow:0 0 18px #35cfff44!important}
+.glass-panel,.member-tool,#zero-section{position:relative!important;overflow:hidden!important;border-radius:19px!important}
+.glass-panel:before,.member-tool:before,#zero-section:before{
+ content:"";position:absolute;inset:0 0 auto;height:1px;pointer-events:none;
+ background:linear-gradient(90deg,transparent,#4deaff,#a27bff,#ff5ba8,transparent);opacity:.85
+}
+.section-title h2{color:#f0f3ff!important;letter-spacing:.2px!important}
+.section-title h3{color:#91eaff!important}
+.group,.member{background:linear-gradient(135deg,#182440cc,#0d1428ee)!important;border:1px solid #63dfff2e!important;border-radius:14px!important;color:#edf3ff!important;box-shadow:0 5px 16px #0003!important}
+.group:hover,.member:hover{background:linear-gradient(135deg,#1b3450,#171a38)!important;border-color:#68eaff66!important}
+.group-dp{background:linear-gradient(145deg,#00a9c7,#7956e8)!important;border:1px solid #8af4ff!important;box-shadow:0 0 12px #48dfff55!important}
+.group-name{color:#f1f5ff!important}
+input:not([type="checkbox"]),select,textarea{
+ background:linear-gradient(145deg,#0b1429,#111a32)!important;border:1px solid #66dfff44!important;
+ color:#f2f6ff!important;border-radius:11px!important;box-shadow:inset 0 2px 7px #0006!important
+}
+input::placeholder,textarea::placeholder{color:#8291b2!important}
+input:focus,select:focus,textarea:focus{border-color:#62eaff!important;box-shadow:0 0 0 3px #36dfff20,0 0 16px #36dfff22!important}
+select option{background:#10172c!important;color:#f3f6ff!important}
+button{
+ background:linear-gradient(110deg,#087f9e,#654bd0 68%,#a23e88)!important;border:1px solid #75eaff88!important;
+ color:#fff!important;border-radius:10px!important;box-shadow:0 5px 15px #0005,0 0 12px #3edfff18!important;
+ letter-spacing:.15px!important
+}
+button.alt{background:linear-gradient(110deg,#17223d,#202044)!important;border-color:#a58cff55!important;color:#d9e5ff!important}
+button:hover{filter:brightness(1.18)!important;box-shadow:0 0 18px #55dfff44,0 6px 16px #0005!important}
+button:active{filter:brightness(1.25)!important}
+.progress-line{background:#ffffff16!important}
+.progress-line span{background:linear-gradient(90deg,#3deaff,#8d6bff,#ff5aa8)!important;box-shadow:0 0 14px #56e8ff88!important}
+.quick-dot{background:#4ef0b0!important;box-shadow:0 0 9px #4ef0b0!important}
+#thankYouGroups .toggle,#photoTargetGroups .toggle{background:linear-gradient(145deg,#172440,#0d1529)!important;border-color:#62dfff44!important}
+.login-scene{background:radial-gradient(ellipse at 18% 15%,#153c5b,transparent 35%),radial-gradient(ellipse at 85% 80%,#37204f,transparent 38%),linear-gradient(145deg,#060a16,#10152a)!important}
+.login-card{position:relative!important;overflow:hidden!important;background:linear-gradient(145deg,#17223e,#0b1124)!important;border:1px solid #64eaff77!important;box-shadow:0 20px 50px #0009,0 0 30px #42dfff20,inset 0 1px #ffffff1c!important}
+.login-heading{color:#f5f7ff!important;text-shadow:0 0 20px #8e82ff55!important}
+.login-subtitle,.login-private{color:#a9b7d5!important}
+.login-brand{color:#72eaff!important}
+.login-time,.login-form-wrap,.login-input{background:linear-gradient(145deg,#0b172c,#11142a)!important;border-color:#5bdfff55!important}
+.login-time strong{color:#67eeff!important;text-shadow:0 0 12px #52dfff55!important}
+.login-time span{color:#aab9d6!important}
+.login-input>span{color:#6deaff!important}
+.login-input input{background:transparent!important}
+.login-heart{color:#ff65b5!important;text-shadow:0 0 16px #ff55b888!important}
+#form button{background:linear-gradient(105deg,#00a9c7,#684ee0 65%,#c14b9d)!important;box-shadow:0 0 20px #55dfff44!important}
+.login-cloud{border-color:#69eaff55!important;box-shadow:0 0 0 22px #6ceaff0c,0 0 0 48px #a67bff0a!important}
+@media(max-width:720px){
+ body{background:linear-gradient(155deg,#070a16,#0c1429 58%,#160d24)!important;background-attachment:scroll!important}
+ .sidebar{background:linear-gradient(145deg,rgba(17,25,47,.98),rgba(8,12,26,.99))!important}
+ .nav a.active{background:linear-gradient(110deg,#073b50,#38245f)!important;border-color:#60eaff88!important;box-shadow:0 0 14px #31dfff25!important}
+ .glass-panel,.member-tool,#zero-section{padding:13px!important;border-radius:16px!important}
+ .stat{background:linear-gradient(145deg,#18213c,#0d1428)!important}
+ .owner-banner,.welcome-hero{border-radius:19px!important}
+}
+@media(prefers-reduced-motion:reduce){body:before,body:after{animation:none!important}}
+</style>
+
 </body></html>
 <style>
 /* Remove the initial-letter circles beside group names */
