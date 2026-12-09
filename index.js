@@ -1800,12 +1800,9 @@ async function startBot(phone) {
       // deliver synced/self-sent messages through append, so do not discard that event.
       if (jid.endsWith("@g.us")) {
         if (!msg.key?.fromMe) {
-          await collectGroupSticker(msg,jid);
-          await makeSelfChatSoundSticker(msg,jid,"group");
         }
         if (type === "append") continue;
       } else {
-        if (await makeSelfChatSoundSticker(msg,jid)) continue;
         const imported = await importPersonalChatSticker(msg,jid);
         if (imported) console.log("[Sticker Library] Imported sticker from owner self-chat.");
         if (type === "append") continue;
@@ -1813,7 +1810,6 @@ async function startBot(phone) {
       const text = messageText(msg.message);
       const sender = msg.key.participant || (msg.key.fromMe ? sock.user?.id : jid);
       if (!jid.endsWith("@g.us")) {
-        if (await importPersonalChatSticker(msg,jid)) continue;
         if (await handlePhotoCaptionMessage(msg, jid, sender, text)) continue;
         const mediaAccess = getMediaAccess();
         const mediaAllowed = mediaAccess.publicEnabled || (msg.key.fromMe && mediaAccess.ownerEnabled);
@@ -1831,7 +1827,6 @@ async function startBot(phone) {
           saveSettings();
         }
         await handleThankYouMention(msg,jid,sender);
-        await replyWithCollectedSticker(msg,jid);
         await replyToPhotoShayari(msg,jid);
         const metadata = await sock.groupMetadata(jid);
         const normalizedSender = sender ? jidNormalizedUser(sender) : "";
@@ -1984,8 +1979,6 @@ try {
     updateThankYouSettings,
     getShayariReplySettings,
     updateShayariReplySettings,
-    getStickerSettings,
-    updateStickerSettings,
     triggerPhotoPost: async () => {
       if (typeof dashboardPhotoPostTrigger !== "function") throw new Error("पहले बॉट को WhatsApp से कनेक्ट करें और Self-chat में Photo Caption Assistant चालू रखें।");
       return dashboardPhotoPostTrigger();
