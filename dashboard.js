@@ -30,7 +30,7 @@ export async function startDashboard({getStatus,getSettings,getMediaAccess,updat
   if(req.method==="GET"&&url.pathname==="/api/live-counts"){
    if(!authed)return send(res,401,{error:"Unauthorized"});
    res.writeHead(200,{"Content-Type":"text/event-stream; charset=utf-8","Cache-Control":"no-cache, no-transform","Connection":"keep-alive","X-Accel-Buffering":"no"});
-   const writeCounts=()=>{try{const counts=typeof getPhotoCaptionSettings==="function"?getPhotoCaptionSettings():{};res.write("data: "+JSON.stringify({shayariCount:Number(counts.shayariCount)||0,photoQueueCount:Number(counts.photoQueueCount)||0,importSnapshot:typeof getImportSnapshot==="function"?getImportSnapshot():{totalImported:0,sources:[],running:false}})+"\n\n");}catch{}};
+   const writeCounts=()=>{try{const counts=typeof getPhotoCaptionSettings==="function"?getPhotoCaptionSettings():{};const stickers=typeof getStickerSettings==="function"?getStickerSettings():{};res.write("data: "+JSON.stringify({shayariCount:Number(counts.shayariCount)||0,photoQueueCount:Number(counts.photoQueueCount)||0,stickerLibraryCount:Number(stickers.libraryCount)||0,importSnapshot:typeof getImportSnapshot==="function"?getImportSnapshot():{totalImported:0,sources:[],running:false}})+"\n\n");}catch{}};
    writeCounts();
    const timer=setInterval(writeCounts,1000);
    res.on("close",()=>clearInterval(timer));
