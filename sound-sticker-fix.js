@@ -1,4 +1,4 @@
-import { createCipheriv, createHmac, timingSafeEqual } from "node:crypto";
+import { createCipheriv, createHash, createHmac, timingSafeEqual } from "node:crypto";
 import {
   generateWAMessage,
   getMediaKeys,
@@ -36,8 +36,9 @@ async function buildAudioStreamingSidecar(audioBuffer, audioMessage) {
     .update(encryptedBytes)
     .digest()
     .subarray(0, 10);
-  const encryptedHash = createHmac("sha256", Buffer.alloc(0))
-    .update(Buffer.concat([encryptedBytes, mediaMac]))
+  const encryptedHash = createHash("sha256")
+    .update(encryptedBytes)
+    .update(mediaMac)
     .digest();
 
   const expectedHash = Buffer.from(audioMessage.fileEncSha256);
