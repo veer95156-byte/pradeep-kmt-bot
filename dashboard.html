@@ -480,6 +480,69 @@ select option{background:#111b21!important;color:#f3f7ed!important}
 @media(prefers-reduced-motion:reduce){body:before,body:after{animation:none!important}}
 </style>
 
+<style id="single-checkbox-timer-led">
+/* One real checkbox = one 8px LED. Match the clock dot's pulse keyframes. */
+#app label.toggle{
+  display:inline-flex!important;
+  align-items:center!important;
+  flex-direction:row!important;
+  gap:9px!important;
+}
+#app label.toggle input[type="checkbox"]{
+  -webkit-appearance:none!important;
+  appearance:none!important;
+  display:inline-block!important;
+  position:relative!important;
+  box-sizing:border-box!important;
+  width:8px!important;
+  height:8px!important;
+  min-width:8px!important;
+  min-height:8px!important;
+  max-width:8px!important;
+  max-height:8px!important;
+  flex:0 0 8px!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:50%!important;
+  background:#ff416d!important;
+  background-color:#ff416d!important;
+  color:#ff416d!important;
+  opacity:1!important;
+  transform:none!important;
+  box-shadow:0 0 10px #ff416d!important;
+  animation:pulse 1.6s infinite!important;
+  cursor:pointer!important;
+}
+#app label.toggle input[type="checkbox"]:checked{
+  background:#49e18f!important;
+  background-color:#49e18f!important;
+  color:#49e18f!important;
+  box-shadow:0 0 10px #49e18f!important;
+  animation:pulse 1.6s infinite!important;
+}
+#app label.toggle input[type="checkbox"]::before,
+#app label.toggle input[type="checkbox"]::after{
+  content:none!important;
+  display:none!important;
+}
+#app label.toggle::before,
+#app label.toggle::after{
+  content:none!important;
+  display:none!important;
+}
+#app #thankYouGroups .toggle,
+#app #photoTargetGroups .toggle{
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+}
+@media(prefers-reduced-motion:reduce){
+  #app label.toggle input[type="checkbox"]{
+    animation:pulse 1.6s infinite!important;
+  }
+}
+</style>
 </head><body>
 <section id="login" class="login-scene"><div class="login-cloud cloud-one"></div><div class="login-cloud cloud-two"></div><div class="login-card"><div class="login-logo" aria-hidden="true"><span>P</span><i>K</i></div><div class="login-heading">Welcome Back</div><div class="login-subtitle">Sign in to continue</div><div class="login-form-wrap"><div class="login-brand">PRADEEP KMT BOT · OWNER ACCESS</div><form id="form"><label class="login-input"><span>♙</span><input id="pw" type="password" placeholder="Owner Password" required autocomplete="current-password"></label><label class="remember-row"><input id="rememberMe" type="checkbox"><span class="remember-box"></span><span>Remember me <small>Keep me signed in on this device</small></span></label><button type="submit">Login <b>➜</b></button><p id="err" class="err"></p></form><p class="login-private">♙ &nbsp; Secure private owner access</p></div></div></section>
 <div id="app" class="app-shell hidden">
@@ -967,136 +1030,10 @@ button:active{animation:none}
  .toggle input[type=checkbox]:after,button:not(:disabled),.hero-chip,#status{animation:none!important}
 }
 </style>
-<style id="timer-style-toggle-indicator-dots">
-@keyframes timerStyleIndicatorPulse{
-  0%,100%{opacity:1;transform:scale(1);box-shadow:0 0 5px currentColor,0 0 10px currentColor}
-  50%{opacity:.38;transform:scale(.72);box-shadow:0 0 2px currentColor,0 0 4px currentColor}
-}
-/* The switch itself stays steady; a separate LED dot does the blinking. */
-.toggle{position:relative;gap:10px!important}
-.toggle::before{
-  content:"";
-  display:inline-block;
-  width:9px;height:9px;flex:0 0 9px;
-  border-radius:50%;
-  color:#ff526d;background:#ff526d;
-  box-shadow:0 0 8px #ff526d,0 0 15px #ff526d88;
-  animation:timerStyleIndicatorPulse 1.15s ease-in-out infinite!important;
-}
-.toggle:has(input:checked)::before{
-  color:#4ee08c;background:#4ee08c;
-  box-shadow:0 0 8px #4ee08c,0 0 15px #4ee08c99;
-}
-.toggle input[type=checkbox],
-.toggle input[type=checkbox]:after{
-  animation:none!important;
-}
-@media(prefers-reduced-motion:reduce){.toggle::before{animation:none!important}}
-</style>
 </body>
 
 
 
-<style id="force-visible-neon-led-pulse">
-@keyframes hardLedBlink{
-  0%,100%{opacity:1;filter:brightness(1.45);box-shadow:0 0 4px currentColor,0 0 10px currentColor,0 0 18px currentColor}
-  50%{opacity:.24;filter:brightness(.65);box-shadow:0 0 1px currentColor,0 0 3px currentColor}
-}
-/* Override reduced-motion blanket rule for the requested status LEDs only. */
-#app .toggle::before,
-#app .toggle input[type="checkbox"],
-#app .quick-dot,
-#app .time-live-dot,
-#app .group-dp{
-  animation:hardLedBlink .9s ease-in-out infinite!important;
-  will-change:opacity,filter,box-shadow;
-}
-#app .toggle::before,
-#app .toggle input[type="checkbox"]:not(:checked){
-  color:#ff416d!important;
-}
-#app .toggle:has(input:checked)::before,
-#app .toggle input[type="checkbox"]:checked{
-  color:#35ff91!important;
-}
-#app .toggle::before{
-  background:#ff416d!important;
-  color:#ff416d!important;
-  box-shadow:0 0 5px currentColor,0 0 13px currentColor,0 0 22px currentColor!important;
-  animation:hardLedBlink .9s ease-in-out infinite!important;
-}
-#app .toggle:has(input:checked)::before{
-  background:#35ff91!important;
-  color:#35ff91!important;
-  box-shadow:0 0 5px currentColor,0 0 13px currentColor,0 0 22px currentColor!important;
-  animation:hardLedBlink .9s ease-in-out infinite!important;
-}
-#app .toggle input[type="checkbox"]{
-  box-shadow:0 0 7px currentColor,0 0 15px currentColor!important;
-}
-#app .toggle input[type="checkbox"]:checked{
-  color:#35ff91!important;
-  background:#35ff91!important;
-  border-color:#35ff91!important;
-}
-#app .toggle input[type="checkbox"]:not(:checked){
-  color:#ff416d!important;
-}
-@media(prefers-reduced-motion:reduce){
-  #app .toggle::before,#app .toggle input[type="checkbox"],
-  #app .quick-dot,#app .time-live-dot,#app .group-dp{
-    animation:hardLedBlink .9s ease-in-out infinite!important;
-  }
-}
-</style>
-<style id="solid-core-smooth-neon-leds">
-@keyframes solidCoreNeonPulse{
-  0%,100%{box-shadow:0 0 5px currentColor,0 0 11px currentColor,0 0 20px currentColor}
-  50%{box-shadow:0 0 9px currentColor,0 0 19px currentColor,0 0 32px currentColor,0 0 42px currentColor}
-}
-/* Keep the LED centre fully filled; pulse only the surrounding neon glow. */
-#app .toggle::before{
-  width:10px!important;height:10px!important;flex:0 0 10px!important;
-  border:0!important;border-radius:50%!important;
-  background:#ff416d!important;background-color:#ff416d!important;
-  color:#ff416d!important;opacity:1!important;filter:none!important;
-  transform:none!important;
-  box-shadow:0 0 5px currentColor,0 0 11px currentColor,0 0 20px currentColor!important;
-  animation:solidCoreNeonPulse 1.45s ease-in-out infinite!important;
-}
-#app .toggle:has(input:checked)::before{
-  background:#35ff91!important;background-color:#35ff91!important;
-  color:#35ff91!important;opacity:1!important;filter:none!important;
-  box-shadow:0 0 5px currentColor,0 0 11px currentColor,0 0 20px currentColor!important;
-  animation:solidCoreNeonPulse 1.45s ease-in-out infinite!important;
-}
-@media(prefers-reduced-motion:reduce){
-  #app .toggle::before{animation:solidCoreNeonPulse 1.45s ease-in-out infinite!important}
-}
-</style>
-<style id="force-filled-red-off-led">
-/* OFF state: a genuinely filled red LED, not a hollow ring. */
-#app label.toggle:not(:has(input:checked))::before{
-  content:""!important;
-  display:inline-block!important;
-  width:10px!important;height:10px!important;min-width:10px!important;
-  border-radius:50%!important;
-  border:0!important;outline:0!important;
-  background:#ff315c!important;
-  background-image:radial-gradient(circle,#ff315c 0%,#ff315c 100%)!important;
-  -webkit-mask:none!important;mask:none!important;
-  opacity:1!important;
-  box-shadow:0 0 0 1px #ff315c,0 0 7px 2px #ff315c,0 0 16px 4px #ff315c88!important;
-  animation:solidCoreNeonPulse 1.45s ease-in-out infinite!important;
-}
-#app label.toggle:has(input:checked)::before{
-  border:0!important;outline:0!important;
-  background:#35ff91!important;
-  background-image:radial-gradient(circle,#35ff91 0%,#35ff91 100%)!important;
-  -webkit-mask:none!important;mask:none!important;
-  opacity:1!important;
-}
-</style>
 <style id="single-led-dot-final">
 @keyframes singleLedHaloPulse{
   0%,100%{box-shadow:0 0 4px currentColor,0 0 9px currentColor,0 0 15px currentColor}
@@ -1132,216 +1069,6 @@ button:active{animation:none}
 #app label.toggle input[type="checkbox"]::after{content:none!important;display:none!important}
 @media(prefers-reduced-motion:reduce){
  #app label.toggle input[type="checkbox"]{animation:singleLedHaloPulse 1.4s ease-in-out infinite!important}
-}
-</style>
-<style id="one-led-per-toggle-final">
-/* Match the dashboard clock LED: small solid dot with a smooth breathing blink. */
-@keyframes oneLedGlowOnly{
-  0%,100%{
-    opacity:1;transform:scale(1);
-    box-shadow:0 0 5px currentColor,0 0 10px currentColor;
-  }
-  50%{
-    opacity:.38;transform:scale(.72);
-    box-shadow:0 0 2px currentColor,0 0 4px currentColor;
-  }
-}
-#app label.toggle{
-  display:inline-flex!important;align-items:center!important;
-  flex-direction:row!important;gap:9px!important;
-}
-#app label.toggle::before{
-  content:""!important;display:inline-block!important;
-  width:8px!important;height:8px!important;min-width:8px!important;
-  flex:0 0 8px!important;border-radius:50%!important;
-  border:0!important;outline:0!important;
-  background:#ff315c!important;background-color:#ff315c!important;
-  color:#ff315c!important;opacity:1;
-  transform:scale(1);filter:none!important;
-  -webkit-mask:none!important;mask:none!important;
-  box-shadow:0 0 5px currentColor,0 0 10px currentColor!important;
-  animation:oneLedGlowOnly 1.6s ease-in-out infinite!important;
-}
-#app label.toggle:has(input[type="checkbox"]:checked)::before{
-  background:#35ff91!important;background-color:#35ff91!important;
-  color:#35ff91!important;
-  animation:oneLedGlowOnly 1.6s ease-in-out infinite!important;
-}
-#app label.toggle input[type="checkbox"]{
-  appearance:none!important;-webkit-appearance:none!important;
-  width:0!important;height:0!important;min-width:0!important;min-height:0!important;
-  flex:0 0 0!important;margin:0!important;padding:0!important;
-  border:0!important;background:transparent!important;box-shadow:none!important;
-  opacity:0!important;position:absolute!important;pointer-events:none!important;
-  animation:none!important;
-}
-#app label.toggle input[type="checkbox"]::before,
-#app label.toggle input[type="checkbox"]::after{
-  content:none!important;display:none!important;box-shadow:none!important;
-}
-</style>
-<style id="uniform-timer-led-final">
-/* One identical 8px LED for every dashboard toggle, matching the clock indicator. */
-@keyframes uniformTimerLedBlink{
-  0%,100%{opacity:1;transform:scale(1);box-shadow:0 0 5px currentColor,0 0 10px currentColor}
-  50%{opacity:.42;transform:scale(.78);box-shadow:0 0 2px currentColor,0 0 5px currentColor}
-}
-#app label.toggle{
-  position:relative!important;display:inline-flex!important;
-  flex-direction:row!important;align-items:center!important;
-  gap:9px!important;
-}
-#app label.toggle::before{
-  content:""!important;display:inline-block!important;
-  width:8px!important;height:8px!important;min-width:8px!important;
-  max-width:8px!important;flex:0 0 8px!important;
-  padding:0!important;margin:0!important;
-  border:0!important;outline:0!important;border-radius:50%!important;
-  background:#ff416d!important;background-color:#ff416d!important;
-  color:#ff416d!important;opacity:1;transform:scale(1);
-  box-shadow:0 0 5px currentColor,0 0 10px currentColor!important;
-  animation:uniformTimerLedBlink 1.6s ease-in-out infinite!important;
-}
-#app label.toggle:has(input[type="checkbox"]:checked)::before{
-  background:#35ff91!important;background-color:#35ff91!important;
-  color:#35ff91!important;
-}
-#app label.toggle input[type="checkbox"]{
-  position:absolute!important;left:0!important;top:50%!important;
-  width:1px!important;height:1px!important;min-width:1px!important;
-  margin:0!important;padding:0!important;opacity:0!important;
-  overflow:hidden!important;pointer-events:none!important;
-  appearance:none!important;-webkit-appearance:none!important;
-  border:0!important;background:transparent!important;box-shadow:none!important;
-  animation:none!important;
-}
-#app label.toggle input[type="checkbox"]::before,
-#app label.toggle input[type="checkbox"]::after{content:none!important;display:none!important}
-@media(prefers-reduced-motion:reduce){
-  #app label.toggle::before{animation:uniformTimerLedBlink 1.6s ease-in-out infinite!important}
-}
-</style>
-<style id="exact-clock-pulse-toggle-led">
-/* Use the exact same pulse animation as .time-live-dot: brightness breathes, dot stays filled. */
-#app label.toggle{
-  display:inline-flex!important;align-items:center!important;
-  flex-direction:row!important;gap:9px!important;
-}
-#app label.toggle::before{
-  content:""!important;display:inline-block!important;
-  width:8px!important;height:8px!important;min-width:8px!important;
-  max-width:8px!important;flex:0 0 8px!important;
-  border:0!important;outline:0!important;border-radius:50%!important;
-  background:#ff416d!important;color:#ff416d!important;
-  opacity:1;transform:scale(1);
-  box-shadow:0 0 10px currentColor!important;
-  animation:pulse 1.6s infinite!important;
-}
-#app label.toggle:has(input[type="checkbox"]:checked)::before{
-  background:#35ff91!important;color:#35ff91!important;
-  box-shadow:0 0 10px currentColor!important;
-  animation:pulse 1.6s infinite!important;
-}
-</style>
-<style id="fixed-size-neon-halo-breathing-led">
-/* Fixed 8px solid LED core; animate only the neon halo, never the dot size. */
-@keyframes fixedLedNeonBreath{
-  0%,100%{
-    box-shadow:0 0 3px 1px currentColor,0 0 7px 2px currentColor,0 0 12px 3px currentColor;
-    filter:brightness(1);
-  }
-  50%{
-    box-shadow:0 0 6px 2px currentColor,0 0 14px 4px currentColor,0 0 23px 6px currentColor;
-    filter:brightness(1.35);
-  }
-}
-#app label.toggle{
-  display:inline-flex!important;align-items:center!important;
-  flex-direction:row!important;gap:9px!important;
-}
-#app label.toggle::before{
-  content:""!important;display:inline-block!important;
-  box-sizing:border-box!important;
-  width:8px!important;height:8px!important;
-  min-width:8px!important;max-width:8px!important;
-  min-height:8px!important;max-height:8px!important;
-  flex:0 0 8px!important;
-  padding:0!important;margin:0!important;
-  border:0!important;outline:0!important;border-radius:50%!important;
-  background:#ff416d!important;background-color:#ff416d!important;
-  color:#ff416d!important;opacity:1!important;transform:none!important;
-  animation:fixedLedNeonBreath 1.6s ease-in-out infinite!important;
-}
-#app label.toggle:has(input[type="checkbox"]:checked)::before{
-  background:#35ff91!important;background-color:#35ff91!important;
-  color:#35ff91!important;
-  animation:fixedLedNeonBreath 1.6s ease-in-out infinite!important;
-}
-@media(prefers-reduced-motion:reduce){
-  #app label.toggle::before{animation:fixedLedNeonBreath 1.6s ease-in-out infinite!important}
-}
-</style>
-
-<style id="dashboard-toggle-led-clean-fix">
-/* One 8px filled LED per real checkbox label. Match the clock's pulse exactly. */
-#app .toggle{
-  display:inline-flex!important;
-  flex-direction:row!important;
-  align-items:center!important;
-  justify-content:flex-start!important;
-  gap:9px!important;
-  position:relative!important;
-  cursor:pointer!important;
-}
-#app .toggle::before{
-  content:""!important;
-  display:inline-block!important;
-  box-sizing:border-box!important;
-  width:8px!important;
-  height:8px!important;
-  min-width:8px!important;
-  min-height:8px!important;
-  max-width:8px!important;
-  max-height:8px!important;
-  flex:0 0 8px!important;
-  margin:0!important;
-  padding:0!important;
-  border:0!important;
-  border-radius:50%!important;
-  background:#ff416d!important;
-  color:#ff416d!important;
-  opacity:1!important;
-  box-shadow:0 0 10px currentColor!important;
-  animation:pulse 1.6s infinite!important;
-}
-#app .toggle:has(input[type="checkbox"]:checked)::before{
-  background:#49e18f!important;
-  color:#49e18f!important;
-  box-shadow:0 0 10px currentColor!important;
-  animation:pulse 1.6s infinite!important;
-}
-/* Keep the checkbox functional and label-clickable; show only its single LED. */
-#app .toggle input[type="checkbox"]{
-  position:absolute!important;
-  width:1px!important;
-  height:1px!important;
-  min-width:1px!important;
-  min-height:1px!important;
-  margin:0!important;
-  padding:0!important;
-  opacity:0!important;
-  pointer-events:none!important;
-}
-#app .toggle input[type="checkbox"]::before,
-#app .toggle input[type="checkbox"]::after{
-  content:none!important;
-  display:none!important;
-}
-/* Keep group cards in their existing grid while aligning each LED beside its name. */
-#app #thankYouGroups .toggle,
-#app #photoTargetGroups .toggle{
-  flex-direction:row!important;
-  justify-content:flex-start!important;
 }
 </style>
 </html>
