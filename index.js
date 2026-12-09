@@ -1488,7 +1488,7 @@ async function startBot(phone) {
     // WhatsApp/paste pipelines may add invisible Unicode marks around marker lines.
     const normalizedInput = rawInput.replace(/[\\u200B-\\u200D\\uFEFF]/g, "").normalize("NFC");
     const rawLines = normalizedInput.replace(/\\r/g, "").split("\\n");
-    const markerMode = rawLines.some(line => /^\\s*\\[SHAYARI_START\\]\\s*$/i.test(line));
+    const markerMode = rawLines.some(line => /^\s*\[SHAYARI_START\]\s*$/i.test(line));
     let entries = [];
     let headingNumbers = [];
     if (markerMode) {
@@ -1497,7 +1497,7 @@ async function startBot(phone) {
       let currentId = null;
       const markerIds = [];
       const finishMarkerEntry = () => {
-        const body = current.join("\\n").trim();
+        const body = current.join("\n").trim();
         if (body) {
           entries.push(body);
           if (currentId !== null && currentId > 0) markerIds.push(currentId);
@@ -1506,19 +1506,19 @@ async function startBot(phone) {
         currentId = null;
       };
       for (const line of rawLines) {
-        if (/^\\s*\\[SHAYARI_START\\]\\s*$/i.test(line)) {
+        if (/^\s*\[SHAYARI_START\]\s*$/i.test(line)) {
           // Recover the preceding block if its END marker was lost.
           if (inside) finishMarkerEntry();
           inside = true;
           continue;
         }
         if (!inside) continue;
-        const idMatch = line.match(/^\\s*\\[SHAYARI_ID:\\s*([0-9०-९]{1,3})\\]\\s*$/i);
+        const idMatch = line.match(/^\s*\[SHAYARI_ID:\s*([0-9०-९]{1,3})\]\s*$/i);
         if (idMatch) {
           currentId = Number(normalizeShayariDigits(idMatch[1]));
           continue;
         }
-        if (/^\\s*\\[SHAYARI_END\\]\\s*$/i.test(line)) {
+        if (/^\s*\[SHAYARI_END\]\s*$/i.test(line)) {
           finishMarkerEntry();
           inside = false;
           continue;
