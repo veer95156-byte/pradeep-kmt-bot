@@ -106,18 +106,17 @@ class LinuxRuntime(private val context: Context) {
                         entry.isDirectory -> out.mkdirs()
                         entry.isSymbolicLink -> {
                             out.parentFile?.mkdirs()
-                            // Tar archives commonly store absolute Linux links (for example /usr/bin/perl).
-                            // Rebase those links inside the private rootfs instead of the Android host filesystem.
+                            // Keep relative Linux links exactly as archived. Absolute links must be
+                            // rebased relative to the private rootfs so chroot resolves them internally.
                             Files.deleteIfExists(out.toPath())
                             val rawTarget = java.nio.file.Paths.get(entry.linkName)
-                            val targetInRoot = if (rawTarget.isAbsolute) {
-                                staging.toPath().resolve(rawTarget.toString().removePrefix("/")).normalize()
+                            val linkTarget = if (rawTarget.isAbsolute) {
+                                val targetInsideRoot = staging.toPath().resolve(rawTarget.toString().removePrefix("/"))
+                                out.parentFile.toPath().relativize(targetInsideRoot)
                             } else {
-                                out.parentFile.toPath().resolve(rawTarget).normalize()
+                                rawTarget
                             }
-                            if (!targetInRoot.startsWith(rootPath)) error("Unsafe symbolic link in runtime archive")
-                            val relativeTarget = out.parentFile.toPath().relativize(targetInRoot)
-                            Files.createSymbolicLink(out.toPath(), relativeTarget)
+                            Files.createSymbolicLink(out.toPath(), linkTarget)
                         }
                         entry.isLink -> {
                             out.parentFile?.mkdirs()
