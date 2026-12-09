@@ -100,8 +100,12 @@ class LinuxRuntime(private val context: Context) {
                     val entry = tar.nextTarEntry ?: break
                     val relative = if (xz) entry.name.substringAfter('/', "") else entry.name
                     if (relative.isBlank()) continue
-                    val out = File(staging, relative).canonicalFile
-                    if (!out.toPath().startsWith(rootPath)) error("Unsafe path in runtime archive")
+                    // Do NOT call canonicalFile here: it follows already-extracted symlinks.
+                    // That collapses entries such as usr/bin/perl5.38.2 onto their target and
+                    // causes later archive entries to collide with the link target.
+                    val outPath = staging.toPath().resolve(relative).normalize().toAbsolutePath()
+                    if (!outPath.startsWith(rootPath)) error("Unsafe path in runtime archive")
+                    val out = outPath.toFile()
                     when {
                         entry.isDirectory -> out.mkdirs()
                         entry.isSymbolicLink -> {
@@ -120,9 +124,10 @@ class LinuxRuntime(private val context: Context) {
                         }
                         entry.isLink -> {
                             out.parentFile?.mkdirs()
-                            val target = File(staging, entry.linkName).canonicalFile
-                            if (!target.toPath().startsWith(rootPath)) error("Unsafe hard link")
-                            if (target.exists()) Files.createLink(out.toPath(), target.toPath())
+                            val targetPath = staging.toPath().resolve(entry.linkName).normalize().toAbsolutePath()
+                            if (!targetPath.startsWith(rootPath)) error("Unsafe hard link")
+                            Files.deleteIfExists(out.toPath())
+                            if (Files.exists(targetPath)) Files.createLink(out.toPath(), targetPath)
                         }
                         entry.isFile -> {
                             out.parentFile?.mkdirs()
