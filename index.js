@@ -1532,35 +1532,35 @@ async function startBot(phone) {
     const rawInput=saveMatch?saveMatch[2]:text;
     // A heading starts a new entry; its title/number/emoji are never saved.
     // Separator rules are delimiters only and are always removed from captions.
-    const headingMatch = line => line.trim().match(/^\\s*(?:\\*{1,2}\\s*)?SHAYARI\\s*#?\\s*(\\d{1,3})(?=\\s|[^\\p{L}\\p{N}]|$).*$/iu);
-    const genericNumberedHeading = line => /^\\s*(?:\\*{1,2}\\s*)?\\d{1,3}(?:[.)\\-:]|\\s).*$/u.test(line.trim());
-    const rawLines = rawInput.split(/\\r?\\n/);
+    const headingMatch = line => line.trim().match(/^\s*(?:\*{1,2}\s*)?SHAYARI\s*#?\s*(\d{1,3})(?=\s|[^\p{L}\p{N}]|$).*$/iu);
+    const genericNumberedHeading = line => /^\s*(?:\*{1,2}\s*)?\d{1,3}(?:[.)\-:]|\s).*$/u.test(line.trim());
+    const rawLines = rawInput.split(/\r?\n/);
     const hasShayariBlocks = rawLines.some(line => headingMatch(line));
     const numberedShayari = rawLines.some(genericNumberedHeading);
     if(saveMatch||hasShayariBlocks||numberedShayari){
       const kind=saveMatch?saveMatch[1].toLowerCase():"shayari";
       const raw=rawInput;
-      const headings = rawLines.map((line,index)=>({line,index,match:headingMatch(line)})).filter(item=>item.match);
+      const headings = rawLines.filter(line => headingMatch(line));
       const useExplicitHeadings = headings.length > 0;
       const blocks = [];
       let current = [];
       let started = !!saveMatch;
-      for (const line of raw.split(/\\r?\\n/)) {
+      for (const line of raw.split(/\r?\n/)) {
         const isHeading = useExplicitHeadings ? !!headingMatch(line) : genericNumberedHeading(line);
         if (isHeading) {
-          if (started && current.some(part => part.trim())) blocks.push(current.join("\\n"));
+          if (started && current.some(part => part.trim())) blocks.push(current.join("\n"));
           current = [];
           started = true;
           continue;
         }
         if (!started) continue;
-        if (/^\\s*[━─═_]{3,}\\s*$/.test(line)) continue;
+        if (/^\s*[━─═_]{3,}\s*$/.test(line)) continue;
         current.push(line);
       }
-      if (current.some(part => part.trim())) blocks.push(current.join("\\n"));
-      let entries = blocks.map(block => block.split(/\\r?\\n/)
-        .map(line=>line.trim().replace(/^\\*+\\s*/,"").replace(/\\s*\\*+\\s*$/,""))
-        .filter(Boolean).join("\\n").trim()).filter(Boolean);
+      if (current.some(part => part.trim())) blocks.push(current.join("\n"));
+      let entries = blocks.map(block => block.split(/\r?\n/)
+        .map(line=>line.trim().replace(/^\*+\s*/,"").replace(/\s*\*+\s*$/,""))
+        .filter(Boolean).join("\n").trim()).filter(Boolean);
       if(!entries.length){
         await sock.sendMessage(notifyJid,{text:"शायरी/जोक्स सेव करने के लिए SHAYARI 01 🌙 जैसे हेडिंग लगाएँ या हर रचना के बीच अलग लाइन में --- लगाएँ।"});
         return true;
@@ -1589,7 +1589,8 @@ async function startBot(phone) {
       for (const entry of entries) {
         const key = normalizeEntry(entry);
         if (!key || knownEntries.has(key)) continue;
-        const cleanEntry = kind==="shayari" ? entry.replace(/[\\p{Extended_Pictographic}\\uFE0F\\u200D]/gu, " ").replace(/[ \\t]+/g, " ").trim() : entry;\n        list.push(kind==="shayari" ? addContextualShayariEmojis(cleanEntry) : entry);
+        const cleanEntry = kind==="shayari" ? entry.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, " ").replace(/[ \t]+/g, " ").trim() : entry;
+        list.push(kind==="shayari" ? addContextualShayariEmojis(cleanEntry) : entry);
         knownEntries.add(key);
         addedCount++;
       }
