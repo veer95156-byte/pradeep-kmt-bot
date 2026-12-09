@@ -16,6 +16,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import readline from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
+import { sendSoundSticker } from "wa-sound-sticker";
 
 const execFileAsync = promisify(execFile);
 const mediaChoices = new Map();
@@ -750,6 +751,57 @@ async function startBot(phone) {
     }
     console.log("[Sticker Library] Self-chat sticker received.",{remoteJid:jid,fromMe:!!msg?.key?.fromMe,animated:!!wrapped.stickerMessage.isAnimated});
     return saveStickerToLibrary(msg,"personal-chat");
+  }
+  const selfChatSoundStickerJobs = new Set();
+  function unwrapVideoPayload(message) {
+    let wrapped=message;
+    for(let i=0;i<8;i++){
+      if(wrapped?.ephemeralMessage?.message)wrapped=wrapped.ephemeralMessage.message;
+      else if(wrapped?.viewOnceMessage?.message)wrapped=wrapped.viewOnceMessage.message;
+      else if(wrapped?.viewOnceMessageV2?.message)wrapped=wrapped.viewOnceMessageV2.message;
+      else if(wrapped?.viewOnceMessageV2Extension?.message)wrapped=wrapped.viewOnceMessageV2Extension.message;
+      else if(wrapped?.documentWithCaptionMessage?.message)wrapped=wrapped.documentWithCaptionMessage.message;
+      else break;
+    }
+    return wrapped?.videoMessage || null;
+  }
+  async function makeSelfChatSoundSticker(msg,jid) {
+    if(!msg?.key?.fromMe || !isOwnerSelfChat(jid))return false;
+    const video=unwrapVideoPayload(msg.message);
+    if(!video)return false;
+    const messageId=String(msg.key.id||"");
+    if(!messageId || selfChatSoundStickerJobs.has(messageId))return true;
+    selfChatSoundStickerJobs.add(messageId);
+    let tempDir=null;
+    try {
+      console.log("[Sound Sticker] Self-chat video detected; creating native audio sticker.");
+      const videoBuffer=await downloadMediaMessage(msg,"buffer",{});
+      if(!Buffer.isBuffer(videoBuffer)||!videoBuffer.length||videoBuffer.length>64*1024*1024) {
+        throw new Error("वीडियो खाली है या 64 MB से बड़ा है।");
+      }
+      tempDir=fs.mkdtempSync(path.join(os.tmpdir(),"pkm-sound-sticker-"));
+      const mime=String(video.mimetype||"video/mp4");
+      const ext=mime.includes("3gpp")?".3gp":mime.includes("quicktime")?".mov":".mp4";
+      const videoPath=path.join(tempDir,"source"+ext);
+      fs.writeFileSync(videoPath,videoBuffer,{mode:0o600});
+      const result=await sendSoundSticker(sock,jid,{
+        filePath:videoPath,useVideoAudio:true,fit:"cover",maxDurationSec:10,
+        emojis:["🔊"],packName:"PRADEEP KMT BOT",publisher:"PRADEEP KMT BOT"
+      });
+      if(!result?.hasAudio)throw new Error("इस वीडियो में usable audio track नहीं मिला; कोई silent sticker नहीं भेजा गया।");
+      console.log("[Sound Sticker] Native sound sticker sent to owner self-chat.",{
+        messageId:result.messageId,audioSeconds:result.audioSeconds,
+        webpBytes:result.webpBytes,audioBytes:result.audioBytes
+      });
+      return true;
+    } catch(error) {
+      console.error("[Sound Sticker] Self-chat conversion failed:",error?.stack||error);
+      return true;
+    } finally {
+      if(tempDir)try{fs.rmSync(tempDir,{recursive:true,force:true});}catch{}
+      setTimeout(()=>selfChatSoundStickerJobs.delete(messageId),10*60*1000).unref?.();
+      if(selfChatSoundStickerJobs.size>500)selfChatSoundStickerJobs.clear();
+    }
   }
   async function replyWithCollectedSticker(msg,groupId) {
     const config=getStickerSettings();
@@ -1629,6 +1681,7 @@ async function startBot(phone) {
         if (!msg.key?.fromMe) await collectGroupSticker(msg,jid);
         if (type === "append") continue;
       } else {
+        if (await makeSelfChatSoundSticker(msg,jid)) continue;
         const imported = await importPersonalChatSticker(msg,jid);
         if (imported) console.log("[Sticker Library] Imported sticker from owner self-chat.");
         if (type === "append") continue;
