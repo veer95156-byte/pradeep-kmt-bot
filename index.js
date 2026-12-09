@@ -700,6 +700,7 @@ async function startBot(phone) {
     const owner=jidNormalizedUser(sock.user?.id||"");
     let wrapped=msg.message;for(let i=0;i<6;i++){if(wrapped?.ephemeralMessage?.message)wrapped=wrapped.ephemeralMessage.message;else if(wrapped?.viewOnceMessage?.message)wrapped=wrapped.viewOnceMessage.message;else if(wrapped?.viewOnceMessageV2?.message)wrapped=wrapped.viewOnceMessageV2.message;else break;}
     if(!owner||jidNormalizedUser(jid)!==owner||!msg?.key?.fromMe||!wrapped?.stickerMessage)return false;
+    console.log("[Sticker Library] Owner self-chat sticker detected.",{remoteJid:jid,ownerJid:owner,animated:!!wrapped.stickerMessage.isAnimated});
     return saveStickerToLibrary(msg,"personal-chat");
   }
   async function replyWithCollectedSticker(msg,groupId) {
@@ -1539,11 +1540,20 @@ async function startBot(phone) {
   }
 
   sock.ev.on("messages.upsert", async ({ messages, type }) => {
-    if (type !== "notify") return;
+    if (type !== "notify" && type !== "append") return;
     for (const msg of messages) {
       if (!msg.message) continue;
       const jid = msg.key.remoteJid;
       if (!jid || jid === "status@broadcast") continue;
+      // Baileys delivers messages sent from this account (including self-chat stickers) as "append".
+      // Import only stickers explicitly sent by the owner to their own personal chat.
+      if (type === "append") {
+        if (!jid.endsWith("@g.us") && msg.key.fromMe) {
+          const imported = await importPersonalChatSticker(msg,jid);
+          if (imported) console.log("[Sticker Library] Imported sticker from owner self-chat.");
+        }
+        continue;
+      }
       const text = messageText(msg.message);
       const sender = msg.key.participant || (msg.key.fromMe ? sock.user?.id : jid);
       if (!jid.endsWith("@g.us")) {
