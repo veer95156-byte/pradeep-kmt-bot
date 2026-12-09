@@ -967,6 +967,32 @@ button:active{animation:none}
  .toggle input[type=checkbox]:after,button:not(:disabled),.hero-chip,#status{animation:none!important}
 }
 </style>
+<style id="timer-style-toggle-indicator-dots">
+@keyframes timerStyleIndicatorPulse{
+  0%,100%{opacity:1;transform:scale(1);box-shadow:0 0 5px currentColor,0 0 10px currentColor}
+  50%{opacity:.38;transform:scale(.72);box-shadow:0 0 2px currentColor,0 0 4px currentColor}
+}
+/* The switch itself stays steady; a separate LED dot does the blinking. */
+.toggle{position:relative;gap:10px!important}
+.toggle::before{
+  content:"";
+  display:inline-block;
+  width:9px;height:9px;flex:0 0 9px;
+  border-radius:50%;
+  color:#ff526d;background:#ff526d;
+  box-shadow:0 0 8px #ff526d,0 0 15px #ff526d88;
+  animation:timerStyleIndicatorPulse 1.15s ease-in-out infinite!important;
+}
+.toggle:has(input:checked)::before{
+  color:#4ee08c;background:#4ee08c;
+  box-shadow:0 0 8px #4ee08c,0 0 15px #4ee08c99;
+}
+.toggle input[type=checkbox],
+.toggle input[type=checkbox]:after{
+  animation:none!important;
+}
+@media(prefers-reduced-motion:reduce){.toggle::before{animation:none!important}}
+</style>
 </body>
 
 
