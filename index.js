@@ -673,7 +673,8 @@ async function startBot(phone) {
   }
   async function saveStickerToLibrary(msg,source) {
     try {
-      const media=msg.message?.stickerMessage;
+      let wrapped=msg.message;for(let i=0;i<6;i++){if(wrapped?.ephemeralMessage?.message)wrapped=wrapped.ephemeralMessage.message;else if(wrapped?.viewOnceMessage?.message)wrapped=wrapped.viewOnceMessage.message;else if(wrapped?.viewOnceMessageV2?.message)wrapped=wrapped.viewOnceMessageV2.message;else break;}
+      const media=wrapped?.stickerMessage;
       if(!media)return false;
       const buffer=await downloadMediaMessage(msg,"buffer",{});
       if(!Buffer.isBuffer(buffer)||!buffer.length||buffer.length>2*1024*1024)return false;
@@ -692,12 +693,13 @@ async function startBot(phone) {
   }
   async function collectGroupSticker(msg,groupId) {
     const config=getStickerSettings();
-    if(msg?.key?.fromMe||!config.collectionGroupIds.includes(groupId)||!msg.message?.stickerMessage)return false;
+    if(msg?.key?.fromMe||!config.collectionGroupIds.includes(groupId))return false;
     return saveStickerToLibrary(msg,"group");
   }
   async function importPersonalChatSticker(msg,jid) {
     const owner=jidNormalizedUser(sock.user?.id||"");
-    if(!owner||jidNormalizedUser(jid)!==owner||!msg?.key?.fromMe||!msg.message?.stickerMessage)return false;
+    let wrapped=msg.message;for(let i=0;i<6;i++){if(wrapped?.ephemeralMessage?.message)wrapped=wrapped.ephemeralMessage.message;else if(wrapped?.viewOnceMessage?.message)wrapped=wrapped.viewOnceMessage.message;else if(wrapped?.viewOnceMessageV2?.message)wrapped=wrapped.viewOnceMessageV2.message;else break;}
+    if(!owner||jidNormalizedUser(jid)!==owner||!msg?.key?.fromMe||!wrapped?.stickerMessage)return false;
     return saveStickerToLibrary(msg,"personal-chat");
   }
   async function replyWithCollectedSticker(msg,groupId) {
@@ -1563,6 +1565,8 @@ async function startBot(phone) {
           saveSettings();
         }
         await handleThankYouMention(msg,jid,sender);
+        await collectGroupSticker(msg,jid);
+        await replyWithCollectedSticker(msg,jid);
         await replyToPhotoShayari(msg,jid);
         const metadata = await sock.groupMetadata(jid);
         const normalizedSender = sender ? jidNormalizedUser(sender) : "";
