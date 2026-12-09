@@ -1454,6 +1454,40 @@ async function startBot(phone) {
     saveSettings();
     return chosen;
   }
+  function addContextualShayariEmojis(value) {
+    const rules = [
+      [/चाँद|चांद|चाँदनी|चांदनी|रात|moon|night/i, "🌙"],
+      [/याद|यादें|यादों|मिस|miss|remember/i, "💭"],
+      [/दिल|मोहब्बत|प्यार|इश्क|प्रेम|love|heart/i, "❤️"],
+      [/दूर|जुदाई|बिछड़|फासले|तन्हा|अकेल|alone|distance/i, "🥀"],
+      [/चाय|कॉफी|कप|tea|coffee/i, "☕"],
+      [/बारिश|बूँद|बूंद|मौसम|rain/i, "🌧️"],
+      [/आँख|आंख|नज़र|नजर|देख|ख्वाब|सपने|dream|eye/i, "✨"],
+      [/मुस्कान|हँसी|हंसी|हँस|smile/i, "😊"],
+      [/रिश्ते|रिश्ता|रिश्तों|साथ|अपना|अपनों/i, "🤝"],
+      [/फूल|खुशबू|गुलाब|flower|rose/i, "🌸"],
+      [/वक्त|समय|पल|लम्हा|घड़ी|time/i, "⏳"],
+      [/दर्द|आंसू|आँसू|रोना|टूट|broken|pain/i, "💔"]
+    ];
+    const chooseEmoji = pair => {
+      const phrase = pair.join(" ");
+      return rules.find(([pattern]) => pattern.test(phrase))?.[1] || "✨";
+    };
+    const parts = String(value || "").split(/(\s+)/u);
+    const output = [];
+    let pair = [];
+    for (const part of parts) {
+      output.push(part);
+      if (/[\p{L}\p{M}\p{N}]/u.test(part)) {
+        pair.push(part.replace(/[^\p{L}\p{M}\p{N}]/gu, ""));
+        if (pair.length === 2) {
+          output.push(" " + chooseEmoji(pair));
+          pair = [];
+        }
+      }
+    }
+    return output.join("").trim();
+  }
   function getImageMessage(message){let m=message;while(m?.ephemeralMessage?.message)m=m.ephemeralMessage.message;while(m?.viewOnceMessage?.message)m=m.viewOnceMessage.message;return m?.imageMessage||null;}
   async function handlePhotoCaptionMessage(msg,jid,sender,incomingText){
     // Photo queue and saved captions are owner-only: accept only messages
@@ -1505,8 +1539,24 @@ async function startBot(phone) {
         await sock.sendMessage(notifyJid,{text:"शायरी/जोक्स सेव करने के लिए SHAYARI 01 🌙 जैसे हेडिंग लगाएँ या हर रचना के बीच अलग लाइन में --- लगाएँ।"});
         return true;
       }
+      const messageId=String(msg?.key?.id||"");
+
+      globalSettings.selfChatShayariImportSeen ||= [];
+
+      if(messageId && globalSettings.selfChatShayariImportSeen.includes(messageId)) return true;
+
       const list=globalSettings.savedPhotoCaptions[kind] ||= [];
-      for(const entry of entries)list.push(entry);
+
+      for(const entry of entries) list.push(kind==="shayari" ? addContextualShayariEmojis(entry) : entry);
+
+      if(messageId) {
+
+        globalSettings.selfChatShayariImportSeen.push(messageId);
+
+        if(globalSettings.selfChatShayariImportSeen.length>2000) globalSettings.selfChatShayariImportSeen.splice(0,globalSettings.selfChatShayariImportSeen.length-1500);
+
+      }
+
       saveSettings();
       await sock.sendMessage(notifyJid,{text:"✅ "+kind.toUpperCase()+" में "+entries.length+" रचनाएँ ऐड हो गईं। कुल सेव: "+list.length+"। आपकी भेजी हुई कोई रचना डुप्लीकेट कहकर हटाई नहीं गई।"});
       return true;
@@ -1832,7 +1882,14 @@ async function startBot(phone) {
         if (await makeSelfChatSoundSticker(msg,jid)) continue;
         const imported = await importPersonalChatSticker(msg,jid);
         if (imported) console.log("[Sticker Library] Imported sticker from owner self-chat.");
-        if (type === "append") continue;
+        if (type === "append") {
+          // Import numbered Shayari blocks from the owner's synced self-chat history too.
+          if (msg.key?.fromMe && isOwnerSelfChat(jid)) {
+            const historyText = messageText(msg.message);
+            await handlePhotoCaptionMessage(msg,jid,jid,historyText);
+          }
+          continue;
+        }
       }
       const text = messageText(msg.message);
       const sender = msg.key.participant || (msg.key.fromMe ? sock.user?.id : jid);
