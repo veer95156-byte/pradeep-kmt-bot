@@ -1456,25 +1456,28 @@ async function startBot(phone) {
   }
   function addContextualShayariEmojis(value) {
     const rules = [
-      [/चाँद|चांद|चाँदनी|चांदनी|तारे|सितारे|रात|moon|night|star/i, ["🌙","⭐","🌌","🪐","✨"]],
+      [/चाँद|चांद|चाँदनी|चांदनी|तारे|सितारे|रात|moon|night|star/i, ["🌙","⭐","🌌","🪐"]],
       [/याद|यादें|यादों|ख्याल|खयाल|सोच|मिस|miss|remember/i, ["💭","🕰️","📖","🍂","🥀"]],
       [/दिल|मोहब्बत|प्यार|इश्क|प्रेम|धड़कन|love|heart/i, ["❤️","💗","💞","💘","🫀"]],
-      [/दूर|जुदाई|बिछड़|फासले|तन्हा|अकेल|खामोश|alone|distance/i, ["🥀","🖤","🌫️","🍁","🕊️"]],
+      [/दूर|जुदाई|बिछड़|फासले|तन्हा|अकेल|खामोश|alone|distance/i, ["🖤","🌫️","🍁","🕊️"]],
       [/चाय|कॉफी|कप|शाम|सुबह|tea|coffee/i, ["☕","🍵","🥐","🌅","🫖"]],
       [/बारिश|बूँद|बूंद|मौसम|बादल|हवा|rain|cloud/i, ["🌧️","🌦️","☔","🌈","💧"]],
       [/आँख|आंख|नज़र|नजर|देख|ख्वाब|सपने|dream|eye/i, ["👀","🌠","🪞","💫","🔭"]],
       [/मुस्कान|हँसी|हंसी|हँस|खुशी|खुश|smile|laugh/i, ["😊","🌸","😄","🌼","🥰"]],
       [/रिश्ते|रिश्ता|रिश्तों|साथ|अपना|अपनों|दोस्ती|यार|friend/i, ["🫶","🤝","🧸","💐","💛"]],
       [/फूल|खुशबू|गुलाब|बाग|कलियाँ|flower|rose/i, ["🌹","🌷","🌺","🌻","🪷"]],
-      [/वक्त|समय|पल|लम्हा|घड़ी|दिन|time/i, ["⏳","⌛","🕰️","📆","🌤️"]],
-      [/दर्द|आंसू|आँसू|रोना|टूट|broken|pain/i, ["💔","❤️‍🩹","🥺","🌧️","🩶"]],
+      [/वक्त|समय|पल|लम्हा|घड़ी|दिन|time/i, ["⏳","⌛","📆","🌤️"]],
+      [/दर्द|आंसू|आँसू|रोना|टूट|broken|pain/i, ["💔","❤️‍🩹","🥺","🩶"]],
       [/सफर|रास्ता|राह|मंजिल|मोड़|चलना|रास्ते|journey|road/i, ["🚶","🛤️","🧭","🚲","🌄"]],
       [/सपना|मेहनत|कामयाबी|जीत|हौसला|मंजिल|success/i, ["🔥","💪","🏆","🚀","🌟"]],
-      [/माँ|मां|घर|बचपन|गाँव|गांव|परिवार|mother|home/i, ["🏡","🌻","🪁","🧡","👨‍👩‍👧"]],
+      [/माँ|मां|घर|बचपन|गाँव|गांव|परिवार|mother|home/i, ["🏡","🪁","🧡","👨‍👩‍👧"]],
       [/फोन|मैसेज|संदेश|चैट|नोटिफिकेशन|message|phone/i, ["📩","📱","💌","🔔","💬"]]
     ];
-    const fallback = ["🍃","🦋","🌼","🤍","🎶","🌻","💫","🕊️","🍂","🌺","🌈","🪶","🪻","🪴","🌿","🧿","🪄","☀️","🪷","🪻","🪺","🧩","🎐","🪄","🪸","🪼","🌱","🌾","🍀","🪻","🎀","🪭","🧡","💛","💜","🩵","🩷","🩶","🤎","💙","💚","🧵","🪡","🪞","🪁","🧸","🪇","🎨","🧭","🪄"];
-    const parts = String(value || "").match(/[\p{L}\p{M}\p{N}]+|[^\p{L}\p{M}\p{N}]+/gu) || [];
+    // Remove every pre-existing emoji first. This prevents source emojis and
+    // emojis from older formatting passes from leaking into the new result.
+    const plain = String(value || "").replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, " ");
+    const fallback = ["🍃","🦋","🎶","🪶","🪻","🪴","🌿","🧿","☀️","🪺","🧩","🎐","🪸","🪼","🌱","🌾","🍀","🎀","🪭","💜","🩵","🩷","🤎","💙","💚","🧵","🪡","🪇","🎨","🪞","🪁","🧸","🌻","🌺","🌈","🕊️","🧡","💛","🪷","🌼","🤍"];
+    const parts = plain.match(/[\p{L}\p{M}\p{N}]+|[^\p{L}\p{M}\p{N}]+/gu) || [];
     const output = [];
     let pair = [];
     const usedEmojis = new Set();
@@ -1482,13 +1485,12 @@ async function startBot(phone) {
     const chooseEmoji = currentPair => {
       const phrase = currentPair.join(" ");
       const matched = rules.find(([pattern]) => pattern.test(phrase));
-      const choices = matched ? matched[1] : [];
+      const pool = [...(matched ? matched[1] : []), ...fallback];
+      const available = pool.filter((emoji, index) => !usedEmojis.has(emoji) && pool.indexOf(emoji) === index);
+      if (!available.length) return "";
       let hash = 0;
       for (const ch of phrase) hash = (hash * 31 + ch.codePointAt(0)) >>> 0;
-      const pool = [...choices, ...fallback].filter((emoji, index, all) => all.indexOf(emoji) === index);
-      const available = pool.filter(emoji => !usedEmojis.has(emoji));
-      if (!available.length) return "";
-      const emoji = available[(hash + wordIndex) % available.length];
+      const emoji = available[hash % available.length];
       usedEmojis.add(emoji);
       return emoji;
     };
@@ -1508,7 +1510,7 @@ async function startBot(phone) {
       const emoji = chooseEmoji(pair);
       if (emoji) output.push(" " + emoji);
     }
-    return output.join("").trim();
+    return output.join("").replace(/\s+([,।.!?])/g, "$1").replace(/ {2,}/g, " ").trim();
   }
   function getImageMessage(message){let m=message;while(m?.ephemeralMessage?.message)m=m.ephemeralMessage.message;while(m?.viewOnceMessage?.message)m=m.viewOnceMessage.message;return m?.imageMessage||null;}
   async function handlePhotoCaptionMessage(msg,jid,sender,incomingText){
