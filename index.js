@@ -680,7 +680,7 @@ async function startBot(phone) {
       if(!Buffer.isBuffer(buffer)||!buffer.length||buffer.length>2*1024*1024)return false;
       const hash=crypto.createHash("sha256").update(buffer).digest("hex");
       settings.__global ||= {};const library=settings.__global.stickerLibrary ||= [];
-      if(library.some(item=>item.hash===hash))return false;
+      if(library.some(item=>item.hash===hash)){console.log("[Sticker Library] Duplicate sticker skipped.",{source});return false;}
       if(library.length>=300){console.warn("[Sticker Library] 300 sticker limit reached.");return false;}
       fs.mkdirSync("./sticker_library",{recursive:true});
       const id=crypto.randomUUID(),file=id+".webp";
@@ -704,7 +704,14 @@ async function startBot(phone) {
   }
   async function collectGroupSticker(msg,groupId) {
     const config=getStickerSettings();
-    if(msg?.key?.fromMe||!config.collectionGroupIds.includes(groupId))return false;
+    if(msg?.key?.fromMe)return false;
+    const wrapped=unwrapStickerPayload(msg?.message);
+    if(!wrapped?.stickerMessage)return false;
+    if(!config.collectionGroupIds.includes(groupId)){
+      console.log("[Sticker Library] Group sticker ignored: collection is not enabled for this group.",{groupId});
+      return false;
+    }
+    console.log("[Sticker Library] Group sticker detected.",{groupId,animated:!!wrapped.stickerMessage.isAnimated});
     return saveStickerToLibrary(msg,"group");
   }
   function unwrapStickerPayload(message) {
@@ -731,8 +738,12 @@ async function startBot(phone) {
   }
   async function importPersonalChatSticker(msg,jid) {
     const wrapped=unwrapStickerPayload(msg?.message);
-    if(!isOwnerSelfChat(jid)||!wrapped?.stickerMessage)return false;
-    console.log("[Sticker Library] Self-chat sticker received.",{remoteJid:jid,ownerIds:{id:sock.user?.id||null,lid:sock.user?.lid||null,phoneNumber:sock.user?.phoneNumber||null},fromMe:!!msg?.key?.fromMe,animated:!!wrapped.stickerMessage.isAnimated});
+    if(!wrapped?.stickerMessage)return false;
+    if(!isOwnerSelfChat(jid)){
+      console.log("[Sticker Library] Sticker ignored: this chat did not match the bot account's self-chat.",{remoteJid:jid,fromMe:!!msg?.key?.fromMe,ownerIdAvailable:!!sock.user?.id,ownerLidAvailable:!!sock.user?.lid});
+      return false;
+    }
+    console.log("[Sticker Library] Self-chat sticker received.",{remoteJid:jid,fromMe:!!msg?.key?.fromMe,animated:!!wrapped.stickerMessage.isAnimated});
     return saveStickerToLibrary(msg,"personal-chat");
   }
   async function replyWithCollectedSticker(msg,groupId) {
