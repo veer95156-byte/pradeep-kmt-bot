@@ -625,7 +625,9 @@ async function startBot(phone) {
     const devanagari=/[\u0900-\u097F]/.test(clean);
     const romanWords=words.filter(w=>romanHindiSignals.has(w)).length;
     const englishWords=words.filter(w=>/^[a-z]+$/i.test(w)).length;
-    const hasRomanHindi=romanWords>=2;\n    const hasEnglish=englishWords>=5;\n    const lang=devanagari?"hi":hasRomanHindi&&hasEnglish?"mix":hasRomanHindi?"mix":hasEnglish?"en":null;
+    const hasRomanHindi=romanWords>=2;
+    const hasEnglish=englishWords>=5;
+    const lang=devanagari?"hi":hasRomanHindi&&hasEnglish?"mix":hasRomanHindi?"mix":hasEnglish?"en":null;
     if(!lang)return null;
     const lines=clean.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
     const poeticShape=lines.length>=2 || /[।!?…]/.test(clean);
