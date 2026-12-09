@@ -1021,11 +1021,15 @@ button:active{animation:none}
 }
 #app .toggle::before{
   background:#ff416d!important;
-  box-shadow:0 0 5px #ff416d,0 0 13px #ff416d,0 0 22px #ff416d99!important;
+  color:#ff416d!important;
+  box-shadow:0 0 5px currentColor,0 0 13px currentColor,0 0 22px currentColor!important;
+  animation:hardLedBlink .9s ease-in-out infinite!important;
 }
 #app .toggle:has(input:checked)::before{
   background:#35ff91!important;
-  box-shadow:0 0 5px #35ff91,0 0 13px #35ff91,0 0 22px #35ff9199!important;
+  color:#35ff91!important;
+  box-shadow:0 0 5px currentColor,0 0 13px currentColor,0 0 22px currentColor!important;
+  animation:hardLedBlink .9s ease-in-out infinite!important;
 }
 #app .toggle input[type="checkbox"]{
   box-shadow:0 0 7px currentColor,0 0 15px currentColor!important;
