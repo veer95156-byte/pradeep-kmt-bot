@@ -1698,7 +1698,7 @@ const normalizeEntry = value => String(value || "")
             for (const [groupId, targetGroup] of selectedGroups) {
               if (photoPostStopRequests.has(ownerKey)) break postingLoop;
               if (delivered.has(groupId)) continue;
-              // Keep a modest 5-second gap between group sends to avoid rapid-fire posting.
+              // Use the selected dashboard gap between photo/group sends.
               if (sentCount > 0) await new Promise(resolve => setTimeout(resolve, gapSeconds * 1000));
               if (photoPostStopRequests.has(ownerKey)) break postingLoop;
               console.log("[Photo Posting] Sending normalized JPEG:", { filename: item.filename, bytes: imageBuffer.length, group: targetGroup.subject || groupId });
