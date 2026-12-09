@@ -1878,23 +1878,9 @@ async function startBot(phone) {
         const feature = parts[0];
         const action = parts[1];
         if (["antilink", "welcome"].includes(feature)) {
-          // Only commands sent from the bot owner's own WhatsApp account are
-          // allowed to change group settings. Ignore everyone else's attempts
-          // silently so the bot does not join in or create command chatter.
-          if (!msg.key.fromMe) continue;
-          if (!senderIsAdmin) {
-            await sock.sendMessage(jid, { text: "इस सेटिंग को बदलने के लिए बॉट अकाउंट का ग्रुप एडमिन होना ज़रूरी है।" });
-            continue;
-          }
-          if (action && !["on", "off"].includes(action)) {
-            await sock.sendMessage(jid, { text: "Use: antilink on/off or welcome on/off" });
-            continue;
-          }
-          const key = feature === "antilink" ? "antilink" : "welcome";
-          group[key] = action ? action === "on" : !group[key];
-          const label = feature === "antilink" ? "AntiLink" : "Welcome";
-          await sock.sendMessage(jid, { text: `${label} is now ${group[key] ? "ON" : "OFF"}.` });
-          saveSettings();
+          // Group chat commands are disabled: all feature settings are managed
+          // privately from the dashboard. Never reply to the owner's own
+          // ordinary group messages or post admin/setup notices in the group.
           continue;
         }
         const hasLink = /(https?:\/\/|www\.|chat\.whatsapp\.com\/|t\.me\/)/i.test(text);
