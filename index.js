@@ -249,6 +249,19 @@ function updateThankYouSettings(enabled,groupIds) {
   if(typeof enabled!=="boolean"||!Array.isArray(groupIds)||groupIds.length>200||groupIds.some(id=>typeof id!=="string"||!id.endsWith("@g.us"))) throw new Error("Invalid Thank You settings");
   settings.__global??={}; settings.__global.thankYouAutoReply={enabled,groupIds:[...new Set(groupIds)]}; saveSettings();
 }
+function getStickerSettings() {
+  settings.__global ??= {};
+  const c=settings.__global.stickerAutomation||{};
+  const library=Array.isArray(settings.__global.stickerLibrary)?settings.__global.stickerLibrary:[];
+  return {collectionGroupIds:Array.isArray(c.collectionGroupIds)?c.collectionGroupIds:[],replyEnabled:c.replyEnabled===true,replyGroupIds:Array.isArray(c.replyGroupIds)?c.replyGroupIds:[],libraryCount:library.length};
+}
+function updateStickerSettings(section,enabled,groupIds) {
+  if(!["collection","reply"].includes(section)||typeof enabled!=="boolean"||!Array.isArray(groupIds)||groupIds.length>200||groupIds.some(id=>typeof id!=="string"||!id.endsWith("@g.us")))throw new Error("Invalid sticker settings");
+  settings.__global ??= {};const c=settings.__global.stickerAutomation||{};
+  if(section==="collection")c.collectionGroupIds=[...new Set(groupIds)];
+  else {c.replyEnabled=enabled;c.replyGroupIds=[...new Set(groupIds)];}
+  settings.__global.stickerAutomation=c;saveSettings();
+}
 function clearSavedShayari() {
   settings.__global ??= {};
   settings.__global.savedPhotoCaptions ??= { shayari: [], jokes: [] };
@@ -657,6 +670,64 @@ async function startBot(phone) {
       if(count>best){best=count;theme=name;}
     }
     return {lang,theme,text:clean};
+  }
+  async function saveStickerToLibrary(msg,source) {
+    try {
+      const media=msg.message?.stickerMessage;
+      if(!media)return false;
+      const buffer=await downloadMediaMessage(msg,"buffer",{});
+      if(!Buffer.isBuffer(buffer)||!buffer.length||buffer.length>2*1024*1024)return false;
+      const hash=crypto.createHash("sha256").update(buffer).digest("hex");
+      settings.__global ||= {};const library=settings.__global.stickerLibrary ||= [];
+      if(library.some(item=>item.hash===hash))return false;
+      if(library.length>=300){console.warn("[Sticker Library] 300 sticker limit reached.");return false;}
+      fs.mkdirSync("./sticker_library",{recursive:true});
+      const id=crypto.randomUUID(),file=id+".webp";
+      fs.writeFileSync(path.join("./sticker_library",file),buffer,{mode:0o600});
+      library.push({id,file,hash,animated:!!media.isAnimated,source,addedAt:Date.now()});
+      saveSettings();
+      console.log("[Sticker Library] Saved",source,"sticker",id);
+      return true;
+    } catch(error) { console.error("[Sticker Library] Save failed:",error.message);return false; }
+  }
+  async function collectGroupSticker(msg,groupId) {
+    const config=getStickerSettings();
+    if(msg?.key?.fromMe||!config.collectionGroupIds.includes(groupId)||!msg.message?.stickerMessage)return false;
+    return saveStickerToLibrary(msg,"group");
+  }
+  async function importPersonalChatSticker(msg,jid) {
+    const owner=jidNormalizedUser(sock.user?.id||"");
+    if(!owner||jidNormalizedUser(jid)!==owner||!msg?.key?.fromMe||!msg.message?.stickerMessage)return false;
+    return saveStickerToLibrary(msg,"personal-chat");
+  }
+  async function replyWithCollectedSticker(msg,groupId) {
+    const config=getStickerSettings();
+    if(!config.replyEnabled||!config.replyGroupIds.includes(groupId)||msg?.key?.fromMe)return false;
+    const caption=unwrapCaptionMessage(msg.message);
+    if(!caption||!classifyShayariCaption(caption))return false;
+    let media=msg.message;for(let i=0;i<6;i++){if(media?.ephemeralMessage?.message)media=media.ephemeralMessage.message;else if(media?.viewOnceMessage?.message)media=media.viewOnceMessage.message;else if(media?.viewOnceMessageV2?.message)media=media.viewOnceMessageV2.message;else break;}
+    if(!media?.imageMessage&&!media?.videoMessage)return false;
+    const messageId=String(msg?.key?.id||"");if(!messageId)return false;
+    settings.__global ||= {};const g=settings.__global;
+    g.stickerReplySeen ||= {};g.stickerReplyLastSentAt ||= {};g.stickerReplyUsed ||= {};
+    const seen=g.stickerReplySeen[groupId] ||= [];if(seen.includes(messageId))return false;
+    if(Date.now()-(Number(g.stickerReplyLastSentAt[groupId])||0)<8000)return false;
+    const library=(g.stickerLibrary||[]).filter(item=>fs.existsSync(path.join("./sticker_library",item.file)));
+    if(!library.length)return false;
+    const used=g.stickerReplyUsed[groupId] ||= [];
+    let choices=library.filter(item=>!used.includes(item.id));
+    if(!choices.length){used.length=0;choices=library;}
+    const selected=choices[crypto.randomInt(choices.length)];
+    try {
+      const buffer=fs.readFileSync(path.join("./sticker_library",selected.file));
+      await sock.sendMessage(groupId,{sticker:buffer},{quoted:msg});
+      used.push(selected.id);seen.push(messageId);
+      if(seen.length>500)seen.splice(0,seen.length-400);
+      if(used.length>library.length)used.splice(0,used.length-library.length);
+      g.stickerReplyLastSentAt[groupId]=Date.now();saveSettings();
+      console.log("[Sticker Auto Reply]",{groupId,messageId,stickerId:selected.id});
+      return true;
+    } catch(error){console.error("[Sticker Auto Reply] Failed:",error.message);return false;}
   }
   async function replyToPhotoShayari(msg, groupId) {
     const config=getShayariReplySettings();
@@ -1474,6 +1545,7 @@ async function startBot(phone) {
       const text = messageText(msg.message);
       const sender = msg.key.participant || (msg.key.fromMe ? sock.user?.id : jid);
       if (!jid.endsWith("@g.us")) {
+        if (await importPersonalChatSticker(msg,jid)) continue;
         if (await handlePhotoCaptionMessage(msg, jid, sender, text)) continue;
         const mediaAccess = getMediaAccess();
         const mediaAllowed = mediaAccess.publicEnabled || (msg.key.fromMe && mediaAccess.ownerEnabled);
@@ -1643,6 +1715,8 @@ try {
     updateThankYouSettings,
     getShayariReplySettings,
     updateShayariReplySettings,
+    getStickerSettings,
+    updateStickerSettings,
     triggerPhotoPost: async () => {
       if (typeof dashboardPhotoPostTrigger !== "function") throw new Error("पहले बॉट को WhatsApp से कनेक्ट करें और Self-chat में Photo Caption Assistant चालू रखें।");
       return dashboardPhotoPostTrigger();
