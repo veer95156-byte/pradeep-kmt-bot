@@ -651,7 +651,7 @@ async function startBot(phone) {
       friendship: ["बेमिसाल! 🤝","यारी! ❤️","दोस्ती की खूबसूरत मिसाल! 🤝","रिश्तों का असली मतलब! 💛","सच्चे रिश्ते अनमोल होते हैं! ✨","दोस्ती पर खूब लिखा है! 😊","अपनापन झलक रहा है! ❤️","यारी का अंदाज़ निराला! 🦋"],
       motivation: ["शानदार! 🔥","असरदार! 💯","कमाल! 💫","हौसला बढ़ा दिया! 🔥","सोच भी शानदार, बात भी दमदार! 💯","बहुत खूब कहा! 👏","सीख देने वाली बात! ✨","ऐसी सोच ही आगे बढ़ाती है! 🌟"],
       nature: ["मनमोहक! 🌷","जादुई! ✨","सुकून भरे अल्फ़ाज़! 🌿","कुदरत का खूबसूरत एहसास! 🍃","हर पंक्ति में सुकून है! 🤍","नज़ारे और एहसास दोनों खूबसूरत! 🌸","बहुत प्यारा नज़रिया! 🌿"],
-      general: ["बेमिसाल! ✨","खूबसूरत! 🌸","शानदार! 🔥","नायाब! 🦋","अद्भुत! 🤍","बेहतरीन! 🌹","वाह! ❤️","उम्दा! 👌","अनमोल! 💎","अविस्मरणीय! 💫","यादगार! 🥀","प्रशंसनीय! 👏","दिल तक उतर गए! ❤️","हर लाइन कमाल है! 🌹","अल्फ़ाज़ों का जादू है! 💫","पढ़कर सुकून मिला! 🤍","कुछ अलग ही बात है! 🥀","अंदाज़ निराला है! ✨","हर बात दिल छू गई! 🌷","वाकई काबिल-ए-तारीफ! 👏","शब्दों में गहराई है! ✨","पढ़कर मन खुश हो गया! 🌸","बार-बार पढ़ने लायक! ❤️","बहुत ही प्यारी अभिव्यक्ति! 🌷"]
+      general: ["बेमिसाल! ✨","खूबसूरत! 🌸","शानदार! 🔥","नायाब! 🦋","अद्भुत! 🤍","बेहतरीन! 🌹","वाह! ❤️","उम्दा! 👌","अनमोल! 💎","अविस्मरणीय! 💫","यादगार! 🥀","प्रशंसनीय! 👏","दिल तक उतर गए! ❤️","हर लाइन कमाल है! 🌹","अल्फ़ाज़ों का जादू है! 💫","पढ़कर सुकून मिला! 🤍","कुछ अलग ही बात है! 🥀","अंदाज़ निराला है! ✨","हर बात दिल छू गई! 🌷","वाकई काबिल-ए-तारीफ! 👏","शब्दों में गहराई है! ✨","पढ़कर मन खुश हो गया! 🌸","बार-बार पढ़ने लायक! ❤️","बहुत ही प्यारी अभिव्यक्ति! 🌷","बहुत खूब ❤️","दिल छू लिया 🥹","क्या बात है 🌹","बेहद प्यारा ✨","लाजवाब ❤️","कमाल लिखा है 🥰","दिल से निकली बात ❤️","बहुत सुंदर 🌸","वाह क्या बात 💫","खूब लिखा है 🌹","एहसासों से भरा ❤️","सच में खूबसूरत 🥹","मन छू लिया ✨","शानदार 👌","कितनी प्यारी बात ❤️","बहुत गहरा 🌹","शब्द कम पड़ गए 🥰","दिल की बात ❤️","बेहतरीन एहसास ✨","खूब खूब 🌸","सुकून भरे शब्द ❤️","बहुत उम्दा 🌹","प्यारा अंदाज़ 🥰","भावनाएँ कमाल हैं 💫","बस खूबसूरत ❤️"]
     },
     en: {
       love: ["Beautiful! 🌸","Mesmerizing! ❤️","Flawless! ✨","Pure Love! ❤️","Such a heartfelt thought! 💖","These words have a warmth of their own! 🌹","Straight to the heart! ❤️","A lovely feeling, beautifully expressed! ✨"],
@@ -659,7 +659,7 @@ async function startBot(phone) {
       friendship: ["Outstanding! 🤝","Priceless! 💎","True Bond! ❤️","A lovely way to describe friendship! 🤝","Real bonds are special! ✨","This captures friendship so well! 💛"],
       motivation: ["Brilliant! 🔥","Inspiring! 💯","Remarkable! ✨","Well said! 🔥","A powerful thought to remember! 💯","Simple words, meaningful message! 👏","Truly inspiring! 🌟"],
       nature: ["Stunning! 🌿","Magical! ✨","Peaceful! 🍃","Such a peaceful thought! 🌿","Lovely words with a soothing feel! 🍃","Nature and words, both beautiful! 🌸"],
-      general: ["Mesmerizing! ❤️","Flawless! ✨","Beautiful! 🌸","Outstanding! 🔥","Impressive! 🦋","Brilliant! 💫","Priceless! 🤍","Magical! 🌹","Speechless! ❤️","Phenomenal! 🔥","Wonderful! 🌷","Stunning! 💖","Exceptional! ✨","Perfect! 👌","Meaningful! 🤍","Fascinating! 💫","Gorgeous! 🌸","Beyond words! 🤍","Simply amazing! 🔥","What a vibe! 🦋","Truly special! 💫","Beautifully written! 🌹","Every word matters! ✨","A masterpiece! 👌"]
+      general: ["Mesmerizing! ❤️","Flawless! ✨","Beautiful! 🌸","Outstanding! 🔥","Impressive! 🦋","Brilliant! 💫","Priceless! 🤍","Magical! 🌹","Speechless! ❤️","Phenomenal! 🔥","Wonderful! 🌷","Stunning! 💖","Exceptional! ✨","Perfect! 👌","Meaningful! 🤍","Fascinating! 💫","Gorgeous! 🌸","Beyond words! 🤍","Simply amazing! 🔥","What a vibe! 🦋","Truly special! 💫","Beautifully written! 🌹","Every word matters! ✨","A masterpiece! 👌","Beautiful words ❤️","So lovely ✨","Heart touching ❤️","Amazing feelings 🥰","Pure emotions 💫","So true ❤️","Lovely thoughts 🌹","Deep words 🥹","Just beautiful ❤️","Sweet feelings 🌸","Wonderful lines ✨","Truly amazing ❤️","Such a vibe 🦋","Beautifully said 🌹","Full of emotions ❤️","Loved this 🥰","So meaningful 💫","Pure magic ✨","Simply wow ❤️","Sweet words 🌷","Deep connection 🥹","Lovely expression ❤️","Beyond words ✨","Beautifully written 🌹","Endless feelings ❤️"]
     },
     mix: {
       love: ["Dil se! ❤️","Bahut khoobsurat! 🌸","Yaar, dil chhoo liya! ❤️","Such a beautiful feeling! 💖","Honestly, बहुत खूबसूरत! 🦋","Words nahi, emotions hain! ❤️"],
@@ -1069,56 +1069,56 @@ async function startBot(phone) {
     "आपकी प्यारी प्रतिक्रिया के लिए दिल से धन्यवाद! 🌺😊",
     "आपका स्नेह और सहयोग हमारे लिए बहुत कीमती है! 💖🙏",
     "इतने अच्छे शब्दों के लिए आपका तहेदिल से शुक्रिया! ✨🌷"
-    "Beautiful words ❤️",
-    "So lovely ✨",
-    "Heart touching ❤️",
-    "Amazing feelings 🥰",
-    "Pure emotions 💫",
-    "So true ❤️",
-    "Lovely thoughts 🌹",
-    "Deep words 🥹",
-    "Just beautiful ❤️",
-    "Sweet feelings 🌸",
-    "Wonderful lines ✨",
-    "Truly amazing ❤️",
-    "Such a vibe 🦋",
-    "Beautifully said 🌹",
-    "Full of emotions ❤️",
-    "Loved this 🥰",
-    "So meaningful 💫",
-    "Pure magic ✨",
-    "Simply wow ❤️",
-    "Sweet words 🌷",
-    "Deep connection 🥹",
-    "Lovely expression ❤️",
-    "Beyond words ✨",
-    "Beautifully written 🌹",
-    "Endless feelings ❤️",
-    "बहुत खूब ❤️",
-    "दिल छू लिया 🥹",
-    "क्या बात है 🌹",
-    "बेहद प्यारा ✨",
-    "लाजवाब ❤️",
-    "कमाल लिखा है 🥰",
-    "दिल से निकली बात ❤️",
-    "बहुत सुंदर 🌸",
-    "वाह क्या बात 💫",
-    "खूब लिखा है 🌹",
-    "एहसासों से भरा ❤️",
-    "सच में खूबसूरत 🥹",
-    "मन छू लिया ✨",
-    "शानदार 👌",
-    "कितनी प्यारी बात ❤️",
-    "बहुत गहरा 🌹",
-    "शब्द कम पड़ गए 🥰",
-    "दिल की बात ❤️",
-    "बेहतरीन एहसास ✨",
-    "खूब खूब 🌸",
-    "सुकून भरे शब्द ❤️",
-    "बहुत उम्दा 🌹",
-    "प्यारा अंदाज़ 🥰",
-    "भावनाएँ कमाल हैं 💫",
-    "बस खूबसूरत ❤️",
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
   ];
   async function sendThankYou(groupId,senderId,eventKey,quotedMsg){
     const c=getThankYouSettings(); if(!c.enabled||!c.groupIds.includes(groupId)||!senderId)return;
