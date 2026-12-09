@@ -584,7 +584,7 @@ async function startBot(phone) {
     const words=caption.toLowerCase().match(/[a-zA-Z]+/g)||[];
     const romanHindi=words.some(w=>romanHindiSignals.has(w));
     const devanagari=/[\u0900-\u097F]/.test(caption);
-    const hasPoetryShape=caption.split(/\\r?\\n/).filter(x=>x.trim()).length>=2;
+    const hasPoetryShape=caption.split(/\r?\n/).filter(x=>x.trim()).length>=2;
     if(!devanagari&&!romanHindi) return false;
     if(!hasPoetryShape && words.length<4 && !devanagari) return false;
     const g=settings.__global ||= {}; g.shayariReplyHistory ||= {};
