@@ -1135,32 +1135,37 @@ button:active{animation:none}
 }
 </style>
 <style id="one-led-per-toggle-final">
+/* Match the dashboard clock LED: small solid dot with a smooth breathing blink. */
 @keyframes oneLedGlowOnly{
-  0%,100%{box-shadow:0 0 4px currentColor,0 0 9px currentColor,0 0 16px currentColor}
-  50%{box-shadow:0 0 7px currentColor,0 0 15px currentColor,0 0 25px currentColor,0 0 34px currentColor}
+  0%,100%{
+    opacity:1;transform:scale(1);
+    box-shadow:0 0 5px currentColor,0 0 10px currentColor;
+  }
+  50%{
+    opacity:.38;transform:scale(.72);
+    box-shadow:0 0 2px currentColor,0 0 4px currentColor;
+  }
 }
-/* Exactly one visible LED per toggle: the label pseudo-element.
-   The real checkbox remains functional but visually hidden. */
 #app label.toggle{
   display:inline-flex!important;align-items:center!important;
   flex-direction:row!important;gap:9px!important;
 }
 #app label.toggle::before{
   content:""!important;display:inline-block!important;
-  width:11px!important;height:11px!important;min-width:11px!important;
-  flex:0 0 11px!important;border-radius:50%!important;
+  width:8px!important;height:8px!important;min-width:8px!important;
+  flex:0 0 8px!important;border-radius:50%!important;
   border:0!important;outline:0!important;
   background:#ff315c!important;background-color:#ff315c!important;
-  color:#ff315c!important;opacity:1!important;filter:none!important;
-  transform:none!important;-webkit-mask:none!important;mask:none!important;
-  box-shadow:0 0 4px currentColor,0 0 9px currentColor,0 0 16px currentColor!important;
-  animation:oneLedGlowOnly 1.4s ease-in-out infinite!important;
+  color:#ff315c!important;opacity:1;
+  transform:scale(1);filter:none!important;
+  -webkit-mask:none!important;mask:none!important;
+  box-shadow:0 0 5px currentColor,0 0 10px currentColor!important;
+  animation:oneLedGlowOnly 1.6s ease-in-out infinite!important;
 }
 #app label.toggle:has(input[type="checkbox"]:checked)::before{
   background:#35ff91!important;background-color:#35ff91!important;
   color:#35ff91!important;
-  box-shadow:0 0 4px currentColor,0 0 9px currentColor,0 0 16px currentColor!important;
-  animation:oneLedGlowOnly 1.4s ease-in-out infinite!important;
+  animation:oneLedGlowOnly 1.6s ease-in-out infinite!important;
 }
 #app label.toggle input[type="checkbox"]{
   appearance:none!important;-webkit-appearance:none!important;
@@ -1173,9 +1178,6 @@ button:active{animation:none}
 #app label.toggle input[type="checkbox"]::before,
 #app label.toggle input[type="checkbox"]::after{
   content:none!important;display:none!important;box-shadow:none!important;
-}
-@media(prefers-reduced-motion:reduce){
-  #app label.toggle::before{animation:oneLedGlowOnly 1.4s ease-in-out infinite!important}
 }
 </style>
 </html>
