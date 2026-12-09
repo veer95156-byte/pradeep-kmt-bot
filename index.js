@@ -1605,13 +1605,6 @@ async function startBot(phone) {
               if (photoPostStopRequests.has(ownerKey)) break postingLoop;
               console.log("[Photo Posting] Sending normalized JPEG:", { filename: item.filename, bytes: imageBuffer.length, group: targetGroup.subject || groupId });
               const sendResult = await sock.sendMessage(groupId, { image: imageBuffer, mimetype: "image/jpeg", caption: item.caption });
-              if (sendResult?.key?.id) {
-                globalSettings.thankYouOwnPosts ??= {};
-                globalSettings.thankYouOwnPosts[groupId] ??= [];
-                const ids = globalSettings.thankYouOwnPosts[groupId];
-                if (!ids.includes(sendResult.key.id)) ids.push(sendResult.key.id);
-                if (ids.length > 100) ids.splice(0, ids.length - 100);
-              }
               const confirmedRemoteJid = sendResult?.key?.remoteJid;
               if (confirmedRemoteJid && confirmedRemoteJid !== groupId) {
                 throw new Error("WhatsApp delivery target mismatch. Selected: " + groupId + "; returned: " + confirmedRemoteJid);
@@ -1853,14 +1846,6 @@ async function startBot(phone) {
       }
       const command = text.toLowerCase();
       try {
-        if(msg.key.fromMe&&msg.key.id){
-          const globalSettings=settings.__global ||= {};
-          globalSettings.thankYouOwnPosts ||= {};
-          const ownPosts=globalSettings.thankYouOwnPosts[jid] ||= [];
-          if(!ownPosts.includes(msg.key.id))ownPosts.push(msg.key.id);
-          if(ownPosts.length>300)ownPosts.splice(0,ownPosts.length-250);
-          saveSettings();
-        }
         await handleThankYouMention(msg,jid,sender);
         await replyWithCollectedSticker(msg,jid);
         await replyToPhotoShayari(msg,jid);
