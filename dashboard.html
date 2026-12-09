@@ -317,7 +317,58 @@ button{padding:5px 8px;font-size:9px;border-radius:8px;min-height:27px;box-shado
 .live-count-actions #stopPhotos{border-color:rgba(255,90,100,.8)!important;color:#ff9b9f!important;box-shadow:0 0 8px rgba(255,70,90,.35)}
 @keyframes neonActionPulse{from{filter:brightness(.82);box-shadow:0 0 4px rgba(65,255,170,.25),inset 0 0 5px rgba(65,255,170,.05)}to{filter:brightness(1.16);box-shadow:0 0 12px rgba(65,255,170,.62),inset 0 0 10px rgba(65,255,170,.14)}}
 @media(prefers-reduced-motion:reduce){.live-count-actions button{animation:none}}
-.remember-row{display:flex;align-items:center;gap:10px;text-align:left;margin:4px 2px 13px;padding:10px 11px;border:1px solid #d7aa4844;border-radius:12px;background:linear-gradient(110deg,#d7aa4810,#6ccfff0b);color:#f2e4bf;font-size:12px;cursor:pointer}.remember-row input{position:absolute;opacity:0;width:1px;height:1px}.remember-box{width:19px;height:19px;flex:0 0 19px;border:1.5px solid #d7aa48;border-radius:6px;background:#071329;display:grid;place-items:center}.remember-row input:checked+.remember-box{background:linear-gradient(135deg,#d8ae50,#9c7429);box-shadow:0 0 12px #d7aa4855}.remember-row input:checked+.remember-box:after{content:"✓";color:#111;font-weight:900;font-size:13px}.remember-row small{display:block;color:#aebfdd;font-size:9px;margin-top:3px}.remember-row:focus-within{outline:2px solid #8feaff;outline-offset:2px}</style>
+.remember-row{display:flex;align-items:center;gap:10px;text-align:left;margin:4px 2px 13px;padding:10px 11px;border:1px solid #d7aa4844;border-radius:12px;background:linear-gradient(110deg,#d7aa4810,#6ccfff0b);color:#f2e4bf;font-size:12px;cursor:pointer}.remember-row input{position:absolute;opacity:0;width:1px;height:1px}.remember-box{width:19px;height:19px;flex:0 0 19px;border:1.5px solid #d7aa48;border-radius:6px;background:#071329;display:grid;place-items:center}.remember-row input:checked+.remember-box{background:linear-gradient(135deg,#d8ae50,#9c7429);box-shadow:0 0 12px #d7aa4855}.remember-row input:checked+.remember-box:after{content:"✓";color:#111;font-weight:900;font-size:13px}.remember-row small{display:block;color:#aebfdd;font-size:9px;margin-top:3px}.remember-row:focus-within{outline:2px solid #8feaff;outline-offset:2px}
+/* Visual-only premium styling: preserve dashboard markup, handlers and LED toggle behavior */
+:root{color-scheme:dark;--bg:#080d0b;--panel:#111b16;--panel2:#17251c;--line:#b99a4b55;--text:#f4f0e5;--muted:#b3b7a9;--cyan:#d9b75b;--violet:#9c8751;--green:#35d58a;--shadow:0 18px 42px #0009,inset 0 1px #ffffff0b}
+body{color:#f4f0e5!important;background:radial-gradient(ellipse at 8% 4%,#1c553b66,transparent 34%),radial-gradient(ellipse at 94% 9%,#8d6a2433,transparent 32%),linear-gradient(145deg,#070b09,#0d1711 55%,#080d0b)!important}
+body:before,body:after{background:linear-gradient(90deg,transparent,#c8a64d,#4bd18a,transparent)!important;filter:drop-shadow(0 0 8px #c8a64d)!important;opacity:.24!important}
+.glass,.sidebar,.glass-panel,.stat,#zero-section,.member-tool{background:linear-gradient(145deg,rgba(22,37,28,.96),rgba(9,17,12,.96))!important;border-color:#c6a65344!important;box-shadow:0 16px 38px #0008,inset 0 1px #ffffff0d!important}
+.sidebar{border-radius:22px!important}
+.brand-mark{background:linear-gradient(135deg,#1e704b,#b18b36)!important;box-shadow:0 0 20px #c5a34b33!important}
+.nav a{color:#c6c9bb!important}.nav a:hover,.nav a.active{color:#fff!important;background:linear-gradient(100deg,#1a6745aa,#92702d66)!important;border-color:#d6b85b66!important;box-shadow:0 0 16px #b58d3522!important}
+.nav-icon,.eyebrow{color:#dfbd62!important}
+.profile-card,.sidebar-foot,.time-widget{background:#ffffff08!important;border-color:#c6a65344!important}
+.profile-avatar{background:linear-gradient(145deg,#1b6545,#88672b)!important;border-color:#d7bd71!important}
+.topbar h1,.section-title h2,.section-title h3{color:#f6f1e5!important}
+.sub,.muted,.profile-caption,.sidebar-foot small{color:#b2b8a9!important}
+#status{background:#123b2b!important;border-color:#3eaa7966!important;color:#9bf0bd!important}
+.time-widget strong{color:#e6ca79!important}.time-live-dot{background:#49e18f!important;box-shadow:0 0 10px #49e18f!important}
+.owner-banner{background:radial-gradient(ellipse at 12% 50%,#b7822633,transparent 34%),linear-gradient(120deg,#080e0a,#15291c 55%,#0a100c)!important;border-color:#c9a64d99!important}
+.owner-emblem{color:#f0cd72!important;border-color:#d7aa48!important;background:radial-gradient(circle,#263b2c,#080e0a 70%)!important}
+.owner-kicker,.owner-phone,.owner-role{color:#e2c46d!important}
+.welcome-hero{background:linear-gradient(110deg,#164b35,#1d6848 58%,#735727)!important;border-color:#c7a65388!important;box-shadow:0 10px 24px #0007,inset 0 1px #ffffff22!important}
+.hero-chip{background:linear-gradient(100deg,#a77b2e,#276747)!important}
+.stat{background:linear-gradient(145deg,#1a2a20,#101a14)!important;border-color:#c6a65344!important}
+.stat-label{color:#b8c0ad!important}.stat-value{color:#f4edda!important}.stat-note{color:#8de0ae!important}
+.stat-icon{background:linear-gradient(145deg,#276c4b,#8c6a2e)!important;color:#fff4d1!important}
+.glass-panel,#zero-section,.member-tool{background:linear-gradient(145deg,#17251c,#0e1711)!important;border-color:#b99a4b44!important}
+.group,.member{background:linear-gradient(145deg,#1b2a20,#111b15)!important;border-color:#b99a4b33!important;color:#eee9da!important;box-shadow:inset 0 1px #ffffff0a!important}
+.group-name,#thankYouGroups .group-name,#photoTargetGroups .group-name{color:#f1ead8!important}
+input,select,textarea{background:#0b150f!important;border:1px solid #b99a4b55!important;color:#f4f0e5!important;box-shadow:inset 0 2px 7px #0006!important}
+input::placeholder,textarea::placeholder{color:#929d8d!important}
+input:focus,select:focus,textarea:focus{border-color:#d9bb69!important;box-shadow:0 0 0 3px #c7a65322!important}
+button{background:linear-gradient(110deg,#1d704a,#92702e)!important;border-color:#d4b45d88!important;color:#fff9e9!important;box-shadow:0 5px 14px #0005!important}
+button.alt{background:#17251c!important;border-color:#b99a4b55!important;color:#e7d59d!important}
+button:hover{filter:brightness(1.12)!important}
+.login-scene{background:radial-gradient(ellipse at 50% 42%,#1c593b,#0a130d 62%,#050906)!important}
+.login-cloud{border-color:#c8a64d55!important;box-shadow:0 0 0 22px #c8a64d0b,0 0 0 48px #4bd18a08!important}
+.login-card{background:linear-gradient(145deg,#1a2a20f5,#0a150ef5)!important;border:1px solid #c8a64d88!important;box-shadow:0 16px 42px #0009,0 0 28px #c8a64d18,inset 0 1px #ffffff18!important}
+.login-logo{background:linear-gradient(145deg,#1c4d34,#0b170f)!important;border:1px solid #c8a64d66!important;box-shadow:0 8px 22px #0008!important}
+.login-logo span,.login-logo i{color:#e2c16b!important;text-shadow:0 3px 12px #c8a64d55!important}
+.login-heading{color:#f7f0df!important;text-shadow:none!important}
+.login-subtitle,.login-private{color:#b7c2b1!important}
+.login-form-wrap{background:#0b160f!important;border:1px solid #b99a4b44!important;box-shadow:inset 0 2px 12px #0005!important}
+.login-brand{color:#dfc16d!important}
+.login-input{background:#101e15!important;border-color:#b99a4b55!important}
+.login-input>span{color:#dfc16d!important}
+.login-input input{background:transparent!important;color:#fff!important;box-shadow:none!important}
+.remember-row{color:#d8d9ca!important}
+#form button{background:linear-gradient(105deg,#1c8052,#9a742e)!important;border-color:#e0c36e!important;box-shadow:0 8px 20px #0006!important}
+@media(max-width:900px){.sidebar{background:rgba(7,16,10,.96)!important;border-color:#c8a64d88!important;box-shadow:0 -10px 30px #0009!important}.nav a{color:#d7d9cc!important}.nav a.active{background:linear-gradient(100deg,#1b6847aa,#8c6c2e66)!important}}
+@media(max-width:560px){.owner-banner{background:linear-gradient(120deg,#080e0a,#183323 58%,#604a20)!important}}
+/* LED toggle inputs are intentionally untouched so the existing green/red blinking controls remain exactly as before. */
+
+</style>
 </head><body>
 <section id="login" class="login-scene"><div class="login-cloud cloud-one"></div><div class="login-cloud cloud-two"></div><div class="login-card"><div class="login-logo" aria-hidden="true"><span>P</span><i>K</i></div><div class="login-heading">Welcome Back</div><div class="login-subtitle">Sign in to continue</div><div class="login-form-wrap"><div class="login-brand">PRADEEP KMT BOT · OWNER ACCESS</div><form id="form"><label class="login-input"><span>♙</span><input id="pw" type="password" placeholder="Owner Password" required autocomplete="current-password"></label><label class="remember-row"><input id="rememberMe" type="checkbox"><span class="remember-box"></span><span>Remember me <small>Keep me signed in on this device</small></span></label><button type="submit">Login <b>➜</b></button><p id="err" class="err"></p></form><p class="login-private">♙ &nbsp; Secure private owner access</p></div></div></section>
 <div id="app" class="app-shell hidden">
