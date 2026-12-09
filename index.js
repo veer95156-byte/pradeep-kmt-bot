@@ -1616,7 +1616,7 @@ async function startBot(phone) {
       }
       const uniqueHeadingNumbers = [...new Set(headingNumbers)];
       const duplicateHeadingNumbers = headingNumbers.filter((number,index) => headingNumbers.indexOf(number) !== index);
-      const firstHeading = headingNumbers.length ? Math.min(...headingNumbers) : 1;
+      const firstHeading = headingNumbers.length ? 1 : 1;
       const lastHeading = headingNumbers.length ? Math.max(...headingNumbers) : entries.length;
       const missingHeadingNumbers = [];
       for (let number = firstHeading; number <= lastHeading; number++) {
