@@ -1579,7 +1579,7 @@ async function startBot(phone) {
     const group = settings[id];
     const template = (typeof group.welcomeMessage === "string" && group.welcomeMessage.trim())
       ? group.welcomeMessage.trim()
-      : "🌸 स्वागत है {mention}! हमारे ग्रुप में आपका हार्दिक स्वागत है।\\n\\nकृपया ग्रुप के नियमों का पालन करें और सभी के साथ सम्मान से पेश आएँ।";
+      : "🌸 स्वागत है {mention}! हमारे ग्रुप में आपका हार्दिक स्वागत है।\n\nकृपया ग्रुप के नियमों का पालन करें और सभी के साथ सम्मान से पेश आएँ।";
     for (const entry of (Array.isArray(participants) ? participants : [])) {
       try {
         const rawId = typeof entry === "string" ? entry : (entry?.id || entry?.jid || entry?.phoneNumber);
@@ -1595,12 +1595,12 @@ async function startBot(phone) {
         }
         const mentionNumber = mentionJid.split("@")[0].split(":")[0];
         if (!mentionNumber) continue;
-        const mentionToken = `@${mentionNumber}`;
+        const mentionToken = "@" + mentionNumber;
         let message = template.includes("{mention}")
-          ? template.replace(/\\{mention\\}/g, mentionToken)
-          : `${mentionToken}\\n\\n${template}`;
-        message = message.replace(/\\n{3,}/g, "\\n\\n").trim();
-        message += "\\n\\nPRADEEP KMT";
+          ? template.replace(/\{mention\}/g, mentionToken)
+          : mentionToken + "\n\n" + template;
+        message = message.replace(/\n{3,}/g, "\n\n").trim();
+        message += "\n\nPRADEEP KMT";
         await sock.sendMessage(id, { text: message, mentions: [mentionJid] });
       } catch (error) {
         console.error("Welcome message send failed:", error.message);
