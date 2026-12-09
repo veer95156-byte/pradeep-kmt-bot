@@ -551,26 +551,36 @@ function isOwnGroupAdmin(metadata) {
 }
 
 async function chooseAccount() {
-  const authExists = fs.existsSync(AUTH_DIR) &&
-    fs.existsSync(`${AUTH_DIR}/creds.json`);
+  const credsPath = path.join(AUTH_DIR, "creds.json");
+  const authExists = fs.existsSync(credsPath);
   if (authExists) {
+    try {
+      const savedCreds = JSON.parse(fs.readFileSync(credsPath, "utf8"));
+      if (savedCreds.registered === true) {
+        console.log("Saved WhatsApp session found. Reusing it; no pairing code needed.");
+        return "";
+      }
+      console.log("Saved pairing session found but it is not registered yet.");
+    } catch (error) {
+      console.error("Could not read saved WhatsApp credentials:", error.message);
+    }
     const answer = (await rl.question(
-      "Existing WhatsApp session found. Type 1 to keep it, or 2 to switch number: "
+      "Type 1 to continue with the saved session, or 2 to switch number: "
     )).trim();
-    if (answer !== "2") return false;
-    fs.rmSync(AUTH_DIR, { recursive: true, force: true });
-    console.log("Local session cleared. If needed, unlink the old device from WhatsApp > Linked devices.");
+    if (answer === "2") {
+      fs.rmSync(AUTH_DIR, { recursive: true, force: true });
+      console.log("Local session cleared. If needed, unlink the old device from WhatsApp > Linked devices.");
+    }
   }
   let phone = "";
-  while (!/^\d{8,15}$/.test(phone)) {
+  while (!/^\\d{8,15}$/.test(phone)) {
     phone = (await rl.question(
       "Enter the WhatsApp number with country code (digits only, no + or spaces): "
-    )).replace(/\D/g, "");
-    if (!/^\d{8,15}$/.test(phone)) console.log("Invalid number format. Try again.");
+    )).replace(/\\D/g, "");
+    if (!/^\\d{8,15}$/.test(phone)) console.log("Invalid number format. Try again.");
   }
   return phone;
 }
-
 async function startBot(phone) {
   const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
   const sock = makeWASocket({
