@@ -729,6 +729,101 @@ button:disabled{filter:saturate(.5)!important}
 @media(prefers-reduced-motion:reduce){.nav a,button{transition:none!important}}
 </style>
 
+
+<style id="banner-inspired-light-theme">
+/* Banner-inspired pearl glass + ice blue + violet theme; visual layer only. */
+:root{
+ --bg:#edf4ff;--panel:rgba(255,255,255,.76);--panel2:rgba(244,248,255,.84);
+ --line:rgba(255,255,255,.88);--text:#1e2d4a;--muted:#75839a;
+ --cyan:#568bd8;--violet:#8066e9;--green:#45b987;
+ --shadow:0 16px 38px rgba(76,105,153,.15),inset 0 1px 0 rgba(255,255,255,.95)
+}
+body{
+ color:#263653!important;
+ background:
+ radial-gradient(ellipse at 10% 4%,rgba(116,181,255,.28),transparent 36%),
+ radial-gradient(ellipse at 92% 12%,rgba(163,133,255,.22),transparent 34%),
+ linear-gradient(145deg,#f7fbff 0%,#edf3ff 48%,#f7f4ff 100%)!important;
+ background-attachment:fixed!important
+}
+body:before,body:after{display:none!important}
+.sidebar,.glass,.glass-panel,.stat,#zero-section,.member-tool{
+ background:linear-gradient(145deg,rgba(255,255,255,.84),rgba(241,246,255,.74))!important;
+ border:1px solid rgba(255,255,255,.95)!important;
+ box-shadow:0 12px 30px rgba(82,112,163,.13),inset 0 1px 0 #fff!important;
+ -webkit-backdrop-filter:blur(22px) saturate(145%)!important;
+ backdrop-filter:blur(22px) saturate(145%)!important
+}
+.sidebar{border-color:#ffffff!important}
+.brand,.profile-greeting,.topbar h1{color:#263a5b!important}
+.brand-mark{background:linear-gradient(145deg,#4e9de8,#8069e9)!important;box-shadow:0 8px 18px #648ce944!important}
+.profile-card,.sidebar-foot{background:rgba(255,255,255,.56)!important;border-color:#dce7f7!important;color:#536986!important}
+.profile-avatar{background:linear-gradient(145deg,#579fe8,#8c78ed)!important;border:2px solid #fff!important;box-shadow:0 5px 15px #6d8dc944!important}
+.profile-caption,.sidebar-foot small,.sub,.muted,.member small,.quick-item{color:#78869d!important}
+.nav a{color:#536987!important}
+.nav-icon,.eyebrow{color:#548bd2!important}
+.nav a:hover,.nav a.active{color:#315c9e!important;background:linear-gradient(105deg,#e5f1ff,#eeeaff)!important;border-color:#cbdcf7!important;box-shadow:0 5px 15px #789bd522!important}
+#status{background:#e2f7ee!important;border:1px solid #b9e9d3!important;color:#27845d!important}
+.time-widget{background:linear-gradient(135deg,#f9fcff,#eaf2ff)!important;border:1px solid #dce8fb!important;box-shadow:0 8px 20px #7896c222!important}
+.time-widget strong{color:#477bc4!important}
+.time-widget small{color:#8290a7!important}
+.welcome-hero,.owner-banner{
+ background:linear-gradient(112deg,#4d91e6 0%,#657fe9 52%,#8b65df 100%)!important;
+ border:1px solid rgba(255,255,255,.95)!important;
+ box-shadow:0 14px 28px rgba(86,111,191,.22),inset 0 1px 0 #ffffff66!important;
+ border-radius:24px!important
+}
+.welcome-hero:after{border-color:#ffffff55!important;box-shadow:0 0 0 28px #ffffff0c,0 0 0 60px #ffffff09!important}
+.welcome-copy h2,.owner-details h2{color:#fff!important}
+.welcome-copy p,.owner-kicker{color:#eaf2ff!important}
+.hero-chip,.owner-role{background:linear-gradient(110deg,#f3d78c,#d8b65f)!important;color:#28334b!important;box-shadow:0 4px 12px #334b8a33!important}
+.owner-emblem{background:linear-gradient(145deg,#fff,#e9f1ff)!important;border:2px solid #fff!important;color:#4b76bc!important;box-shadow:0 8px 22px #253d8733,0 0 0 5px #ffffff25!important}
+.owner-details h2 strong{color:#fff!important}
+.owner-phone{background:#101d26!important;border:2px solid #e9d28c!important;color:#fff!important;box-shadow:0 6px 14px #263d6a33!important}
+.stat{background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(238,244,255,.85))!important;border-color:#fff!important}
+.stat-label{color:#7c8aa1!important}
+.stat-value{color:#263958!important}
+.stat-note{color:#5889c9!important}
+.stat-icon{background:linear-gradient(145deg,#65a4ed,#8874e9)!important;color:#fff!important;box-shadow:0 6px 16px #8299dc44!important}
+.glass-panel,.member-tool,#zero-section{border-radius:20px!important}
+.glass-panel:before,.member-tool:before,#zero-section:before{background:linear-gradient(90deg,transparent,#79a9ec,#a68aee,transparent)!important;opacity:.7!important}
+.section-title h2,.section-title h3{color:#2c4266!important}
+.group,.member{background:rgba(255,255,255,.65)!important;border:1px solid #dce7f7!important;box-shadow:0 4px 12px #7896c211!important}
+.group:hover,.member:hover{background:#fff!important}
+.group-dp{background:linear-gradient(145deg,#579fe8,#8c78ed)!important;border:2px solid #fff!important;box-shadow:0 4px 10px #688ed833!important}
+.group-name{color:#30496e!important}
+input:not([type="checkbox"]),select,textarea{background:rgba(255,255,255,.9)!important;border:1px solid #d4e1f4!important;color:#2b3d5b!important;box-shadow:inset 0 1px 3px #8ba5ca14!important}
+input::placeholder,textarea::placeholder{color:#91a0b5!important}
+input:focus,select:focus,textarea:focus{border-color:#7ba8e8!important;box-shadow:0 0 0 3px #7ba8e822!important}
+select option{background:#fff!important;color:#263958!important}
+button{background:linear-gradient(110deg,#4e91df,#806be2)!important;border:1px solid #ffffffaa!important;color:#fff!important;box-shadow:0 5px 13px #6686c533!important}
+button.alt{background:linear-gradient(110deg,#eef4ff,#e9eaff)!important;border:1px solid #d5e1f4!important;color:#4c6893!important}
+button:hover{filter:brightness(1.04)!important;box-shadow:0 7px 17px #6686c544!important}
+.progress-line{background:#dfe8f5!important}
+.progress-line span{background:linear-gradient(90deg,#59a5e9,#8c72e9)!important;box-shadow:0 0 10px #7f9be955!important}
+.quick-dot{background:#45bd88!important;box-shadow:0 0 8px #45bd8877!important}
+#thankYouGroups .toggle,#photoTargetGroups .toggle{background:linear-gradient(145deg,#fff,#edf3ff)!important;border-color:#d8e4f5!important}
+.err{color:#c95065!important}
+.login-scene{background:radial-gradient(ellipse at 50% 35%,#dceaff,#f5f7ff 65%,#e9e8ff)!important}
+.login-card{background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(239,244,255,.92))!important;border:1px solid #fff!important;box-shadow:0 20px 48px #829bc733,inset 0 1px #fff!important}
+.login-heading{color:#304d7b!important;text-shadow:none!important}
+.login-subtitle,.login-private,.login-time span{color:#788aa6!important}
+.login-brand{color:#5c83c5!important}
+.login-time,.login-form-wrap,.login-input{background:#f4f7ff!important;border-color:#dbe6f7!important}
+.login-time strong{color:#477bc4!important}
+.login-input input{background:transparent!important}
+.login-input>span{color:#6388c8!important}
+.login-heart{color:#806be2!important;text-shadow:none!important}
+@media(max-width:720px){
+ body{background:linear-gradient(155deg,#f4f9ff,#eaf1ff 62%,#f4efff)!important;background-attachment:scroll!important}
+ .sidebar{background:rgba(255,255,255,.86)!important}
+ .nav a.active{background:linear-gradient(120deg,#e5f1ff,#eeeaff)!important;border-color:#d1def4!important}
+ .glass-panel,.member-tool,#zero-section{padding:13px!important}
+ .stat{background:linear-gradient(145deg,#fff,#edf3ff)!important}
+ .welcome-hero,.owner-banner{border-radius:19px!important}
+}
+</style>
+
 </body></html>
 <style>
 /* Remove the initial-letter circles beside group names */
