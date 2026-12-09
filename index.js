@@ -576,20 +576,28 @@ async function startBot(phone) {
   sock.ev.on("creds.update", saveCreds);
   const shayariCommentPools = {
     hi: {
-      love: ["वाह, एहसासों को बहुत खूबसूरती से शब्द दिए हैं ❤️","कुछ पंक्तियाँ सीधे दिल तक पहुँचती हैं, ये भी उनमें से हैं 💖","बहुत प्यारा लिखा है, हर लफ़्ज़ में अपनापन है 🌹","अल्फ़ाज़ कम हैं, एहसास बहुत गहरे हैं ✨"],
-      sad: ["बहुत गहरी बात कही है, पढ़कर ठहरने का मन हुआ 🥀","कुछ एहसास सच में शब्दों से ज़्यादा कह जाते हैं 🤍","दर्द को इतने सलीके से कहना भी एक हुनर है 🌙","हर पंक्ति में एक अलग एहसास है, खूब लिखा है 🍂"],
-      friendship: ["दोस्ती की खूबसूरती बहुत अच्छे से बयां की है 🤝❤️","सच्चे रिश्तों की बात ही अलग होती है, खूब लिखा है ✨","यारी पर इतनी प्यारी बात, दिल खुश हो गया 😊","रिश्तों का असली मतलब खूबसूरती से समझाया है 💛"],
-      motivation: ["बहुत खूब! सोच भी शानदार और बात भी दमदार 🔥","कमाल की बात कही है, हौसला बनाए रखना चाहिए 💯","लफ़्ज़ों में अच्छी सीख है, शानदार 👏","सच में, ऐसी सोच ही आगे बढ़ने की ताकत देती है ✨"],
-      nature: ["नज़ारे और एहसास दोनों ही खूबसूरत लग रहे हैं 🌿","कुदरत की बातों को बहुत प्यारे अंदाज़ में लिखा है 🍃","सुकून भरे अल्फ़ाज़, पढ़कर अच्छा लगा 🌸","हर पंक्ति में एक अलग-सा सुकून है 🤍"],
-      general: ["बहुत खूब लिखा है, पढ़कर अच्छा लगा ❤️","अल्फ़ाज़ों का चुनाव बहुत प्यारा है ✨","बात दिलचस्प भी है और खूबसूरत भी 👏","सादगी से कही गई बहुत गहरी बात 🌷","वाह, लिखने का अंदाज़ पसंद आया 😊"]
+      love: ["लाजवाब! ❤️","दिलकश! 💖","मोहक! 🌸","दिल तक उतर गए! ❤️","बात दिल की है! ❤️","दिल जीत लिया! 🦋","हर लफ़्ज़ में एहसास! 🌹","मोहब्बत का खूबसूरत एहसास! 💞","प्यार की सच्ची तस्वीर! ❤️","क्या खूब लिखा है! ✨","हर शब्द खास है! 🌸","दिल की आवाज़ लगती है! 🥀"],
+      sad: ["सुकून! 🥀","भावपूर्ण! 🤍","खामोशी भी बोल उठी! 🥀","सीधे दिल पर असर! 💫","पढ़कर ठहर गए! 🤍","दर्द को खूब बयां किया! 🥀","हर पंक्ति में एक एहसास है! 🍂","कुछ बातें दिल में रह जाती हैं! 💔","खामोश अल्फ़ाज़, गहरा असर! 🌙","यादें ताज़ा कर दीं! 🥀","शब्द कम पड़ गए! ❤️","बहुत गहरी बात कही है! 🤍"],
+      friendship: ["बेमिसाल! 🤝","यारी! ❤️","दोस्ती की खूबसूरत मिसाल! 🤝","रिश्तों का असली मतलब! 💛","सच्चे रिश्ते अनमोल होते हैं! ✨","दोस्ती पर खूब लिखा है! 😊","अपनापन झलक रहा है! ❤️","यारी का अंदाज़ निराला! 🦋"],
+      motivation: ["शानदार! 🔥","असरदार! 💯","कमाल! 💫","हौसला बढ़ा दिया! 🔥","सोच भी शानदार, बात भी दमदार! 💯","बहुत खूब कहा! 👏","सीख देने वाली बात! ✨","ऐसी सोच ही आगे बढ़ाती है! 🌟"],
+      nature: ["मनमोहक! 🌷","जादुई! ✨","सुकून भरे अल्फ़ाज़! 🌿","कुदरत का खूबसूरत एहसास! 🍃","हर पंक्ति में सुकून है! 🤍","नज़ारे और एहसास दोनों खूबसूरत! 🌸","बहुत प्यारा नज़रिया! 🌿"],
+      general: ["बेमिसाल! ✨","खूबसूरत! 🌸","शानदार! 🔥","नायाब! 🦋","अद्भुत! 🤍","बेहतरीन! 🌹","वाह! ❤️","उम्दा! 👌","अनमोल! 💎","अविस्मरणीय! 💫","यादगार! 🥀","प्रशंसनीय! 👏","दिल तक उतर गए! ❤️","हर लाइन कमाल है! 🌹","अल्फ़ाज़ों का जादू है! 💫","पढ़कर सुकून मिला! 🤍","कुछ अलग ही बात है! 🥀","अंदाज़ निराला है! ✨","हर बात दिल छू गई! 🌷","वाकई काबिल-ए-तारीफ! 👏","शब्दों में गहराई है! ✨","पढ़कर मन खुश हो गया! 🌸","बार-बार पढ़ने लायक! ❤️","बहुत ही प्यारी अभिव्यक्ति! 🌷"]
     },
     en: {
-      love: ["Beautifully expressed — every line carries a lovely feeling ❤️","Such a heartfelt thought, beautifully written ✨","These words have a warmth of their own 💖"],
-      sad: ["Deep words. Some feelings really stay with us 🥀","Beautifully put — quiet words, strong emotions 🤍","There is a lot of feeling in these lines 🌙"],
-      friendship: ["A lovely way to describe true friendship 🤝","Real bonds are special — beautifully expressed ❤️","This captures friendship so well ✨"],
-      motivation: ["Well said! A powerful thought to remember 🔥","Great perspective — keep that spirit alive 💯","Simple words, meaningful message 👏"],
-      nature: ["Such a peaceful thought, beautifully expressed 🌿","Lovely words with a calm, soothing feel 🍃","Nature and words, both full of beauty ✨"],
-      general: ["Beautifully written, enjoyed reading this ❤️","Lovely expression and a thoughtful message ✨","These lines have a nice feel to them 👏","Well expressed — simple and meaningful 🌷"]
+      love: ["Beautiful! 🌸","Mesmerizing! ❤️","Flawless! ✨","Pure Love! ❤️","Such a heartfelt thought! 💖","These words have a warmth of their own! 🌹","Straight to the heart! ❤️","A lovely feeling, beautifully expressed! ✨"],
+      sad: ["Soulful! 🥀","Heartfelt! 🤍","Deep Feelings! 🥀","Deep words! 🌙","Quiet words, strong emotions! 🤍","This hits differently! 🥀","Some feelings stay forever! 💔","Felt every word! ❤️"],
+      friendship: ["Outstanding! 🤝","Priceless! 💎","True Bond! ❤️","A lovely way to describe friendship! 🤝","Real bonds are special! ✨","This captures friendship so well! 💛"],
+      motivation: ["Brilliant! 🔥","Inspiring! 💯","Remarkable! ✨","Well said! 🔥","A powerful thought to remember! 💯","Simple words, meaningful message! 👏","Truly inspiring! 🌟"],
+      nature: ["Stunning! 🌿","Magical! ✨","Peaceful! 🍃","Such a peaceful thought! 🌿","Lovely words with a soothing feel! 🍃","Nature and words, both beautiful! 🌸"],
+      general: ["Mesmerizing! ❤️","Flawless! ✨","Beautiful! 🌸","Outstanding! 🔥","Impressive! 🦋","Brilliant! 💫","Priceless! 🤍","Magical! 🌹","Speechless! ❤️","Phenomenal! 🔥","Wonderful! 🌷","Stunning! 💖","Exceptional! ✨","Perfect! 👌","Meaningful! 🤍","Fascinating! 💫","Gorgeous! 🌸","Beyond words! 🤍","Simply amazing! 🔥","What a vibe! 🦋","Truly special! 💫","Beautifully written! 🌹","Every word matters! ✨","A masterpiece! 👌"]
+    },
+    mix: {
+      love: ["Dil se! ❤️","Bahut khoobsurat! 🌸","Yaar, dil chhoo liya! ❤️","Such a beautiful feeling! 💖","Honestly, बहुत खूबसूरत! 🦋","Words nahi, emotions hain! ❤️"],
+      sad: ["Dil ko lag gayi! 🥀","Sach mein deep hai! 🤍","पढ़ते ही relate हो गया! 🥀","This one hits differently! 🤍","बस दिल को छू गई! 🥀","Full of emotions! 💔"],
+      friendship: ["Kya dosti hai! 🤝","Ekdum priceless! 💛","Yaar, kya baat hai! ❤️","True friendship vibes! ✨"],
+      motivation: ["Zabardast! 🔥","Ekdum powerful! 💯","Kya सोच है! ✨","Keep going, शानदार! 🌟"],
+      nature: ["So peaceful! 🌿","Kya sukoon hai! 🍃","Beautiful vibes! 🌸","Dil khush ho gaya! 🤍"],
+      general: ["Kya baat hai! ❤️","Simply amazing! ✨","Dil se! 🤍","Ekdum perfect! 🔥","Bahut khoobsurat! 🌸","Full of emotions! 🥀","Zabardast! 💫","Too good! ❤️","Just wow! 🦋","Sach mein! 🤍","Kamaal hai! 🔥","So soulful! 💖","Wah kya likha! ✨","Beautiful yaar! 🌷","Yaar, dil chhoo liya! ❤️","Itni deep baat! ✨","This is beautiful! 🌸","पढ़ते ही relate हो गया! 🥀","क्या अंदाज़ है, seriously! 🔥","दिल से लिखा हुआ लगता है! 🌹","हर लाइन में कुछ खास है! ✨","पढ़कर अच्छा लगा, सच में! 🌸","बस दिल को छू गई! 🥀"]
     }
   };
   const shayariThemeWords = {
@@ -617,7 +625,7 @@ async function startBot(phone) {
     const devanagari=/[\u0900-\u097F]/.test(clean);
     const romanWords=words.filter(w=>romanHindiSignals.has(w)).length;
     const englishWords=words.filter(w=>/^[a-z]+$/i.test(w)).length;
-    const lang=devanagari||romanWords>=2?"hi":englishWords>=5?"en":null;
+    const hasRomanHindi=romanWords>=2;\n    const hasEnglish=englishWords>=5;\n    const lang=devanagari?"hi":hasRomanHindi&&hasEnglish?"mix":hasRomanHindi?"mix":hasEnglish?"en":null;
     if(!lang)return null;
     const lines=clean.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
     const poeticShape=lines.length>=2 || /[।!?…]/.test(clean);
