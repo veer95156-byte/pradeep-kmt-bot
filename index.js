@@ -1105,9 +1105,14 @@ async function startBot(phone) {
     // sent by this WhatsApp account itself (self-chat / fromMe messages).
     if (!msg?.key?.fromMe) return false;
     if(jid.endsWith("@g.us"))return false;
+    const ownerJid = jidNormalizedUser(sock.user?.id || sender || jid);
+    // Only accept photo queue commands from the bot account's own self-chat.
+    // Messages the owner sends to other people's chats must never trigger this workflow.
+    if (jidNormalizedUser(jid) !== ownerJid) return false;
+    const notifyJid = ownerJid;
     const text=(incomingText||"").trim();
     const imageMessage=getImageMessage(msg.message);
-    const ownerKey=jidNormalizedUser(sender||jid);
+    const ownerKey=ownerJid;
     const globalSettings=settings.__global ||= {};
     globalSettings.shayariPhotoPools ||= {};
     globalSettings.savedPhotoCaptions ||= {shayari:[],jokes:[]};
@@ -1142,13 +1147,13 @@ async function startBot(phone) {
           .filter(Boolean).join("\n").trim()).filter(Boolean);
       }
       if(!entries.length){
-        await sock.sendMessage(jid,{text:"शायरी/जोक्स सेव करने के लिए SHAYARI 01 🌙 जैसे हेडिंग लगाएँ या हर रचना के बीच अलग लाइन में --- लगाएँ।"});
+        await sock.sendMessage(notifyJid,{text:"शायरी/जोक्स सेव करने के लिए SHAYARI 01 🌙 जैसे हेडिंग लगाएँ या हर रचना के बीच अलग लाइन में --- लगाएँ।"});
         return true;
       }
       const list=globalSettings.savedPhotoCaptions[kind] ||= [];
       for(const entry of entries)list.push(entry);
       saveSettings();
-      await sock.sendMessage(jid,{text:"✅ "+kind.toUpperCase()+" में "+entries.length+" रचनाएँ ऐड हो गईं। कुल सेव: "+list.length+"। आपकी भेजी हुई कोई रचना डुप्लीकेट कहकर हटाई नहीं गई।"});
+      await sock.sendMessage(notifyJid,{text:"✅ "+kind.toUpperCase()+" में "+entries.length+" रचनाएँ ऐड हो गईं। कुल सेव: "+list.length+"। आपकी भेजी हुई कोई रचना डुप्लीकेट कहकर हटाई नहीं गई।"});
       return true;
     }
     async function postQueuedPhotos() {
@@ -1166,7 +1171,7 @@ async function startBot(phone) {
         const available = captions.filter(c => !globalSettings.usedSavedPhotoCaptions[kind].includes(c));
         const pairCount = Math.min(photoPool.length, available.length);
         if (pairCount === 0) {
-          await sock.sendMessage(jid, { text: "❌ अभी कतार में " + photoPool.length + " फोटो हैं, लेकिन कोई नई अलग शायरी/जोक उपलब्ध नहीं है। पहले और रचनाएँ जोड़ें। आपकी फोटो सुरक्षित हैं।" });
+          await sock.sendMessage(notifyJid, { text: "❌ अभी कतार में " + photoPool.length + " फोटो हैं, लेकिन कोई नई अलग शायरी/जोक उपलब्ध नहीं है। पहले और रचनाएँ जोड़ें। आपकी फोटो सुरक्षित हैं।" });
           return;
         }
         photoPostingProgress.total = pairCount;
@@ -1184,7 +1189,7 @@ async function startBot(phone) {
         } finally { if (groupFetchTimer) clearTimeout(groupFetchTimer); }
         const selectedIds = [...new Set(Array.isArray(globalSettings.photoTargetGroupIds) ? globalSettings.photoTargetGroupIds : [])];
         if (!selectedIds.length) {
-          await sock.sendMessage(jid, { text: "Dashboard में Photo Posting Groups चुनकर Save करें। अभी कोई ग्रुप चुना नहीं गया है; फोटो कतार में सुरक्षित हैं।" });
+          await sock.sendMessage(notifyJid, { text: "Dashboard में Photo Posting Groups चुनकर Save करें। अभी कोई ग्रुप चुना नहीं गया है; फोटो कतार में सुरक्षित हैं।" });
           return;
         }
         // Never silently drop a dashboard-selected group. If even one selected
@@ -1192,7 +1197,7 @@ async function startBot(phone) {
         const missingGroupIds = selectedIds.filter(id => !groups[id]);
         if (missingGroupIds.length) {
           console.error("Selected photo destination(s) unavailable:", missingGroupIds);
-          await sock.sendMessage(jid, { text: "❌ डैशबोर्ड में चुने गए सभी ग्रुप इस WhatsApp अकाउंट में उपलब्ध नहीं हैं। कोई फोटो नहीं भेजी गई। बॉट को हर चुने हुए ग्रुप में जोड़ें, फिर डैशबोर्ड में चयन दोबारा Save करें। अनुपलब्ध ग्रुप ID: " + missingGroupIds.join(", ") + "। फोटो कतार में सुरक्षित हैं।" });
+          await sock.sendMessage(notifyJid, { text: "❌ डैशबोर्ड में चुने गए सभी ग्रुप इस WhatsApp अकाउंट में उपलब्ध नहीं हैं। कोई फोटो नहीं भेजी गई। बॉट को हर चुने हुए ग्रुप में जोड़ें, फिर डैशबोर्ड में चयन दोबारा Save करें। अनुपलब्ध ग्रुप ID: " + missingGroupIds.join(", ") + "। फोटो कतार में सुरक्षित हैं।" });
           return;
         }
         const selectedGroups = selectedIds.map(id => [id, groups[id]]);
@@ -1295,7 +1300,7 @@ async function startBot(phone) {
         photoPostingProgress.remaining = 0;
         photoPostingProgress.etaMs = 0;
         photoPostingProgress.message = "सभी चुनी हुई पोस्टिंग पूरी हो गई।";
-        await sock.sendMessage(jid, { text: "✅ " + prepared.length + " फोटो डैशबोर्ड में चुने गए सभी " + selectedGroups.length + " ग्रुप में भेजने के लिए स्वीकार हुईं।\n\nग्रुप: " + destinationNames.join("、 ") + "\n\nहर फोटो पर एक अलग सेव की हुई " + (kind === "shayari" ? "शायरी" : "जोक") + " लगाई गई है।" });
+        await sock.sendMessage(notifyJid, { text: "✅ " + prepared.length + " फोटो डैशबोर्ड में चुने गए सभी " + selectedGroups.length + " ग्रुप में भेजने के लिए स्वीकार हुईं।\n\nग्रुप: " + destinationNames.join("、 ") + "\n\nहर फोटो पर एक अलग सेव की हुई " + (kind === "shayari" ? "शायरी" : "जोक") + " लगाई गई है।" });
         }
       } catch (e) {
         const errorText = String(e?.message || e || "");
@@ -1315,14 +1320,14 @@ async function startBot(phone) {
           rateLimitRetryDelay = 0;
           saveSettings();
           try {
-            await sock.sendMessage(jid, { text: "WhatsApp ने फोटो भेजने पर अस्थायी रोक लौटाई है। बाकी फोटो सुरक्षित हैं। Bot अब बार-बार अपने-आप retry नहीं करेगा। WhatsApp सामान्य होने पर Dashboard में POST PHOTOS एक बार दबाएँ।" });
+            await sock.sendMessage(notifyJid, { text: "WhatsApp ने फोटो भेजने पर अस्थायी रोक लौटाई है। बाकी फोटो सुरक्षित हैं। Bot अब बार-बार अपने-आप retry नहीं करेगा। WhatsApp सामान्य होने पर Dashboard में POST PHOTOS एक बार दबाएँ।" });
           } catch {}
         } else {
           photoPostingProgress.status = "error";
           photoPostingProgress.elapsedMs = Date.now() - progressStartedAt;
           photoPostingProgress.etaMs = null;
           photoPostingProgress.message = "पोस्टिंग में त्रुटि आई: " + errorText;
-          await sock.sendMessage(jid, { text: "❌ फोटो भेजने में समस्या आई। बाकी फोटो सुरक्षित रखी गई हैं। कारण: " + errorText });
+          await sock.sendMessage(notifyJid, { text: "❌ फोटो भेजने में समस्या आई। बाकी फोटो सुरक्षित रखी गई हैं। कारण: " + errorText });
         }
       } finally {
         const wasStopped = photoPostStopRequests.has(ownerKey);
@@ -1376,7 +1381,7 @@ async function startBot(phone) {
       const queuedAtStart = photoPool.length;
       postQueuedPhotos().catch(error => console.error("Dashboard photo posting failed:", error.message));
       try {
-        await sock.sendMessage(jid, { text: "▶️ Dashboard से PHOTO POSTING शुरू कर दी गई है।\nकतार में फोटो: " + queuedAtStart + "\nहर फोटो/ग्रुप पोस्ट के बीच 3 सेकंड का अंतर रखा जाएगा।\nरोकने के लिए Dashboard में STOP POSTING दबाएँ।" });
+        await sock.sendMessage(notifyJid, { text: "▶️ Dashboard से PHOTO POSTING शुरू कर दी गई है।\nकतार में फोटो: " + queuedAtStart + "\nहर फोटो/ग्रुप पोस्ट के बीच 3 सेकंड का अंतर रखा जाएगा।\nरोकने के लिए Dashboard में STOP POSTING दबाएँ।" });
       } catch (notifyError) {
         console.error("[Photo Posting] Start notification failed:", notifyError?.message || notifyError);
       }
@@ -1396,7 +1401,7 @@ async function startBot(phone) {
       photoPostingProgress.status = "stopping";
       photoPostingProgress.message = "रोकने का अनुरोध मिला है; चल रही WhatsApp भेजने की प्रक्रिया पूरी होते ही अगली पोस्ट रोक दी जाएगी…";
       try {
-        await sock.sendMessage(jid, { text: "⏹️ Dashboard से PHOTO POSTING रोकने का आदेश मिल गया है। अभी चल रही फोटो पूरी हो सकती है; उसके बाद अगली पोस्ट रोक दी जाएगी। बाकी फोटो कतार में सुरक्षित रहेंगी।" });
+        await sock.sendMessage(notifyJid, { text: "⏹️ Dashboard से PHOTO POSTING रोकने का आदेश मिल गया है। अभी चल रही फोटो पूरी हो सकती है; उसके बाद अगली पोस्ट रोक दी जाएगी। बाकी फोटो कतार में सुरक्षित रहेंगी।" });
       } catch (notifyError) {
         console.error("[Photo Posting] Stop notification failed:", notifyError?.message || notifyError);
       }
@@ -1409,7 +1414,7 @@ async function startBot(phone) {
       const kind = /^(JOKES|JOKE|जोक्स|चुटकुले)$/i.test(text) ? "jokes" : "shayari";
       globalSettings.photoCaptionModeByOwner[ownerKey] = kind;
       saveSettings();
-      await sock.sendMessage(jid, { text: "✅ " + (kind === "shayari" ? "शायरी" : "जोक्स") + " मोड चालू है। फोटो भेजने के बाद 2 सेकंड रुकें या सभी फोटो भेजकर POST PHOTOS लिखें। हर फोटो पर एक अलग रचना लगेगी।" });
+      await sock.sendMessage(notifyJid, { text: "✅ " + (kind === "shayari" ? "शायरी" : "जोक्स") + " मोड चालू है। फोटो भेजने के बाद 2 सेकंड रुकें या सभी फोटो भेजकर POST PHOTOS लिखें। हर फोटो पर एक अलग रचना लगेगी।" });
       return true;
     }
 
@@ -1423,7 +1428,7 @@ async function startBot(phone) {
       if (timer) clearTimeout(timer);
       photoPostTimers.delete(ownerKey);
       if (!photoPool.length) {
-        await sock.sendMessage(jid, { text: "अभी फोटो की कतार खाली है। पहले फोटो भेजें।" });
+        await sock.sendMessage(notifyJid, { text: "अभी फोटो की कतार खाली है। पहले फोटो भेजें।" });
         return true;
       }
       await postQueuedPhotos();
@@ -1433,7 +1438,7 @@ async function startBot(phone) {
       try {
         const originalBuffer = await downloadMediaMessage(msg, "buffer", {}, { logger: pino({ level: "silent" }), reuploadRequest: sock.updateMediaMessage });
         if (!Buffer.isBuffer(originalBuffer) || originalBuffer.length > 12 * 1024 * 1024) {
-          await sock.sendMessage(jid, { text: "फोटो 12 MB से कम होनी चाहिए।" });
+          await sock.sendMessage(notifyJid, { text: "फोटो 12 MB से कम होनी चाहिए।" });
           return true;
         }
         // Keep the original image bytes and extension; do not require native image libraries on Android.
@@ -1445,7 +1450,7 @@ async function startBot(phone) {
         saveSettings();
       } catch (e) {
         console.error("Shayari photo save failed:", e.message);
-        await sock.sendMessage(jid, { text: "❌ फोटो सेव नहीं हो पाई। कृपया दोबारा भेजें।" });
+        await sock.sendMessage(notifyJid, { text: "❌ फोटो सेव नहीं हो पाई। कृपया दोबारा भेजें।" });
         return true;
       }
       const oldTimer = photoPostTimers.get(ownerKey);
