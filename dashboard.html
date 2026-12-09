@@ -317,7 +317,58 @@ button{padding:5px 8px;font-size:9px;border-radius:8px;min-height:27px;box-shado
 .live-count-actions #stopPhotos{border-color:rgba(255,90,100,.8)!important;color:#ff9b9f!important;box-shadow:0 0 8px rgba(255,70,90,.35)}
 @keyframes neonActionPulse{from{filter:brightness(.82);box-shadow:0 0 4px rgba(65,255,170,.25),inset 0 0 5px rgba(65,255,170,.05)}to{filter:brightness(1.16);box-shadow:0 0 12px rgba(65,255,170,.62),inset 0 0 10px rgba(65,255,170,.14)}}
 @media(prefers-reduced-motion:reduce){.live-count-actions button{animation:none}}
-.remember-row{display:flex;align-items:center;gap:10px;text-align:left;margin:4px 2px 13px;padding:10px 11px;border:1px solid #d7aa4844;border-radius:12px;background:linear-gradient(110deg,#d7aa4810,#6ccfff0b);color:#f2e4bf;font-size:12px;cursor:pointer}.remember-row input{position:absolute;opacity:0;width:1px;height:1px}.remember-box{width:19px;height:19px;flex:0 0 19px;border:1.5px solid #d7aa48;border-radius:6px;background:#071329;display:grid;place-items:center}.remember-row input:checked+.remember-box{background:linear-gradient(135deg,#d8ae50,#9c7429);box-shadow:0 0 12px #d7aa4855}.remember-row input:checked+.remember-box:after{content:"✓";color:#111;font-weight:900;font-size:13px}.remember-row small{display:block;color:#aebfdd;font-size:9px;margin-top:3px}.remember-row:focus-within{outline:2px solid #8feaff;outline-offset:2px}</style>
+.remember-row{display:flex;align-items:center;gap:10px;text-align:left;margin:4px 2px 13px;padding:10px 11px;border:1px solid #d7aa4844;border-radius:12px;background:linear-gradient(110deg,#d7aa4810,#6ccfff0b);color:#f2e4bf;font-size:12px;cursor:pointer}.remember-row input{position:absolute;opacity:0;width:1px;height:1px}.remember-box{width:19px;height:19px;flex:0 0 19px;border:1.5px solid #d7aa48;border-radius:6px;background:#071329;display:grid;place-items:center}.remember-row input:checked+.remember-box{background:linear-gradient(135deg,#d8ae50,#9c7429);box-shadow:0 0 12px #d7aa4855}.remember-row input:checked+.remember-box:after{content:"✓";color:#111;font-weight:900;font-size:13px}.remember-row small{display:block;color:#aebfdd;font-size:9px;margin-top:3px}.remember-row:focus-within{outline:2px solid #8feaff;outline-offset:2px}
+/* PRADEEP KMT BOT — premium luxury visual refresh */
+:root{
+ --lux-bg:#100d10;--lux-panel:#1c171c;--lux-panel2:#241d23;
+ --lux-gold:#d8b879;--lux-gold2:#f0d9a6;--lux-rose:#8d5967;
+ --lux-ink:#f6efe6;--lux-muted:#b8aeb1;--lux-line:rgba(216,184,121,.22);
+ --lux-shadow:0 18px 48px rgba(0,0,0,.34);
+}
+html,body{background:radial-gradient(ellipse at 85% 0%,rgba(141,89,103,.20),transparent 34%),linear-gradient(145deg,#100d10,#171217 58%,#0e0c0f)!important;color:var(--lux-ink)!important}
+body{background-attachment:fixed!important}
+.app-shell{background:transparent!important}
+.sidebar,.glass,.glass-panel,.stat,.group,.member,.member-tool,.time-widget,.owner-banner,.welcome-hero,.login-time,.section-group-select,.login-card,.login-form-wrap{
+ background:linear-gradient(155deg,rgba(39,31,38,.96),rgba(25,21,25,.96))!important;
+ border:1px solid var(--lux-line)!important;box-shadow:var(--lux-shadow),inset 0 1px rgba(255,255,255,.035)!important;
+ backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important;
+ color:var(--lux-ink)!important
+}
+.sidebar{border-radius:22px!important}
+.profile-card,.owner-banner{border-radius:18px!important}
+.profile-avatar,.stat-icon,.nav-icon{filter:saturate(.75)}
+.profile-greeting,.topbar h1,.section-title h2,.section-title h3,h1,h2,h3{color:var(--lux-gold2)!important;letter-spacing:.01em}
+.eyebrow,.profile-caption,.sidebar-foot,.muted,.sub,.login-subtitle,.login-private{color:var(--lux-muted)!important}
+.nav a{border:1px solid transparent!important;border-radius:13px!important;color:#d8cdd0!important;transition:all .2s ease!important}
+.nav a:hover,.nav a.active{background:linear-gradient(100deg,rgba(216,184,121,.16),rgba(141,89,103,.13))!important;border-color:var(--lux-line)!important;color:var(--lux-gold2)!important}
+button,.btn,button.primary{background:linear-gradient(135deg,#e3c58b,#b88f55)!important;color:#21191b!important;border:1px solid rgba(255,232,184,.55)!important;border-radius:12px!important;font-weight:700!important;box-shadow:0 8px 22px rgba(184,143,85,.18)!important}
+button:hover,.btn:hover{filter:brightness(1.07);transform:translateY(-1px)}
+button.alt,.alt{background:rgba(255,255,255,.045)!important;color:var(--lux-gold2)!important;border:1px solid var(--lux-line)!important;box-shadow:none!important}
+input,select,textarea,.login-input{background:#171217!important;color:var(--lux-ink)!important;border:1px solid rgba(216,184,121,.25)!important;border-radius:12px!important}
+input:focus,select:focus,textarea:focus{border-color:var(--lux-gold)!important;box-shadow:0 0 0 3px rgba(216,184,121,.13)!important}
+input::placeholder,textarea::placeholder{color:#8f858b!important}
+.stat,.group,.member,.member-tool{border-radius:17px!important}
+.stat:hover,.group:hover,.member:hover{border-color:rgba(216,184,121,.42)!important;transform:translateY(-2px);transition:.2s ease}
+hr,.divider{border-color:var(--lux-line)!important}
+.login-scene{background:radial-gradient(ellipse at 50% 8%,rgba(141,89,103,.25),transparent 38%),linear-gradient(145deg,#100d10,#211820 58%,#100d10)!important}
+.login-card{width:min(100%,420px)!important;border-radius:25px!important;padding:30px!important;position:relative;overflow:hidden}
+.login-card:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,transparent,var(--lux-gold),#f2dfb4,var(--lux-rose),transparent)}
+.login-logo{background:linear-gradient(145deg,#d9bd83,#8d5967)!important;color:#21191b!important;box-shadow:0 10px 28px rgba(216,184,121,.2)!important}
+.login-heading{color:var(--lux-gold2)!important;font-family:Georgia,serif!important;letter-spacing:.015em!important}
+.login-form-wrap{border-radius:17px!important;padding:18px!important}
+.login-brand{color:var(--lux-gold)!important;letter-spacing:2px!important}
+.login-input{min-height:50px!important}
+.remember-row{color:#e9dfe0!important}
+.remember-row small{color:var(--lux-muted)!important}
+.remember-box{border-color:var(--lux-gold)!important}
+#err{color:#f0a5a5}
+@media(max-width:720px){
+ .sidebar{border-radius:18px!important}
+ .login-card{padding:22px!important}
+ .main{padding-bottom:90px!important}
+}
+
+</style>
 
 <style id="pradeep-web-premium-redesign">
 :root{color-scheme:light;--ink:#252333;--muted:#858294;--wine:#86516d;--rose:#c88ca5;--gold:#c8a875;--paper:#f6f3f0;--white:#fffdfa;--line:#e9e2df;--shadow:0 18px 50px rgba(47,34,46,.08)}
