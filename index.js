@@ -134,7 +134,7 @@ function getPhotoCaptionSettings() {
   const pools = settings.__global.shayariPhotoPools || {};
   const photoQueueCount = Object.values(pools).reduce((total, list) => total + (Array.isArray(list) ? list.length : 0), 0);
   const photoTargetGroupIds = Array.isArray(settings.__global.photoTargetGroupIds) ? settings.__global.photoTargetGroupIds : [];
-  return { ...settings.__global.photoCaption, postingGapSeconds: [3,6,9,12].includes(Number(settings.__global.photoPostingGapSeconds)) ? Number(settings.__global.photoPostingGapSeconds) : 5, photoTargetGroupIds, shayariCount: (saved.shayari || []).length, jokesCount: (saved.jokes || []).length, photoQueueCount };
+  return { ...settings.__global.photoCaption, postingGapSeconds: [3,6,9,12].includes(Number(settings.__global.photoPostingGapSeconds)) ? Number(settings.__global.photoPostingGapSeconds) : 3, photoTargetGroupIds, shayariCount: (saved.shayari || []).length, jokesCount: (saved.jokes || []).length, photoQueueCount };
 }
 
 function updatePhotoPostingGap(seconds) { const value=Number(seconds); if (![3,6,9,12].includes(value)) throw new Error("Posting gap must be 3, 6, 9 or 12 seconds."); settings.__global ??= {}; settings.__global.photoPostingGapSeconds=value; saveSettings(); return value; }
@@ -1605,7 +1605,7 @@ const normalizeEntry = value => String(value || "")
       await sock.sendMessage(notifyJid,{text:"✅ "+kind.toUpperCase()+" इम्पोर्ट पूरा।\nपहचानी गई रचनाएँ: "+entries.length+sequenceReport+"\nनई जोड़ी गईं: "+addedCount+"\nडुप्लीकेट रचनाएँ: "+(entries.length-addedCount)+"\nकुल सेव: "+list.length+"।"});
       return true;
     }
-    async function postQueuedPhotos(gapSeconds = 5) {
+    async function postQueuedPhotos(gapSeconds = 3) {
       if (pendingPhotoPosts.has(ownerKey) || photoPool.length === 0) return;
       pendingPhotoPosts.set(ownerKey, true);
       let sentCount = 0;
@@ -1812,7 +1812,7 @@ const normalizeEntry = value => String(value || "")
       }
     }
     // Expose the same owner-only queue sender to the authenticated dashboard.
-    dashboardPhotoPostTrigger = async (gapSeconds = 5) => {
+    dashboardPhotoPostTrigger = async (gapSeconds = 3) => {
       if (connectionStatus !== "connected") throw new Error("WhatsApp bot is not connected.");
       if (!photoPool.length) throw new Error("फोटो की कतार खाली है।");
       if (pendingPhotoPosts.has(ownerKey)) throw new Error("फोटो पोस्ट पहले से चल रही है।");
@@ -1825,7 +1825,7 @@ const normalizeEntry = value => String(value || "")
       photoPostTimers.delete(ownerKey);
       // Start delivery in the background so the dashboard HTTP request
       // returns immediately instead of timing out while photos are sent.
-      const safeGapSeconds = [3,6,9,12].includes(Number(gapSeconds)) ? Number(gapSeconds) : 5;
+      const safeGapSeconds = [3,6,9,12].includes(Number(gapSeconds)) ? Number(gapSeconds) : 3;
       globalSettings.photoPostingGapSeconds = safeGapSeconds;
       saveSettings();
       const queuedAtStart = photoPool.length;
