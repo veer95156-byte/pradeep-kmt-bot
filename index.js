@@ -1655,7 +1655,7 @@ async function startBot(phone) {
         photoPostingProgress.remaining = 0;
         photoPostingProgress.etaMs = 0;
         photoPostingProgress.message = "सभी चुनी हुई पोस्टिंग पूरी हो गई।";
-        await sock.sendMessage(notifyJid, { text: "✅ " + prepared.length + " फोटो डैशबोर्ड में चुने गए सभी " + selectedGroups.length + " ग्रुप में भेजने के लिए स्वीकार हुईं।\n\nग्रुप: " + destinationNames.join("、 ") + "\n\nहर फोटो पर एक अलग सेव की हुई " + (kind === "shayari" ? "शायरी" : "जोक") + " लगाई गई है।" });
+        await sock.sendMessage(notifyJid, { text: "✅ PHOTO POSTING पूरी हो गई।\n\nसफल पोस्ट: " + sentCount + " / " + totalDeliveries + "\nफोटो: " + prepared.length + "\nग्रुप: " + selectedGroups.length + "\n\nचुने गए ग्रुप: " + destinationNames.join("、 ") + "\nहर फोटो पर अलग सेव की हुई " + (kind === "shayari" ? "शायरी" : "जोक") + " लगाई गई।" });
         }
       } catch (e) {
         const errorText = String(e?.message || e || "");
@@ -1693,6 +1693,7 @@ async function startBot(phone) {
           photoPostingProgress.etaMs = null;
           photoPostingProgress.remaining = Math.max(0, photoPostingProgress.total - photoPostingProgress.sent);
           photoPostingProgress.message = "पोस्टिंग रोक दी गई। बाकी फोटो कतार में सुरक्षित हैं।";
+          try { await sock.sendMessage(notifyJid, { text: "⏹️ PHOTO POSTING रुक गई।\n\nसफल पोस्ट: " + photoPostingProgress.sent + " / " + photoPostingProgress.total + "\nबाकी पोस्ट: " + photoPostingProgress.remaining + "\nबाकी फोटो कतार में सुरक्षित हैं।" }); } catch (notifyError) { console.error("[Photo Posting] Final stop notification failed:", notifyError?.message || notifyError); }
           photoPostStopRequests.delete(ownerKey);
         }
         if (photoPostingProgress.status === "preparing") {
