@@ -752,6 +752,33 @@ document.querySelectorAll('.member-tab').forEach(tab=>tab.addEventListener('clic
 
 
 
+
+<style id="unified-neon-green-pulse">
+/* One consistent emerald-lime neon treatment for all primary green actions and highlights. */
+@keyframes fusionNeonGreenPulse{
+ 0%,100%{filter:brightness(1);box-shadow:0 5px 16px #0006,0 0 9px #b7ff4540,0 0 18px #b7ff4520;border-color:#b7ff45!important}
+ 50%{filter:brightness(1.16);box-shadow:0 5px 18px #0007,0 0 13px #b7ff45a8,0 0 30px #b7ff4566,0 0 46px #b7ff4524;border-color:#dcff9b!important}
+}
+@keyframes fusionGreenTextGlow{
+ 0%,100%{text-shadow:0 0 5px #b7ff4530}
+ 50%{text-shadow:0 0 8px #b7ff45a0,0 0 16px #b7ff4560}
+}
+/* Primary lime buttons throughout the dashboard, including import and save actions. */
+#app button:not(.alt):not(:disabled),#login #form button:not(:disabled){
+ animation:fusionNeonGreenPulse 2.1s ease-in-out infinite!important;
+}
+/* Green feature badges/highlights use the same restrained neon pulse. */
+#app .hero-chip,#app .owner-role,#app .brand-mark,#app .stat-icon,
+#app #status{
+ animation:fusionNeonGreenPulse 2.6s ease-in-out infinite!important;
+}
+/* Keep the original red/green blinking LED toggles untouched. */
+#app .toggle input,#app .toggle:has(input){animation:none!important}
+@media(prefers-reduced-motion:reduce){
+ #app button:not(.alt),#login #form button,#app .hero-chip,#app .owner-role,#app .brand-mark,#app .stat-icon,#app #status{animation:none!important}
+}
+</style>
+
 </body>
 
 
