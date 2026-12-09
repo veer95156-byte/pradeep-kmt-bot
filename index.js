@@ -573,11 +573,11 @@ async function chooseAccount() {
     }
   }
   let phone = "";
-  while (!/^\\d{8,15}$/.test(phone)) {
+  while (!/^\d{8,15}$/.test(phone)) {
     phone = (await rl.question(
       "Enter the WhatsApp number with country code (digits only, no + or spaces): "
-    )).replace(/\\D/g, "");
-    if (!/^\\d{8,15}$/.test(phone)) console.log("Invalid number format. Try again.");
+    )).replace(/\D/g, "");
+    if (!/^\d{8,15}$/.test(phone)) console.log("Invalid number format. Try again.");
   }
   return phone;
 }
