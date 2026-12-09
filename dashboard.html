@@ -1097,6 +1097,43 @@ button:active{animation:none}
   opacity:1!important;
 }
 </style>
+<style id="single-led-dot-final">
+@keyframes singleLedHaloPulse{
+  0%,100%{box-shadow:0 0 4px currentColor,0 0 9px currentColor,0 0 15px currentColor}
+  50%{box-shadow:0 0 8px currentColor,0 0 17px currentColor,0 0 27px currentColor,0 0 36px currentColor}
+}
+/* Exactly one indicator: use the checkbox itself as the LED dot. */
+#app label.toggle::before{content:none!important;display:none!important}
+#app label.toggle{
+  display:inline-flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  gap:9px!important;
+}
+#app label.toggle input[type="checkbox"]{
+  appearance:none!important;-webkit-appearance:none!important;
+  display:inline-block!important;
+  width:11px!important;height:11px!important;min-width:11px!important;
+  flex:0 0 11px!important;
+  margin:0!important;padding:0!important;
+  border:0!important;border-radius:50%!important;
+  background:#ff315c!important;background-color:#ff315c!important;
+  color:#ff315c!important;
+  opacity:1!important;transform:none!important;
+  box-shadow:0 0 4px currentColor,0 0 9px currentColor,0 0 15px currentColor!important;
+  animation:singleLedHaloPulse 1.4s ease-in-out infinite!important;
+}
+#app label.toggle input[type="checkbox"]:checked{
+  background:#35ff91!important;background-color:#35ff91!important;
+  color:#35ff91!important;
+  box-shadow:0 0 4px currentColor,0 0 9px currentColor,0 0 15px currentColor!important;
+  animation:singleLedHaloPulse 1.4s ease-in-out infinite!important;
+}
+#app label.toggle input[type="checkbox"]::after{content:none!important;display:none!important}
+@media(prefers-reduced-motion:reduce){
+ #app label.toggle input[type="checkbox"]{animation:singleLedHaloPulse 1.4s ease-in-out infinite!important}
+}
+</style>
 </html>
 
 
