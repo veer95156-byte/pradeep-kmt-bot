@@ -4,11 +4,7 @@ import makeWASocket, {
   DisconnectReason,
   useMultiFileAuthState,
   jidNormalizedUser,
-  downloadMediaMessage,
-  generateWAMessage,
-  getMediaKeys,
-  prepareWAMessageMedia,
-  proto
+  downloadMediaMessage
 } from "@whiskeysockets/baileys";
 import pino from "pino";
 import { Jimp } from "jimp";
