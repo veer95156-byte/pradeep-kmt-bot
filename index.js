@@ -1539,37 +1539,76 @@ async function startBot(phone) {
     };
     const genericNumberedHeading = line => /^\s*(?:\*{1,2}\s*)?(?:[0-9०-९]{1,3})(?:[.)\-:]|\s).*$/u.test(String(line).trim());
     const rawLines = rawInput.replace(/\r/g, "").split("\n");
-    const headingRows = rawLines.map((line,index) => ({ number: headingNumber(line), index })).filter(row => row.number !== null && row.number > 0);
-    const hasShayariBlocks = headingRows.length > 0;
-    const numberedShayari = rawLines.some(genericNumberedHeading);
-    if(saveMatch||hasShayariBlocks||numberedShayari){
-      const kind=saveMatch?saveMatch[1].toLowerCase():"shayari";
-      const raw=rawInput;
-      const useExplicitHeadings = headingRows.length > 0;
-      const blocks = [];
+    const markerMode = /^\s*\[SHAYARI_START\]\s*$/im.test(rawInput);
+    let entries = [];
+    let headingNumbers = [];
+    if (markerMode) {
+      let inside = false;
       let current = [];
-      let started = !!saveMatch;
-      for (const line of raw.split(/\r?\n/)) {
-        const isHeading = useExplicitHeadings ? headingNumber(line) !== null : genericNumberedHeading(line);
-        if (isHeading) {
-          if (started && current.some(part => part.trim())) blocks.push(current.join("\n"));
+      let currentId = null;
+      const markerIds = [];
+      for (const line of rawLines) {
+        if (/^\s*\[SHAYARI_START\]\s*$/i.test(line)) {
+          if (inside && current.some(part => part.trim())) entries.push(current.join("\n").trim());
+          inside = true;
           current = [];
-          started = true;
+          currentId = null;
           continue;
         }
-        if (!started) continue;
-        if (/^\s*[━─═_]{3,}\s*$/.test(line)) continue;
+        if (!inside) continue;
+        const idMatch = line.match(/^\s*\[SHAYARI_ID:\s*([0-9०-९]{1,3})\]\s*$/i);
+        if (idMatch) {
+          currentId = Number(normalizeShayariDigits(idMatch[1]));
+          continue;
+        }
+        if (/^\s*\[SHAYARI_END\]\s*$/i.test(line)) {
+          if (current.some(part => part.trim())) entries.push(current.join("\n").trim());
+          if (currentId !== null && currentId > 0) markerIds.push(currentId);
+          inside = false;
+          current = [];
+          currentId = null;
+          continue;
+        }
         current.push(line);
       }
-      if (current.some(part => part.trim())) blocks.push(current.join("\n"));
-      let entries = blocks.map(block => block.split(/\r?\n/)
-        .map(line=>line.trim().replace(/^\*+\s*/,"").replace(/\s*\*+\s*$/,""))
-        .filter(Boolean).join("\n").trim()).filter(Boolean);
+      if (inside && current.some(part => part.trim())) {
+        entries.push(current.join("\n").trim());
+        if (currentId !== null && currentId > 0) markerIds.push(currentId);
+      }
+      headingNumbers = markerIds;
+    } else {
+      const headingRows = rawLines.map((line,index) => ({ number: headingNumber(line), index })).filter(row => row.number !== null && row.number > 0);
+      const numberedShayari = rawLines.some(genericNumberedHeading);
+      if(saveMatch||headingRows.length||numberedShayari){
+        const useExplicitHeadings = headingRows.length > 0;
+        const blocks = [];
+        let current = [];
+        let started = !!saveMatch;
+        for (const line of rawLines) {
+          const isHeading = useExplicitHeadings ? headingNumber(line) !== null : genericNumberedHeading(line);
+          if (isHeading) {
+            if (started && current.some(part => part.trim())) blocks.push(current.join("\n"));
+            current = [];
+            started = true;
+            continue;
+          }
+          if (!started) continue;
+          if (/^\s*[━─═_]{3,}\s*$/.test(line)) continue;
+          current.push(line);
+        }
+        if (current.some(part => part.trim())) blocks.push(current.join("\n"));
+        entries = blocks.map(block => block.split(/\r?\n/)
+          .map(line=>line.trim().replace(/^\*+\s*/,"").replace(/\s*\*+\s*$/,""))
+          .filter(Boolean).join("\n").trim()).filter(Boolean);
+        headingNumbers = headingRows.map(row => row.number);
+      }
+    }
+    if(saveMatch||markerMode||headingNumbers.length||entries.length){
+      const kind=saveMatch?saveMatch[1].toLowerCase():"shayari";
       if(!entries.length){
-        await sock.sendMessage(notifyJid,{text:"शायरी सेव करने के लिए SHAYARI 1 🌙 जैसी हेडिंग रखें।"});
+        await sock.sendMessage(notifyJid,{text:"शायरी सेव नहीं हुई। हर रचना को अलग [SHAYARI_START] और [SHAYARI_END] में रखें।"});
         return true;
       }
-      const headingNumbers = headingRows.map(row => row.number);
       const uniqueHeadingNumbers = [...new Set(headingNumbers)];
       const duplicateHeadingNumbers = headingNumbers.filter((number,index) => headingNumbers.indexOf(number) !== index);
       const firstHeading = headingNumbers.length ? Math.min(...headingNumbers) : 1;
