@@ -16,7 +16,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import readline from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
-import { sendSoundSticker } from "wa-sound-sticker";
+import { sendSoundSticker, buildWhatsAppStickerMeta, transcodeToStickerWebp } from "wa-sound-sticker";
 
 const execFileAsync = promisify(execFile);
 const mediaChoices = new Map();
@@ -784,8 +784,37 @@ async function startBot(phone) {
       const ext=mime.includes("3gpp")?".3gp":mime.includes("quicktime")?".mov":".mp4";
       const videoPath=path.join(tempDir,"source"+ext);
       fs.writeFileSync(videoPath,videoBuffer,{mode:0o600});
+      // Encode the source audio in two Opus passes for WhatsApp Android playback compatibility.
+      const audioPass1=path.join(tempDir,"audio-stereo.ogg");
+      const audioPath=path.join(tempDir,"audio-mono.ogg");
+      const maxAudioSeconds=10;
+      await execFileAsync("ffmpeg",[
+        "-y","-v","error","-i",videoPath,"-vn","-map","0:a:0","-t",String(maxAudioSeconds),
+        "-ac","2","-ar","48000","-c:a","libopus","-b:a","64k",audioPass1
+      ]);
+      await execFileAsync("ffmpeg",[
+        "-y","-v","error","-i",audioPass1,"-vn","-ac","1","-ar","48000",
+        "-c:a","libopus","-b:a","32k","-f","ogg",audioPath
+      ]);
+      const audioBuffer=fs.readFileSync(audioPath);
+      if(!audioBuffer.length||audioBuffer.length>950000)throw new Error("Encoded audio exceeds WhatsApp sound-sticker size limit.");
+      const probe=await execFileAsync("ffprobe",[
+        "-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",audioPath
+      ]);
+      const audioSeconds=Math.max(1,Math.min(10,Math.round(Number(String(probe.stdout).trim())||1)));
+      const soundSha256=crypto.createHash("sha256").update(audioBuffer).digest("base64");
+      const exifMeta=buildWhatsAppStickerMeta({
+        packName:"PRADEEP KMT BOT",publisher:"PRADEEP KMT BOT",
+        emojis:["🔊"],soundSha256
+      });
+      const webpResult=await transcodeToStickerWebp(videoPath,{
+        hasAudio:true,targetDurationSec:audioSeconds,fit:"cover",meta:exifMeta
+      });
+      if(webpResult.webpBuffer.length>950000)throw new Error("Animated WebP exceeds WhatsApp sound-sticker size limit.");
       const result=await sendSoundSticker(sock,jid,{
-        filePath:videoPath,useVideoAudio:true,fit:"cover",maxDurationSec:10,
+        webpBuffer:webpResult.webpBuffer,audioBuffer,audioSeconds,
+        audioMimetype:"audio/ogg; codecs=opus",soundSha256,
+        width:webpResult.width,height:webpResult.height,isAnimated:true,
         emojis:["🔊"],packName:"PRADEEP KMT BOT",publisher:"PRADEEP KMT BOT"
       });
       if(!result?.hasAudio)throw new Error("इस वीडियो में usable audio track नहीं मिला; कोई silent sticker नहीं भेजा गया।");
