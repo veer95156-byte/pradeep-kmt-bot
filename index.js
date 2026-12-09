@@ -764,7 +764,7 @@ async function startBot(phone) {
     const pnDigits=value=>{
       const raw=String(value||"");
       if(!raw.endsWith("@s.whatsapp.net")&&!raw.endsWith("@c.us"))return "";
-      return raw.split("@")[0].split(":")[0].replace(/\\D/g,"");
+      return raw.split("@")[0].split(":")[0].replace(/\D/g,"");
     };
     const targetDigits=pnDigits(target);
     return !!targetDigits&&candidates.some(candidate=>pnDigits(candidate)===targetDigits);
@@ -1497,7 +1497,7 @@ async function startBot(phone) {
     const ownerJid = jidNormalizedUser(sock.user?.id || sender || jid);
     // Only accept photo queue commands from the bot account's own self-chat.
     // Messages the owner sends to other people's chats must never trigger this workflow.
-    if (jidNormalizedUser(jid) !== ownerJid) return false;
+    if (!isOwnerSelfChat(jid)) return false;
     const notifyJid = ownerJid;
     const text=(incomingText||"").trim();
     const imageMessage=getImageMessage(msg.message);
