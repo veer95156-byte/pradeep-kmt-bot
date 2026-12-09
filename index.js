@@ -1617,7 +1617,8 @@ async function startBot(phone) {
       }
 
       saveSettings();
-      const sequenceReport = headingNumbers.length ? "\nनंबर वाली हेडिंग: "+headingNumbers.length+"\nसीरीज़: "+firstHeading+" से "+lastHeading+"\nछूटे नंबर: "+(missingHeadingNumbers.length ? missingHeadingNumbers.join(", ") : "कोई नहीं")+"\nदोहराए नंबर: "+(duplicateHeadingNumbers.length ? [...new Set(duplicateHeadingNumbers)].join(", ") : "कोई नहीं") : "";\n      await sock.sendMessage(notifyJid,{text:"✅ "+kind.toUpperCase()+" इम्पोर्ट पूरा।\nपहचानी गई रचनाएँ: "+entries.length+sequenceReport+"\nनई जोड़ी गईं: "+addedCount+"\nडुप्लीकेट रचनाएँ: "+(entries.length-addedCount)+"\nकुल सेव: "+list.length+"।"});
+      const sequenceReport = headingNumbers.length ? "\nनंबर वाली हेडिंग: "+headingNumbers.length+"\nसीरीज़: "+firstHeading+" से "+lastHeading+"\nछूटे नंबर: "+(missingHeadingNumbers.length ? missingHeadingNumbers.join(", ") : "कोई नहीं")+"\nदोहराए नंबर: "+(duplicateHeadingNumbers.length ? [...new Set(duplicateHeadingNumbers)].join(", ") : "कोई नहीं") : "";
+      await sock.sendMessage(notifyJid,{text:"✅ "+kind.toUpperCase()+" इम्पोर्ट पूरा।\nपहचानी गई रचनाएँ: "+entries.length+sequenceReport+"\nनई जोड़ी गईं: "+addedCount+"\nडुप्लीकेट रचनाएँ: "+(entries.length-addedCount)+"\nकुल सेव: "+list.length+"।"});
       return true;
     }
     async function postQueuedPhotos() {
