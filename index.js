@@ -55,6 +55,10 @@ function loadSettings() {
   try {
     const loaded = JSON.parse(fs.readFileSync(SETTINGS_PATH, "utf8"));
     let removedLegacyStickerData = false;
+    if (loaded.__global && Object.prototype.hasOwnProperty.call(loaded.__global, "webImport")) {
+      delete loaded.__global.webImport;
+      removedLegacyStickerData = true;
+    }
     if (loaded.__global) {
       for (const key of ["stickerAutomation", "stickerLibrary"]) {
         if (Object.prototype.hasOwnProperty.call(loaded.__global, key)) {
@@ -124,142 +128,6 @@ function getPhotoCaptionSettings() {
   const photoTargetGroupIds = Array.isArray(settings.__global.photoTargetGroupIds) ? settings.__global.photoTargetGroupIds : [];
   return { ...settings.__global.photoCaption, photoTargetGroupIds, shayariCount: (saved.shayari || []).length, jokesCount: (saved.jokes || []).length, photoQueueCount };
 }
-
-function getImportSettings() { settings.__global ??= {}; settings.__global.webImport ??= { sources: [], running: false, totalImported: 0, lastStatus: "idle" }; return settings.__global.webImport; }
-function getImportSnapshot() { const state=getImportSettings(); return { running:!!state.running,totalImported:Number(state.totalImported)||0,sources:(state.sources||[]).map(s=>({id:s.id,url:s.url,category:s.category,totalImported:Number(s.totalImported)||0,pagesRead:Number(s.pagesRead)||0,pagesQueued:Number(s.pagesQueued)||0,currentPage:s.currentPage||"",lastChecked:s.lastChecked||null,status:s.status||"waiting",lastError:s.lastError||""})) }; }
-function addImportSource(url,category) {
- if(typeof url!=="string"||url.length>500||!["shayari","jokes"].includes(category))throw new Error("Invalid source");
- let parsed;try{parsed=new URL(url.trim())}catch{throw new Error("Chrome से कॉपी किया हुआ valid website URL डालें।")}
- if(!["http:","https:"].includes(parsed.protocol)||!parsed.hostname.includes("."))throw new Error("केवल public website का http/https link मान्य है।");
- if(["localhost","127.0.0.1","0.0.0.0"].includes(parsed.hostname)||parsed.hostname.endsWith(".local"))throw new Error("यह website address स्वीकार नहीं है।");
- const state=getImportSettings();if(state.sources.some(s=>s.url===parsed.href))throw new Error("यह website पहले से जुड़ी हुई है।");
- state.sources.push({id:crypto.randomUUID(),url:parsed.href,category,totalImported:0,lastChecked:null,status:"waiting",lastError:"",seenIds:[]});saveSettings();return getImportSnapshot();
-}
-function decodeXmlEntities(value) { return String(value||"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Number(n)||32)); }
-async function discoverWebsiteSources() {
- const state=getImportSettings(), found=[], errors=[];
- const searches=[
-  {category:"shayari",q:"हिंदी शायरी"},
-  {category:"shayari",q:"Hindi shayari blog"},
-  {category:"shayari",q:"Hinglish shayari"},
-  {category:"jokes",q:"हिंदी चुटकुले"},
-  {category:"jokes",q:"Hindi jokes blog"},
-  {category:"jokes",q:"Hinglish jokes"}
- ];
- const known=new Set(state.sources.map(s=>{try{return new URL(s.url).hostname.replace(/^www\./,"")}catch{return s.url}}));
- for(const item of searches){
-  try{
-   const rssUrl="https://news.google.com/rss/search?q="+encodeURIComponent(item.q)+"&hl=hi&gl=IN&ceid=IN:hi";
-   const response=await fetch(rssUrl,{headers:{"User-Agent":"Mozilla/5.0 (compatible; PRADEEP-KMT-BOT/1.0; RSS-discovery)","Accept":"application/rss+xml, application/xml, text/xml"},signal:AbortSignal.timeout(15000),redirect:"follow"});
-   if(!response.ok)throw new Error("RSS HTTP "+response.status);
-   const xml=await response.text();if(xml.length>1500000)throw new Error("RSS response too large");
-   for(const itemXml of xml.match(/<item\b[\s\S]*?<\/item>/gi)||[]){
-    const title=decodeXmlEntities((itemXml.match(/<title[^>]*>([\s\S]*?)<\/title>/i)||[])[1]||"");
-    const sourceTag=(itemXml.match(/<source\b([^>]*)>([\s\S]*?)<\/source>/i)||[]);
-    const sourceName=decodeXmlEntities(sourceTag[2]||"");
-    const sourceUrlMatch=(sourceTag[1]||"").match(/url=["']([^"']+)["']/i);
-    const rawLink=decodeXmlEntities(sourceUrlMatch?.[1]||"").trim();
-    if(!rawLink)continue;
-    let target;try{target=new URL(rawLink)}catch{continue}
-    if(!["http:","https:"].includes(target.protocol)||/^(news\.google\.com|google\.com)$/i.test(target.hostname))continue;
-    target.hash="";target.search="";
-    const host=target.hostname.replace(/^www\./,"");
-    if(known.has(host))continue;
-    if(state.sources.length+found.length>=50)break;
-    known.add(host);
-    found.push({url:target.href,category:item.category,title:(title+" · "+sourceName).slice(0,160)});
-   }
-  }catch(error){errors.push(item.q+": "+String(error.message||error).slice(0,100));}
- }
- for(const item of found){
-  try{addImportSource(item.url,item.category);const source=state.sources[state.sources.length-1];if(source)source.discoveredTitle=item.title;}
-  catch{}
- }
- state.discoveryLastRun=new Date().toISOString();
- state.discoveryFound=(Number(state.discoveryFound)||0)+found.length;
- saveSettings();
- return {added:found.length,errors:errors.slice(0,4),snapshot:getImportSnapshot()};
-}
-function decodeWebHtml(value) {
- return value.replace(/<script[\s\S]*?<\/script>/gi," ").replace(/<style[\s\S]*?<\/style>/gi," ")
- .replace(/<br\s*\/?>/gi,"\n").replace(/<\/(p|div|li|h[1-6]|blockquote)>/gi,"\n")
- .replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&lt;/g,"<")
- .replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'")
- .replace(/[ \t]+/g," ").replace(/ *\n */g,"\n").replace(/\n{3,}/g,"\n\n").trim();
-}
-function isRealContentText(text,category) {
- const clean=text.replace(/\s+/g," ").trim(), lower=clean.toLowerCase();
- if(clean.length<35||clean.length>1000)return false;
- if(/(love shayari|shayari in hindi|shayari for girlfriend|best shayari|sad shayari|hindi shayari|romantic shayari|latest shayari|read more|click here|share this|follow us|subscribe|privacy policy|terms and conditions)/i.test(clean))return false;
- if(/^(home|about us|contact us|menu|search|categories|archives|next|previous)\b/i.test(clean))return false;
- if(category==="shayari"){
-  const lines=text.split(/\n+/).map(x=>x.trim()).filter(x=>x.length>=3);
-  const hasPoetryBreaks=lines.length>=2&&lines.length<=8;
-  const hasPoeticPunctuation=(clean.match(/[।!?]/g)||[]).length>=1;
-  const hasDevanagari=/[\u0900-\u097F]/.test(clean);
-  if (isEnglishOnlyShayari(clean)) return false;
-  return hasPoetryBreaks&&(hasDevanagari||hasPoeticPunctuation||clean.length<260);
- }
- const jokeSignals=/(एक बार|एक आदमी|एक दिन|पति|पत्नी|डॉक्टर|टीचर|चुटकुला|जोक|प्रश्न|सवाल|जवाब|फिर बोला|फिर कह)/i.test(clean);
- const dialogue=/(?:^|\s)(?:प्रश्न|उत्तर|टीचर|छात्र|डॉक्टर|मरीज|पति|पत्नी)\s*:/i.test(clean);
- return jokeSignals||dialogue;
-}
-function extractPaginationUrls(html,pageUrl,host) {
- const found=new Set(),base=new URL(pageUrl);
- for(const match of html.matchAll(/<a\b([^>]*?)href\s*=\s*["']([^"']+)["']([^>]*)>([\s\S]*?)<\/a>/gi)){
-  const attrs=(match[1]+" "+match[3]).toLowerCase(),label=decodeWebHtml(match[4]).toLowerCase(),href=match[2];
-  let u;try{u=new URL(href,pageUrl)}catch{continue}
-  if(u.hostname!==host||!["http:","https:"].includes(u.protocol))continue;
-  if(/\.(jpg|jpeg|png|gif|webp|pdf|zip|mp4)(?:$|\?)/i.test(u.pathname))continue;
-  const isNext=/rel\s*=\s*["'][^"']*\bnext\b/i.test(attrs)||/\b(next|older|अगला|पुराना)\b/i.test(label)||/\/page\/\d+\/?$/i.test(u.pathname)||/[?&](page|paged|p)=\d+/i.test(u.search);
-  const isPageNumber=/^\d{1,4}$/.test(label)&&(/[?&](page|paged|p)=\d+/i.test(u.search)||/\/page\/\d+\/?$/i.test(u.pathname)||/pagination|page-numbers/i.test(attrs));
-  if(isNext||isPageNumber){u.hash="";found.add(u.href);}
- }
- return [...found];
-}
-async function fetchPublicHtml(url) {
- const response=await fetch(url,{headers:{"User-Agent":"Mozilla/5.0 (compatible; PRADEEP-KMT-BOT/1.0; public-page-reader)","Accept":"text/html,application/xhtml+xml"},signal:AbortSignal.timeout(15000),redirect:"follow"});
- if(response.status===429)throw new Error("Website ने rate limit लगाया है; कुछ देर बाद दोबारा कोशिश करें।");
- if(!response.ok)throw new Error("Website unavailable (HTTP "+response.status+").");
- const type=response.headers.get("content-type")||"";if(!type.includes("text/html")&&!type.includes("application/xhtml+xml"))throw new Error("यह HTML webpage नहीं है।");
- const html=await response.text();if(html.length>3000000)throw new Error("Webpage 3 MB से बड़ा है; import रोक दिया गया।");
- return html;
-}
-async function importWebsiteSource(source) {
- const first=new URL(source.url),host=first.hostname;
- const queue=[first.href],visited=new Set(),saved=settings.__global.savedPhotoCaptions||(settings.__global.savedPhotoCaptions={shayari:[],jokes:[]});
- saved[source.category]||=[];
- const seen=new Set(source.seenIds||[]),contentSeen=new Set(saved[source.category].map(x=>String(x).replace(/\s+/g," ").trim().toLowerCase()));
- let added=0,matched=0,pagesRead=0;
- const maxPages=100;
- while(queue.length&&pagesRead<maxPages){
-  const pageUrl=queue.shift();if(visited.has(pageUrl))continue;visited.add(pageUrl);
-  let html;try{html=await fetchPublicHtml(pageUrl);}catch(error){if(pagesRead===0)throw error;source.lastError=String(error.message||"Page read failed").slice(0,180);continue;}
-  pagesRead++;source.pagesRead=pagesRead;source.status="reading";source.lastError="";
-  const matches=[...html.matchAll(/<(p|blockquote)\b[^>]*>([\s\S]*?)<\/\1>/gi)];
-  const candidates=matches.map(m=>decodeWebHtml(m[2])).filter(t=>isRealContentText(t,source.category));
-  matched+=candidates.length;
-  for(const content of candidates){
-   const key=content.replace(/\s+/g," ").trim().toLowerCase();
-   const id=crypto.createHash("sha256").update(source.category+"|"+key).digest("hex");
-   if(seen.has(id)||contentSeen.has(key))continue;
-   seen.add(id);saved[source.category].push(content);contentSeen.add(key);added++;
-  }
-  for(const next of extractPaginationUrls(html,pageUrl,host)){if(!visited.has(next)&&!queue.includes(next)&&visited.size+queue.length<maxPages)queue.push(next);}
-  source.pagesQueued=queue.length;source.pagesVisited=pagesRead;source.currentPage=pageUrl;saveSettings();
- }
- source.seenIds=[...seen].slice(-10000);source.totalImported=(Number(source.totalImported)||0)+added;source.pagesRead=pagesRead;source.pagesQueued=queue.length;source.currentPage="";source.lastChecked=new Date().toISOString();source.status=queue.length?"partial":"active";
- if(queue.length)source.lastError="100 पेज की सीमा तक पढ़े; अगली बार आगे के पेज जाँचे जा सकते हैं।";
- else if(!matched)source.lastError=source.category==="shayari"?"पढ़े गए पेजों पर शायरी नहीं मिली।":"पढ़े गए पेजों पर जोक्स नहीं मिले।";
- else source.lastError="";
- const state=getImportSettings();state.totalImported=(Number(state.totalImported)||0)+added;saveSettings();
- return {added,checked:matched,pagesRead,remaining:queue.length};
-}
-let webImportTimer=null,webImportBusy=false;
-async function runWebsiteImport(){const state=getImportSettings();if(webImportBusy)return {skipped:true};webImportBusy=true;let added=0;try{for(const source of state.sources){try{const result=await importWebsiteSource(source);added+=result.added;}catch(error){source.status="error";source.lastError=String(error.message||"Import failed").slice(0,240);source.lastChecked=new Date().toISOString();saveSettings();}}return {added,snapshot:getImportSnapshot()};}finally{webImportBusy=false;}}
-function startWebsiteImport(){const state=getImportSettings();if(!state.sources.length)throw new Error("पहले Chrome से website link जोड़ें।");state.running=true;saveSettings();if(webImportTimer)clearInterval(webImportTimer);runWebsiteImport().catch(error=>console.error("[Website Import]",error.message));webImportTimer=setInterval(()=>{if(getImportSettings().running)runWebsiteImport().catch(error=>console.error("[Website Import]",error.message));},15*60*1000);return getImportSnapshot();}
-function clearWebsiteImportHistory(){const state=getImportSettings();for(const source of state.sources){source.seenIds=[];source.totalImported=0;source.lastError="";source.status="waiting";}state.totalImported=0;saveSettings();return getImportSnapshot();}
-function stopWebsiteImport(){const state=getImportSettings();state.running=false;saveSettings();if(webImportTimer){clearInterval(webImportTimer);webImportTimer=null;}return getImportSnapshot();}
 
 function updatePhotoCaptionEnabled(value) { if (typeof value !== "boolean") throw new Error("Invalid photo caption setting"); settings.__global ??= {}; settings.__global.photoCaption ??= {}; settings.__global.photoCaption.enabled = value; saveSettings(); }
 function updatePhotoTargetGroups(ids) {
@@ -1650,7 +1518,6 @@ async function startBot(phone) {
     }
   });}
 
-if (getImportSettings().running) startWebsiteImport();
 
 try {
   await startDashboard({
@@ -1660,12 +1527,6 @@ try {
     updateMediaAccess,
     getPhotoCaptionSettings,
     getPhotoPostingProgress,
-    getImportSnapshot,
-    addImportSource,
-    discoverWebsiteSources,
-    startWebsiteImport,
-    stopWebsiteImport,
-    clearWebsiteImportHistory,
     getThankYouSettings,
     updateThankYouSettings,
     getShayariReplySettings,
