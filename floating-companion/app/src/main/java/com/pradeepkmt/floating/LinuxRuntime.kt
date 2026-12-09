@@ -90,7 +90,7 @@ class LinuxRuntime(private val context: Context) {
         val staging = File(destination.parentFile, destination.name + "-staging")
         if (staging.exists()) staging.deleteRecursively()
         if (!staging.mkdirs()) error("Cannot create extraction directory")
-        val rootPath = staging.canonicalFile.toPath()
+        val rootPath = staging.toPath().toAbsolutePath().normalize()
         val raw = BufferedInputStream(archive.inputStream())
         val decompressed = if (xz) XZCompressorInputStream(raw) else GzipCompressorInputStream(raw)
         decompressed.use { stream ->
@@ -98,13 +98,16 @@ class LinuxRuntime(private val context: Context) {
                 var entries = 0
                 while (true) {
                     val entry = tar.nextTarEntry ?: break
-                    val relative = if (xz) entry.name.substringAfter('/', "") else entry.name
-                    if (relative.isBlank()) continue
-                    // Do NOT call canonicalFile here: it follows already-extracted symlinks.
-                    // That collapses entries such as usr/bin/perl5.38.2 onto their target and
-                    // causes later archive entries to collide with the link target.
-                    val outPath = staging.toPath().resolve(relative).normalize().toAbsolutePath()
-                    if (!outPath.startsWith(rootPath)) error("Unsafe path in runtime archive")
+                    val archiveName = if (xz) entry.name.substringAfter('/', "") else entry.name
+                    // Tar archives may prefix paths with "./" or "/". Strip harmless prefixes,
+                    // but reject traversal components before resolving inside app-private storage.
+                    val parts = archiveName.split('/').filter { it.isNotEmpty() && it != "." }
+                    if (parts.isEmpty()) continue
+                    if (parts.any { it == ".." }) error("Unsafe path in runtime archive: ${entry.name}")
+                    val relative = parts.joinToString("/")
+                    // Avoid canonicalFile: it follows existing symlinks during extraction.
+                    val outPath = rootPath.resolve(relative).normalize()
+                    if (!outPath.startsWith(rootPath)) error("Unsafe path in runtime archive: ${entry.name}")
                     val out = outPath.toFile()
                     when {
                         entry.isDirectory -> out.mkdirs()
