@@ -1564,6 +1564,14 @@ async function startBot(phone) {
       if(messageId && globalSettings.selfChatShayariImportSeen.includes(messageId)) return true;
 
       const list=globalSettings.savedPhotoCaptions[kind] ||= [];
+      // Refresh older saved Shayari with the new word-aware emoji style before
+      // checking duplicates, while preserving every original word and line.
+      if (kind === "shayari") {
+        for (let i = 0; i < list.length; i++) {
+          const plainText = String(list[i] || "").replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, " ");
+          list[i] = addContextualShayariEmojis(plainText);
+        }
+      }
       const normalizeEntry = value => String(value || "")
         .replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, " ")
         .replace(/[^\p{L}\p{M}\p{N}]+/gu, " ")
