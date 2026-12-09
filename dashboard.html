@@ -953,7 +953,76 @@ button:active{filter:brightness(1.25)!important}
 @media(prefers-reduced-motion:reduce){body:before,body:after{animation:none!important}}
 </style>
 
-</body></html>
+</body>
+
+<style id="final-theme-override-cyber-2026">
+/* FINAL OVERRIDE — intentionally last so older theme blocks cannot overwrite either screen. */
+:root{color-scheme:dark!important;--bg:#070912!important;--panel:#10172b!important;--panel2:#151d35!important;--line:rgba(92,231,255,.34)!important;--text:#f2f5ff!important;--muted:#a1aecb!important;--cyan:#59efff!important;--violet:#a18bff!important;--green:#55e6aa!important;--shadow:0 18px 48px #0008,inset 0 1px #ffffff10!important}
+html,body{background-color:#070912!important;color:#f2f5ff!important;color-scheme:dark!important}
+body{background:radial-gradient(ellipse at 8% 5%,#00d9ff22,transparent 30%),radial-gradient(ellipse at 92% 15%,#9252ff2b,transparent 32%),radial-gradient(ellipse at 50% 100%,#ff3e9b12,transparent 38%),linear-gradient(145deg,#050710,#0c1225 55%,#090817)!important;background-attachment:fixed!important}
+body:before,body:after{display:block!important;content:""!important;position:fixed!important;z-index:0!important;pointer-events:none!important;width:72vw!important;height:2px!important;background:linear-gradient(90deg,transparent,#42edff,#9a6dff,#ff54b4,transparent)!important;filter:drop-shadow(0 0 10px #42edff)!important;opacity:.78!important;animation:finalNeonSweep 8s ease-in-out infinite alternate!important}
+body:before{top:22%!important;left:-20%!important;transform:rotate(-17deg)!important}
+body:after{bottom:17%!important;right:-20%!important;transform:rotate(-17deg)!important;animation-delay:-4s!important}
+@keyframes finalNeonSweep{from{opacity:.28;filter:drop-shadow(0 0 4px #42edff)}to{opacity:.95;filter:drop-shadow(0 0 16px #ff54b4)}}
+.app-shell{position:relative!important;z-index:1!important}
+.sidebar,.glass,.glass-panel,.stat,#zero-section,.member-tool,.group,.member,.topbar,.profile-card,.sidebar-foot,.time-widget,.login-card,.login-form-wrap,.login-input,.login-time,.owner-banner,.welcome-hero{
+ color:#f0f4ff!important;background:linear-gradient(145deg,rgba(19,27,50,.96),rgba(8,13,29,.97))!important;
+ border:1px solid rgba(93,231,255,.34)!important;box-shadow:0 15px 38px #0007,0 0 19px #38dfff18,inset 0 1px #ffffff12!important;
+ -webkit-backdrop-filter:blur(22px) saturate(145%)!important;backdrop-filter:blur(22px) saturate(145%)!important
+}
+.sidebar{background:linear-gradient(155deg,#121d37f5,#090f21f7)!important}
+.brand,.profile-greeting,.topbar h1,.section-title h2,.section-title h3,.group-name,.stat-value,.welcome-copy h2,.owner-details h2,.login-heading{color:#f4f6ff!important}
+.brand-mark,.stat-icon,.group-dp,.profile-avatar{background:linear-gradient(140deg,#00bcd4,#6553e8)!important;color:#fff!important;border-color:#78f2ff!important;box-shadow:0 0 18px #32dcff66!important}
+.profile-caption,.sidebar-foot small,.sub,.muted,.stat-label,.time-widget small,.member small{color:#a5b3d0!important}
+.nav a{color:#bac8e6!important;border-color:transparent!important;background:transparent!important}
+.nav-icon,.eyebrow,.login-brand{color:#65edff!important}
+.nav a.active,.nav a:hover{color:#fff!important;background:linear-gradient(100deg,#073e55,#3a2867)!important;border-color:#5beaff77!important;box-shadow:inset 3px 0 #5beaff,0 0 17px #38dfff25!important}
+#status{background:#0c3c34!important;border:1px solid #54e8b477!important;color:#9affd7!important;box-shadow:0 0 13px #3ee7a833!important}
+.time-widget{border-color:#63eaff88!important}
+.time-widget strong{color:#6df2ff!important;text-shadow:0 0 13px #45dfff77!important}
+.welcome-hero,.owner-banner{background:radial-gradient(ellipse at 10% 40%,#00dcff35,transparent 40%),radial-gradient(ellipse at 90% 10%,#a34cff40,transparent 42%),linear-gradient(115deg,#101d39,#1b2450 55%,#32183f)!important;border-color:#69eaff99!important;box-shadow:0 16px 38px #0008,0 0 28px #3bdfff2b,inset 0 1px #ffffff25!important}
+.welcome-copy p,.owner-kicker{color:#c6dcf8!important}
+.hero-chip,.owner-role{background:linear-gradient(100deg,#52edff,#a38aff,#ff71ba)!important;color:#101528!important;box-shadow:0 0 18px #59eaff55!important}
+.owner-emblem{background:radial-gradient(circle at 30% 25%,#2b4774,#0c1429 75%)!important;border:2px solid #70edff!important;color:#8ff5ff!important;box-shadow:0 0 22px #40dfff66!important}
+.owner-phone{background:#080e1e!important;border:1px solid #5ceaff!important;color:#fff!important}
+.stat-note{color:#78edc1!important}
+.glass-panel,.member-tool,#zero-section{position:relative!important;overflow:hidden!important}
+.glass-panel:before,.member-tool:before,#zero-section:before{content:""!important;position:absolute!important;top:0!important;left:8%!important;right:8%!important;height:1px!important;background:linear-gradient(90deg,transparent,#53efff,#a17aff,#ff5aaa,transparent)!important}
+.group,.member{background:linear-gradient(135deg,#182440,#0c1429)!important;border-color:#63eaff44!important;color:#f1f5ff!important}
+input:not([type="checkbox"]),select,textarea{background:linear-gradient(145deg,#0a1428,#121a32)!important;color:#f3f6ff!important;border:1px solid #64eaff55!important;box-shadow:inset 0 2px 7px #0007!important}
+input::placeholder,textarea::placeholder{color:#8192b5!important}
+input:focus,select:focus,textarea:focus{border-color:#6cf0ff!important;box-shadow:0 0 0 3px #45dfff22,0 0 15px #45dfff22!important}
+select option{background:#10172c!important;color:#f3f6ff!important}
+button{background:linear-gradient(110deg,#008da9,#624bd2 65%,#a53e91)!important;border:1px solid #72edff99!important;color:#fff!important;box-shadow:0 5px 16px #0006,0 0 13px #45dcff22!important}
+button.alt{background:linear-gradient(110deg,#182541,#202044)!important;border-color:#a78cff66!important;color:#e2eaff!important}
+button:hover{filter:brightness(1.17)!important;box-shadow:0 0 19px #55eaff55,0 6px 17px #0006!important}
+.progress-line{background:#ffffff18!important}
+.progress-line span{background:linear-gradient(90deg,#40edff,#9a6eff,#ff58b0)!important;box-shadow:0 0 12px #54eaff88!important}
+.quick-dot{background:#52f0b1!important;box-shadow:0 0 10px #52f0b1!important}
+#thankYouGroups .toggle,#photoTargetGroups .toggle{background:linear-gradient(145deg,#172440,#0b1429)!important;border-color:#63eaff44!important;color:#dceaff!important}
+.login-scene{background:radial-gradient(ellipse at 15% 10%,#16415f,transparent 37%),radial-gradient(ellipse at 90% 90%,#39204f,transparent 40%),linear-gradient(145deg,#050813,#11172d)!important;color:#f4f6ff!important}
+.login-card{position:relative!important;overflow:hidden!important;background:linear-gradient(145deg,#172440,#0a1125)!important;border:1px solid #68eaff88!important;box-shadow:0 22px 55px #000a,0 0 30px #43dfff26,inset 0 1px #ffffff22!important}
+.login-card:before{content:""!important;position:absolute!important;top:0!important;left:8%!important;right:8%!important;height:1px!important;background:linear-gradient(90deg,transparent,#56efff,#a47bff,#ff5bab,transparent)!important}
+.login-heading{color:#f5f7ff!important;text-shadow:0 0 18px #9b80ff55!important}
+.login-subtitle,.login-private,.login-time span{color:#aab8d6!important}
+.login-form-wrap,.login-input,.login-time{background:linear-gradient(145deg,#0b172d,#12162e)!important;border:1px solid #5fe7ff55!important}
+.login-input>span{color:#6deeff!important}
+.login-input input{background:transparent!important;color:#f5f7ff!important}
+.login-time strong{color:#6cf1ff!important;text-shadow:0 0 12px #49dfff66!important}
+.login-heart{color:#ff65b8!important;text-shadow:0 0 15px #ff55b888!important}
+#form button{background:linear-gradient(105deg,#00a9c7,#684ee0 65%,#c14b9d)!important;box-shadow:0 0 20px #55dfff55!important}
+@media(max-width:720px){
+ body{background:linear-gradient(155deg,#070a16,#0c1429 58%,#160d24)!important;background-attachment:scroll!important}
+ .sidebar{background:linear-gradient(145deg,#111a33fa,#090f21fa)!important}
+ .nav a.active{background:linear-gradient(110deg,#073e55,#3a2867)!important;border-color:#63eaff88!important}
+ .glass-panel,.member-tool,#zero-section{background:linear-gradient(145deg,#141f3a,#0a1227)!important}
+ .stat{background:linear-gradient(145deg,#182440,#0d1428)!important}
+ .owner-banner,.welcome-hero{border-radius:19px!important}
+}
+@media(prefers-reduced-motion:reduce){body:before,body:after{animation:none!important}}
+</style>
+
+</html>
 <style>
 /* Remove the initial-letter circles beside group names */
 .group-dp{display:none!important}
