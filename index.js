@@ -1004,7 +1004,8 @@ async function startBot(phone) {
     const recentComments=history.slice(-25);
     const choices=pool.filter(line=>!recentComments.includes(line));
     const replyPool=choices.length?choices:pool;
-    const reply=replyPool[crypto.randomInt(replyPool.length)];
+    const selectedReply=replyPool[crypto.randomInt(replyPool.length)];
+    const reply=(selectedReply.match(/[\\p{L}\\p{M}]+[!?.,…]*/u)||["वाह!"])[0];
     try {
       await sock.sendMessage(groupId,{text:reply},{quoted:msg});
       seen.push(messageId);if(seen.length>500)seen.splice(0,seen.length-400);
