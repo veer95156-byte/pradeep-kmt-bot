@@ -1697,7 +1697,7 @@ const normalizeEntry = value => String(value || "")
               if (photoPostStopRequests.has(ownerKey)) break postingLoop;
               if (delivered.has(groupId)) continue;
               // Keep a modest 3-second gap between group sends to avoid rapid-fire posting.
-              if (sentCount > 0) await new Promise(resolve => setTimeout(resolve, 3000));
+              if (sentCount > 0) await new Promise(resolve => setTimeout(resolve, 5000));
               if (photoPostStopRequests.has(ownerKey)) break postingLoop;
               console.log("[Photo Posting] Sending normalized JPEG:", { filename: item.filename, bytes: imageBuffer.length, group: targetGroup.subject || groupId });
               const sendResult = await sock.sendMessage(groupId, { image: imageBuffer, mimetype: "image/jpeg", caption: item.caption });
