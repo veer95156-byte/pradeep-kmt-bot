@@ -137,6 +137,8 @@ function getPhotoCaptionSettings() {
   return { ...settings.__global.photoCaption, postingGapSeconds: [3,6,9,12].includes(Number(settings.__global.photoPostingGapSeconds)) ? Number(settings.__global.photoPostingGapSeconds) : 5, photoTargetGroupIds, shayariCount: (saved.shayari || []).length, jokesCount: (saved.jokes || []).length, photoQueueCount };
 }
 
+function updatePhotoPostingGap(seconds) { const value=Number(seconds); if (![3,6,9,12].includes(value)) throw new Error("Posting gap must be 3, 6, 9 or 12 seconds."); settings.__global ??= {}; settings.__global.photoPostingGapSeconds=value; saveSettings(); return value; }
+
 function getImportSettings() { settings.__global ??= {}; settings.__global.webImport ??= { sources: [], running: false, totalImported: 0, lastStatus: "idle" }; return settings.__global.webImport; }
 function getImportSnapshot() { const state=getImportSettings(); return { running:!!state.running,totalImported:Number(state.totalImported)||0,sources:(state.sources||[]).map(s=>({id:s.id,url:s.url,category:s.category,totalImported:Number(s.totalImported)||0,pagesRead:Number(s.pagesRead)||0,pagesQueued:Number(s.pagesQueued)||0,currentPage:s.currentPage||"",lastChecked:s.lastChecked||null,status:s.status||"waiting",lastError:s.lastError||""})) }; }
 function addImportSource(url,category) {
@@ -2081,6 +2083,7 @@ try {
     getMediaAccess,
     updateMediaAccess,
     getPhotoCaptionSettings,
+    updatePhotoPostingGap,
     getPhotoPostingProgress,
     getImportSnapshot,
     addImportSource,
