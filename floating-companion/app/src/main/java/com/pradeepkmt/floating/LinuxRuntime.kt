@@ -1,6 +1,7 @@
 package com.pradeepkmt.floating
 
 import android.content.Context
+import android.os.StatFs
 import java.io.BufferedInputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -10,110 +11,108 @@ import java.security.MessageDigest
 import java.util.concurrent.Executors
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
 import org.apache.commons.compress.compressors.gzip.GzipCompressorInputStream
+import org.apache.commons.compress.compressors.xz.XZCompressorInputStream
 import java.nio.file.Files
-import java.nio.file.LinkOption
 
-/**
- * Installs the verified ARM64 Ubuntu base rootfs into app-private storage.
- * This is only the rootfs bootstrap layer; it does not claim the bot is ready
- * until Node/npm, project dependencies and the proroot process are smoke-tested.
- */
 class LinuxRuntime(private val context: Context) {
     data class Result(val ok: Boolean, val message: String)
-
     private val worker = Executors.newSingleThreadExecutor()
-    private val root = File(context.filesDir, "linux/rootfs")
-    private val archive = File(context.cacheDir, "ubuntu-base-arm64.tar.gz")
+    val root = File(context.filesDir, "linux/rootfs")
+    val home = File(root, "root/pradeep-kmt-bot")
+    private val ubuntuArchive = File(context.cacheDir, "ubuntu-base-arm64.tar.gz")
+    private val nodeArchive = File(context.cacheDir, "node-arm64.tar.xz")
+    private val nodeHome = File(root, "usr/local/node")
 
-    fun isInstalled(): Boolean =
-        File(root, "usr/bin/bash").exists() && File(root, "etc/os-release").exists()
+    fun isInstalled() = File(root, "usr/bin/bash").exists() && File(root, "etc/os-release").exists()
+    fun isNodeInstalled() = File(nodeHome, "bin/node").exists() && File(nodeHome, "bin/npm").exists()
 
     fun install(onProgress: (String) -> Unit, onComplete: (Result) -> Unit) {
         worker.execute {
             try {
+                if (StatFs(context.filesDir.absolutePath).availableBytes < 1_500_000_000L)
+                    error("कम से कम 1.5 GB खाली storage चाहिए।")
                 if (!isInstalled()) {
                     root.parentFile?.mkdirs()
-                    onProgress("Ubuntu ARM64 root filesystem डाउनलोड हो रहा है…")
-                    downloadVerified(onProgress)
+                    onProgress("Ubuntu ARM64 डाउनलोड हो रहा है…")
+                    downloadVerified("https://cdimages.ubuntu.com/ubuntu-base/releases/24.04/release/ubuntu-base-24.04.5-base-arm64.tar.gz", ubuntuArchive,
+                        "a91d5a93010193712d346d761372b7c9db6dfcf093893161c64ca107f05914f2", onProgress)
                     onProgress("Ubuntu filesystem extract हो रहा है…")
-                    extractRootfs(archive, root, onProgress)
-                    archive.delete()
+                    extractTar(ubuntuArchive, root, false, onProgress)
+                    ubuntuArchive.delete()
                 }
-                onComplete(Result(true, "Ubuntu ARM64 rootfs तैयार है। अगला चरण Node.js और bot setup है।"))
+                if (!isNodeInstalled()) {
+                    onProgress("Node.js 22 ARM64 डाउनलोड हो रहा है…")
+                    downloadVerified("https://nodejs.org/dist/v22.22.2/node-v22.22.2-linux-arm64.tar.xz", nodeArchive,
+                        "e9e1930fd321a470e29bb68f30318bf58e3ecb4acb4f1533fb19c58328a091fe", onProgress)
+                    onProgress("Node.js और npm install हो रहे हैं…")
+                    extractTar(nodeArchive, nodeHome, true, onProgress)
+                    nodeArchive.delete()
+                }
+                installBotAssets(onProgress)
+                onComplete(Result(true, "Ubuntu + Node.js + npm तैयार हैं। Bot dependencies और local launch अगला चरण है।"))
             } catch (e: Exception) {
                 onComplete(Result(false, e.message ?: "Linux runtime setup failed"))
             }
         }
     }
 
-    private fun downloadVerified(onProgress: (String) -> Unit) {
-        val url = URL("https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/ubuntu-base-24.04.5-base-arm64.tar.gz")
-        val expected = "a91d5a93010193712d346d761372b7c9db6dfcf093893161c64ca107f05914f2"
-        val connection = (url.openConnection() as HttpURLConnection).apply {
-            connectTimeout = 20000
-            readTimeout = 60000
-            instanceFollowRedirects = true
+    private fun downloadVerified(urlText: String, target: File, expected: String, onProgress: (String) -> Unit) {
+        val connection = (URL(urlText).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 20000; readTimeout = 60000; instanceFollowRedirects = true
             setRequestProperty("User-Agent", "PRADEEP-KMT-BOT-Android")
         }
         try {
             connection.connect()
-            if (connection.responseCode !in 200..299) error("Ubuntu download failed: HTTP ${connection.responseCode}")
+            if (connection.responseCode !in 200..299) error("Download failed: HTTP ${connection.responseCode}")
             val total = connection.contentLengthLong
             var copied = 0L
             BufferedInputStream(connection.inputStream).use { input ->
-                FileOutputStream(archive).use { output ->
-                    val buffer = ByteArray(64 * 1024)
+                FileOutputStream(target).use { output ->
+                    val buffer = ByteArray(65536)
                     while (true) {
-                        val count = input.read(buffer)
-                        if (count < 0) break
-                        output.write(buffer, 0, count)
-                        copied += count
-                        if (total > 0) onProgress("Ubuntu download: ${(copied * 100 / total).toInt()}%")
+                        val count = input.read(buffer); if (count < 0) break
+                        output.write(buffer, 0, count); copied += count
+                        if (total > 0) onProgress("Download: ${(copied * 100 / total).toInt()}%")
                     }
                 }
             }
-        } finally {
-            connection.disconnect()
-        }
+        } finally { connection.disconnect() }
         val digest = MessageDigest.getInstance("SHA-256")
-        archive.inputStream().use { input ->
-            val buffer = ByteArray(64 * 1024)
-            while (true) {
-                val n = input.read(buffer)
-                if (n < 0) break
-                digest.update(buffer, 0, n)
-            }
+        target.inputStream().use { input ->
+            val buffer = ByteArray(65536)
+            while (true) { val n = input.read(buffer); if (n < 0) break; digest.update(buffer, 0, n) }
         }
         val actual = digest.digest().joinToString("") { "%02x".format(it) }
-        if (!actual.equals(expected, ignoreCase = true)) {
-            archive.delete()
-            error("Ubuntu archive SHA-256 verification failed")
-        }
+        if (!actual.equals(expected, true)) { target.delete(); error("Downloaded file SHA-256 verification failed") }
     }
 
-    private fun extractRootfs(tarGz: File, destination: File, onProgress: (String) -> Unit) {
-        val staging = File(destination.parentFile, "rootfs-staging")
+    private fun extractTar(archive: File, destination: File, xz: Boolean, onProgress: (String) -> Unit) {
+        val staging = File(destination.parentFile, destination.name + "-staging")
         if (staging.exists()) staging.deleteRecursively()
-        if (!staging.mkdirs()) error("Cannot create Linux runtime directory")
-        val canonicalRoot = staging.canonicalFile.toPath()
-        GzipCompressorInputStream(BufferedInputStream(tarGz.inputStream())).use { gzip ->
-            TarArchiveInputStream(gzip).use { tar ->
+        if (!staging.mkdirs()) error("Cannot create extraction directory")
+        val rootPath = staging.canonicalFile.toPath()
+        val raw = BufferedInputStream(archive.inputStream())
+        val decompressed = if (xz) XZCompressorInputStream(raw) else GzipCompressorInputStream(raw)
+        decompressed.use { stream ->
+            TarArchiveInputStream(stream).use { tar ->
                 var entries = 0
                 while (true) {
                     val entry = tar.nextTarEntry ?: break
-                    val out = File(staging, entry.name).canonicalFile
-                    if (!out.toPath().startsWith(canonicalRoot)) error("Unsafe path in Ubuntu archive")
+                    val relative = if (xz) entry.name.substringAfter('/', "") else entry.name
+                    if (relative.isBlank()) continue
+                    val out = File(staging, relative).canonicalFile
+                    if (!out.toPath().startsWith(rootPath)) error("Unsafe path in runtime archive")
                     when {
                         entry.isDirectory -> out.mkdirs()
                         entry.isSymbolicLink -> {
                             out.parentFile?.mkdirs()
                             if (out.exists() || Files.isSymbolicLink(out.toPath())) out.delete()
-                            Files.createSymbolicLink(out.toPath(), out.parentFile.toPath().resolve(entry.linkName))
+                            Files.createSymbolicLink(out.toPath(), java.nio.file.Paths.get(entry.linkName))
                         }
                         entry.isLink -> {
                             out.parentFile?.mkdirs()
                             val target = File(staging, entry.linkName).canonicalFile
-                            if (!target.toPath().startsWith(canonicalRoot)) error("Unsafe hard link in Ubuntu archive")
+                            if (!target.toPath().startsWith(rootPath)) error("Unsafe hard link")
                             if (target.exists()) Files.createLink(out.toPath(), target.toPath())
                         }
                         entry.isFile -> {
@@ -123,16 +122,27 @@ class LinuxRuntime(private val context: Context) {
                         }
                     }
                     entries++
-                    if (entries % 1500 == 0) onProgress("Ubuntu files extract हो रही हैं… ($entries)")
+                    if (entries % 1200 == 0) onProgress("Runtime files extract हो रही हैं… ($entries)")
                 }
             }
         }
-        if (!File(staging, "usr/bin/bash").exists()) error("Ubuntu rootfs archive incomplete")
+        if (xz && !File(staging, "bin/node").exists()) error("Node.js archive incomplete")
+        if (!xz && !File(staging, "usr/bin/bash").exists()) error("Ubuntu rootfs archive incomplete")
         if (destination.exists()) destination.deleteRecursively()
-        if (!staging.renameTo(destination)) error("Cannot finalize Ubuntu rootfs")
+        if (!staging.renameTo(destination)) error("Cannot finalize extracted runtime")
     }
 
-    fun close() {
-        worker.shutdown()
+    private fun installBotAssets(onProgress: (String) -> Unit) {
+        home.mkdirs()
+        listOf("index.js", "dashboard.js", "dashboard.html", "package.json", ".env.example").forEach { name ->
+            val target = File(home, name)
+            if (!target.exists() || name == "dashboard.html") {
+                try { context.assets.open("bot/$name").use { input -> target.outputStream().use { input.copyTo(it) } } }
+                catch (_: Exception) { if (name != ".env.example") throw IllegalStateException("Bot asset missing: $name") }
+            }
+        }
+        onProgress("Bot source files app-private storage में copy हो गईं।")
     }
+
+    fun close() { worker.shutdown() }
 }
