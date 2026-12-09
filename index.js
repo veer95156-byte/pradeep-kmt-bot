@@ -26,6 +26,9 @@ const AUTH_DIR = "./auth_info";
 const SETTINGS_PATH = "./settings.json";
 const rl = readline.createInterface({ input, output });
 let connectionStatus = "starting";
+let reconnectAttempts = 0;
+let reconnectTimer = null;
+const MAX_RECONNECT_ATTEMPTS = 5;
 let dashboardPhotoPostTrigger = null;
 let dashboardPhotoPostStopTrigger = null;
 const photoPostStopRequests = new Set();
@@ -679,6 +682,11 @@ async function startBot(phone) {
   sock.ev.on("connection.update", async ({ connection, lastDisconnect }) => {
     if (connection === "open") {
       connectionStatus = "connected";
+      reconnectAttempts = 0;
+      if (reconnectTimer) {
+        clearTimeout(reconnectTimer);
+        reconnectTimer = null;
+      }
       console.log("PRADEEP KMT BOT connected successfully.");
       // Initialize dashboard photo queue actions immediately on WhatsApp connection.
       // This uses a harmless synthetic self-chat event and sends no WhatsApp message.
@@ -728,12 +736,28 @@ async function startBot(phone) {
     if (connection === "close") {
       connectionStatus = "disconnected";
       const status = lastDisconnect?.error?.output?.statusCode;
-      if (status !== DisconnectReason.loggedOut) {
-        console.log("Connection closed. Reconnecting...");
-        setTimeout(() => startBot("").catch(console.error), 3000);
-      } else {
-        console.log("WhatsApp logged out. Restart the bot and choose switch number to pair again.");
+      if (reconnectTimer) {
+        clearTimeout(reconnectTimer);
+        reconnectTimer = null;
       }
+      if (status === DisconnectReason.loggedOut) {
+        console.log("WhatsApp session logged out. Automatic reconnect stopped; no session files were changed.");
+        return;
+      }
+      if (reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
+        console.error("Reconnect stopped after", MAX_RECONNECT_ATTEMPTS, "attempts. Check the WhatsApp connection and server logs before restarting.");
+        return;
+      }
+      reconnectAttempts += 1;
+      const delayMs = Math.min(5000 * reconnectAttempts, 25000);
+      console.log("Connection closed. Reconnect attempt", reconnectAttempts, "of", MAX_RECONNECT_ATTEMPTS, "in", Math.round(delayMs / 1000), "seconds.");
+      reconnectTimer = setTimeout(() => {
+        reconnectTimer = null;
+        if (connectionStatus !== "connected") startBot("").catch(error => {
+          connectionStatus = "disconnected";
+          console.error("Reconnect attempt failed:", error.message);
+        });
+      }, delayMs);
     }
   });
 
