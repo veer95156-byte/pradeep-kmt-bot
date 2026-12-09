@@ -38,9 +38,32 @@ function getPhotoPostingProgress() {
   return { ...photoPostingProgress, elapsedMs, etaMs, groups: photoPostingProgress.groups.map(group => ({ ...group })) };
 }
 
+const romanHindiSignals = new Set("hai hain ho hun hu kya kyun kyu ka ki ke ko se me mein mera meri mere tera teri tere tum tu aap main mai hum ham woh wo ye yeh jo jab tab kab nahi nahin na mat bhi hi aur or par pyar pyaar mohabbat ishq dil jaan zindagi khushi gham dard yaad sapna khwab raat din subah sham shaam chand chaand aankh aankhen nazar muskurahat hasi aansu rooh saath sath juda judai milna chahat pasand wafaa wafa bewafa intezar intezaar apna apni apne tumhara tumhari tumhare ehsaas khayal alfaaz baatein baat lamhe lamha pal har kabhi hamesha abhi phir bas sirf agar lekin".split(/\\s+/));
+function isEnglishOnlyShayari(text) {
+  const clean = String(text || "").replace(/<[^>]*>/g, " ").replace(/[^\\p{L}\\p{M}]+/gu, " ").trim();
+  if (!clean || /[\\u0900-\\u097F]/.test(clean)) return false;
+  const words = clean.toLowerCase().split(/\\s+/).filter(Boolean);
+  if (words.length < 5) return false;
+  return !words.some(word => romanHindiSignals.has(word));
+}
+function filterEnglishOnlyShayari(list) {
+  if (!Array.isArray(list)) return { list: [], removed: 0 };
+  const kept = list.filter(item => !isEnglishOnlyShayari(item));
+  return { list: kept, removed: list.length - kept.length };
+}
 function loadSettings() {
   try {
-    return JSON.parse(fs.readFileSync(SETTINGS_PATH, "utf8"));
+    const loaded = JSON.parse(fs.readFileSync(SETTINGS_PATH, "utf8"));
+    const saved = loaded.__global?.savedPhotoCaptions;
+    if (saved && Array.isArray(saved.shayari)) {
+      const filtered = filterEnglishOnlyShayari(saved.shayari);
+      if (filtered.removed) {
+        saved.shayari = filtered.list;
+        console.log(`[Shayari Filter] Removed ${filtered.removed} English-only entries; kept Hindi, Roman Hindi and mixed entries.`);
+        fs.writeFileSync(SETTINGS_PATH, JSON.stringify(loaded, null, 2));
+      }
+    }
+    return loaded;
   } catch {
     return {};
   }
@@ -141,6 +164,7 @@ function isRealContentText(text,category) {
   const hasPoetryBreaks=lines.length>=2&&lines.length<=8;
   const hasPoeticPunctuation=(clean.match(/[।!?]/g)||[]).length>=1;
   const hasDevanagari=/[\u0900-\u097F]/.test(clean);
+  if (isEnglishOnlyShayari(clean)) return false;
   return hasPoetryBreaks&&(hasDevanagari||hasPoeticPunctuation||clean.length<260);
  }
  const jokeSignals=/(एक बार|एक आदमी|एक दिन|पति|पत्नी|डॉक्टर|टीचर|चुटकुला|जोक|प्रश्न|सवाल|जवाब|फिर बोला|फिर कह)/i.test(clean);
