@@ -134,7 +134,7 @@ function getPhotoCaptionSettings() {
   const pools = settings.__global.shayariPhotoPools || {};
   const photoQueueCount = Object.values(pools).reduce((total, list) => total + (Array.isArray(list) ? list.length : 0), 0);
   const photoTargetGroupIds = Array.isArray(settings.__global.photoTargetGroupIds) ? settings.__global.photoTargetGroupIds : [];
-  return { ...settings.__global.photoCaption, photoTargetGroupIds, shayariCount: (saved.shayari || []).length, jokesCount: (saved.jokes || []).length, photoQueueCount };
+  return { ...settings.__global.photoCaption, postingGapSeconds: [3,6,9,12].includes(Number(settings.__global.photoPostingGapSeconds)) ? Number(settings.__global.photoPostingGapSeconds) : 5, photoTargetGroupIds, shayariCount: (saved.shayari || []).length, jokesCount: (saved.jokes || []).length, photoQueueCount };
 }
 
 function getImportSettings() { settings.__global ??= {}; settings.__global.webImport ??= { sources: [], running: false, totalImported: 0, lastStatus: "idle" }; return settings.__global.webImport; }
@@ -1603,7 +1603,7 @@ const normalizeEntry = value => String(value || "")
       await sock.sendMessage(notifyJid,{text:"✅ "+kind.toUpperCase()+" इम्पोर्ट पूरा।\nपहचानी गई रचनाएँ: "+entries.length+sequenceReport+"\nनई जोड़ी गईं: "+addedCount+"\nडुप्लीकेट रचनाएँ: "+(entries.length-addedCount)+"\nकुल सेव: "+list.length+"।"});
       return true;
     }
-    async function postQueuedPhotos() {
+    async function postQueuedPhotos(gapSeconds = 5) {
       if (pendingPhotoPosts.has(ownerKey) || photoPool.length === 0) return;
       pendingPhotoPosts.set(ownerKey, true);
       let sentCount = 0;
@@ -1697,7 +1697,7 @@ const normalizeEntry = value => String(value || "")
               if (photoPostStopRequests.has(ownerKey)) break postingLoop;
               if (delivered.has(groupId)) continue;
               // Keep a modest 5-second gap between group sends to avoid rapid-fire posting.
-              if (sentCount > 0) await new Promise(resolve => setTimeout(resolve, 5000));
+              if (sentCount > 0) await new Promise(resolve => setTimeout(resolve, gapSeconds * 1000));
               if (photoPostStopRequests.has(ownerKey)) break postingLoop;
               console.log("[Photo Posting] Sending normalized JPEG:", { filename: item.filename, bytes: imageBuffer.length, group: targetGroup.subject || groupId });
               const sendResult = await sock.sendMessage(groupId, { image: imageBuffer, mimetype: "image/jpeg", caption: item.caption });
@@ -1810,7 +1810,7 @@ const normalizeEntry = value => String(value || "")
       }
     }
     // Expose the same owner-only queue sender to the authenticated dashboard.
-    dashboardPhotoPostTrigger = async () => {
+    dashboardPhotoPostTrigger = async (gapSeconds = 5) => {
       if (connectionStatus !== "connected") throw new Error("WhatsApp bot is not connected.");
       if (!photoPool.length) throw new Error("फोटो की कतार खाली है।");
       if (pendingPhotoPosts.has(ownerKey)) throw new Error("फोटो पोस्ट पहले से चल रही है।");
@@ -1823,10 +1823,13 @@ const normalizeEntry = value => String(value || "")
       photoPostTimers.delete(ownerKey);
       // Start delivery in the background so the dashboard HTTP request
       // returns immediately instead of timing out while photos are sent.
+      const safeGapSeconds = [3,6,9,12].includes(Number(gapSeconds)) ? Number(gapSeconds) : 5;
+      globalSettings.photoPostingGapSeconds = safeGapSeconds;
+      saveSettings();
       const queuedAtStart = photoPool.length;
-      postQueuedPhotos().catch(error => console.error("Dashboard photo posting failed:", error.message));
+      postQueuedPhotos(safeGapSeconds).catch(error => console.error("Dashboard photo posting failed:", error.message));
       try {
-        await sock.sendMessage(notifyJid, { text: "▶️ Dashboard से PHOTO POSTING शुरू कर दी गई है।\nकतार में फोटो: " + queuedAtStart + "\nहर फोटो/ग्रुप पोस्ट के बीच 3 सेकंड का अंतर रखा जाएगा।\nरोकने के लिए Dashboard में STOP POSTING दबाएँ।" });
+        await sock.sendMessage(notifyJid, { text: "▶️ Dashboard से PHOTO POSTING शुरू कर दी गई है।\nकतार में फोटो: " + queuedAtStart + "\nहर फोटो/ग्रुप पोस्ट के बीच " + safeGapSeconds + " सेकंड का अंतर रखा जाएगा।\nरोकने के लिए Dashboard में STOP POSTING दबाएँ।" });
       } catch (notifyError) {
         console.error("[Photo Posting] Start notification failed:", notifyError?.message || notifyError);
       }
@@ -2091,9 +2094,9 @@ try {
     updateShayariReplySettings,
     getStickerSettings,
     updateStickerSettings,
-    triggerPhotoPost: async () => {
+    triggerPhotoPost: async (gapSeconds) => {
       if (typeof dashboardPhotoPostTrigger !== "function") throw new Error("पहले बॉट को WhatsApp से कनेक्ट करें और Self-chat में Photo Caption Assistant चालू रखें।");
-      return dashboardPhotoPostTrigger();
+      return dashboardPhotoPostTrigger(gapSeconds);
     },
     triggerPhotoPostStop: async () => {
       if (typeof dashboardPhotoPostStopTrigger !== "function") throw new Error("पहले बॉट को WhatsApp से कनेक्ट करें और Self-chat में Photo Caption Assistant चालू रखें।");
