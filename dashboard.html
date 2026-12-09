@@ -925,7 +925,15 @@ document.querySelectorAll('.member-tab').forEach(tab=>tab.addEventListener('clic
 }
 </style>
 <style id="unified-on-off-neon-led">
-/* Every existing ON/OFF checkbox stays clickable; only its visible control becomes one pulsing LED. */
+/* Real LED blink: brightness, opacity, size and halo all rise and fall together. */
+@keyframes neonLedBlinkRed{
+  0%,100%{opacity:.38;transform:scale(.72);filter:brightness(.78);box-shadow:0 0 1px 0 rgba(255,49,92,.28),0 0 3px 1px rgba(255,49,92,.16)}
+  50%{opacity:1;transform:scale(1.28);filter:brightness(1.65);box-shadow:0 0 5px 2px rgba(255,49,92,1),0 0 14px 5px rgba(255,49,92,.78),0 0 23px 7px rgba(255,49,92,.38)}
+}
+@keyframes neonLedBlinkGreen{
+  0%,100%{opacity:.38;transform:scale(.72);filter:brightness(.78);box-shadow:0 0 1px 0 rgba(53,255,145,.28),0 0 3px 1px rgba(53,255,145,.16)}
+  50%{opacity:1;transform:scale(1.28);filter:brightness(1.65);box-shadow:0 0 5px 2px rgba(53,255,145,1),0 0 14px 5px rgba(53,255,145,.82),0 0 23px 7px rgba(53,255,145,.42)}
+}
 #app label.toggle input[type="checkbox"],
 #app label.toggle input[type="checkbox"]:checked{
   width:8px!important;height:8px!important;min-width:8px!important;min-height:8px!important;
@@ -933,23 +941,27 @@ document.querySelectorAll('.member-tab').forEach(tab=>tab.addEventListener('clic
   padding:0!important;margin:0!important;
   appearance:none!important;-webkit-appearance:none!important;
   border:0!important;border-radius:50%!important;
-  opacity:1!important;transform:none!important;
-  animation:pulse 1.6s infinite!important;
-  animation-name:pulse!important;animation-duration:1.6s!important;
-  animation-timing-function:linear!important;animation-iteration-count:infinite!important;
-  animation-play-state:running!important;will-change:opacity,transform!important;
+  background-image:none!important;
+  animation-duration:1.6s!important;animation-timing-function:ease-in-out!important;
+  animation-iteration-count:infinite!important;animation-direction:normal!important;
+  animation-delay:0s!important;animation-play-state:running!important;
+  will-change:opacity,transform,filter,box-shadow!important;
+}
+#app label.toggle input[type="checkbox"]{
+  background:#ff315c!important;background-color:#ff315c!important;
+  animation-name:neonLedBlinkRed!important;
+}
+#app label.toggle input[type="checkbox"]:checked{
+  background:#35ff91!important;background-color:#35ff91!important;
+  animation-name:neonLedBlinkGreen!important;
 }
 #app label.toggle input[type="checkbox"]::before,
 #app label.toggle input[type="checkbox"]::after{
   content:none!important;display:none!important;
 }
-#app label.toggle input[type="checkbox"]{
-  background:#ff315c!important;background-color:#ff315c!important;
-  box-shadow:0 0 4px 1px rgba(255,49,92,.8),0 0 11px 3px rgba(255,49,92,.5)!important;
-}
-#app label.toggle input[type="checkbox"]:checked{
-  background:#35ff91!important;background-color:#35ff91!important;
-  box-shadow:0 0 4px 1px rgba(53,255,145,.85),0 0 11px 3px rgba(53,255,145,.58)!important;
+@media(prefers-reduced-motion:reduce){
+  #app label.toggle input[type="checkbox"],
+  #app label.toggle input[type="checkbox"]:checked{animation:none!important}
 }
 </style>
 </body>
