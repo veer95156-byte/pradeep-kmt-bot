@@ -38,11 +38,11 @@ function getPhotoPostingProgress() {
   return { ...photoPostingProgress, elapsedMs, etaMs, groups: photoPostingProgress.groups.map(group => ({ ...group })) };
 }
 
-const romanHindiSignals = new Set("hai hain ho hun hu kya kyun kyu ka ki ke ko se me mein mera meri mere tera teri tere tum tu aap main mai hum ham woh wo ye yeh jo jab tab kab nahi nahin na mat bhi hi aur or par pyar pyaar mohabbat ishq dil jaan zindagi khushi gham dard yaad sapna khwab raat din subah sham shaam chand chaand aankh aankhen nazar muskurahat hasi aansu rooh saath sath juda judai milna chahat pasand wafaa wafa bewafa intezar intezaar apna apni apne tumhara tumhari tumhare ehsaas khayal alfaaz baatein baat lamhe lamha pal har kabhi hamesha abhi phir bas sirf agar lekin".split(/\\s+/));
+const romanHindiSignals = new Set("hai hain ho hun hu kya kyun kyu ka ki ke ko se me mein mera meri mere tera teri tere tum tu aap main mai hum ham woh wo ye yeh jo jab tab kab nahi nahin na mat bhi hi aur or par pyar pyaar mohabbat ishq dil jaan zindagi khushi gham dard yaad sapna khwab raat din subah sham shaam chand chaand aankh aankhen nazar muskurahat hasi aansu rooh saath sath juda judai milna chahat pasand wafaa wafa bewafa intezar intezaar apna apni apne tumhara tumhari tumhare ehsaas khayal alfaaz baatein baat lamhe lamha pal har kabhi hamesha abhi phir bas sirf agar lekin".split(/\s+/));
 function isEnglishOnlyShayari(text) {
-  const clean = String(text || "").replace(/<[^>]*>/g, " ").replace(/[^\\p{L}\\p{M}]+/gu, " ").trim();
-  if (!clean || /[\\u0900-\\u097F]/.test(clean)) return false;
-  const words = clean.toLowerCase().split(/\\s+/).filter(Boolean);
+  const clean = String(text || "").replace(/<[^>]*>/g, " ").replace(/[^\p{L}\p{M}]+/gu, " ").trim();
+  if (!clean || /[\u0900-\u097F]/.test(clean)) return false;
+  const words = clean.toLowerCase().split(/\s+/).filter(Boolean);
   if (words.length < 5) return false;
   return !words.some(word => romanHindiSignals.has(word));
 }
@@ -583,7 +583,7 @@ async function startBot(phone) {
     if(!media||!caption||caption.length<12||caption.length>1200) return false;
     const words=caption.toLowerCase().match(/[a-zA-Z]+/g)||[];
     const romanHindi=words.some(w=>romanHindiSignals.has(w));
-    const devanagari=/[\\u0900-\\u097F]/.test(caption);
+    const devanagari=/[\u0900-\u097F]/.test(caption);
     const hasPoetryShape=caption.split(/\\r?\\n/).filter(x=>x.trim()).length>=2;
     if(!devanagari&&!romanHindi) return false;
     if(!hasPoetryShape && words.length<4 && !devanagari) return false;
