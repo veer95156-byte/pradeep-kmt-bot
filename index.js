@@ -1488,8 +1488,8 @@ async function startBot(phone) {
     };
     const genericNumberedHeading = line => /^\s*(?:\*{1,2}\s*)?(?:[0-9०-९]{1,3})(?:[.)\-:]|\s).*$/u.test(String(line).trim());
     // WhatsApp/paste pipelines may add invisible Unicode marks around marker lines.
-    const normalizedInput = rawInput.replace(/[\\u200B-\\u200D\\uFEFF]/g, "").normalize("NFC");
-    const rawLines = normalizedInput.replace(/\\r/g, "").split("\\n");
+    const normalizedInput = rawInput.replace(/[\u200B-\u200D\uFEFF]/g, "").normalize("NFC");
+    const rawLines = normalizedInput.replace(/\r/g, "").split("\n");
     const markerMode = rawLines.some(line => /^\s*\[SHAYARI_START\]\s*$/i.test(line));
     let entries = [];
     let headingNumbers = [];
