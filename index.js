@@ -799,6 +799,7 @@ async function startBot(phone) {
       const ext=mime.includes("3gpp")?".3gp":mime.includes("quicktime")?".mov":".mp4";
       const videoPath=path.join(tempDir,"source"+ext);
       fs.writeFileSync(videoPath,videoBuffer,{mode:0o600});
+      const audioSeconds=Math.max(1,Math.min(10,Math.round(Number(video.seconds)||10)));
       // Use the package's complete sound-sticker pipeline so the Ogg audio,
       // sound-sha256 EXIF metadata, animated WebP duration, and protobuf payload
       // are generated from the same audio result.
