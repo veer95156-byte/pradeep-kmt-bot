@@ -1448,26 +1448,51 @@ async function startBot(phone) {
         }
         console.log("WhatsApp groups refreshed for dashboard photo destination selection:", Object.keys(groups).length);
       } catch (error) { console.error("Could not load group list:", error.message); }
-      // Send one premium web control-panel link instead of repeatedly opening WhatsApp list menus.
+      // Keep only the latest dashboard link in the owner's self-chat.
       try {
         const ownerJid = sock.user?.id || sock.user?.lid;
         const panelUrl = (process.env.DASHBOARD_PUBLIC_URL || "https://started-ear-actually-applicant.trycloudflare.com/").trim();
         if (ownerJid && panelUrl.startsWith("https://")) {
           const menuJid = jidNormalizedUser(ownerJid);
+          settings.__global ||= {};
+          const previousLink = settings.__global.latestDashboardLink;
+          if (previousLink?.key?.id && previousLink?.remoteJid) {
+            try {
+              await sock.sendMessage(previousLink.remoteJid, {
+                delete: {
+                  remoteJid: previousLink.remoteJid,
+                  fromMe: true,
+                  id: previousLink.key.id,
+                  participant: previousLink.key.participant
+                }
+              });
+              console.log("[Owner Menu] Previous dashboard link message deleted.");
+            } catch (deleteError) {
+              console.warn("[Owner Menu] Could not delete previous dashboard link:", deleteError?.message || deleteError);
+            }
+          }
           const accessToken = crypto.randomBytes(32).toString("hex");
           rotateDashboardAccessToken(accessToken);
           const accessUrl = new URL(panelUrl);
           accessUrl.pathname = "/access";
           accessUrl.search = "";
           accessUrl.searchParams.set("key", accessToken);
-          await sock.sendMessage(menuJid, {
-            text: "✨ PRADEEP KMT BOT — PREMIUM CONTROL PANEL\n\nआपका निजी Dashboard Login Link तैयार है। इसे खोलते ही Dashboard बिना password के खुलेगा।\n\n🌐 OPEN PREMIUM PANEL:\n" + accessUrl.toString() + "\n\n🔒 सुरक्षा: यह निजी लिंक है। इसे किसी के साथ साझा न करें। अगली WhatsApp connection पर नया लिंक पुराने लिंक को बंद कर देगा।\n\nनोट: HTTPS Tunnel चालू होना आवश्यक है।"
+          const sentLink = await sock.sendMessage(menuJid, {
+            text: "✨ PRADEEP KMT BOT — PREMIUM CONTROL PANEL\\n\\nआपका नया निजी Dashboard Link तैयार है। इसे खोलते ही Dashboard खुलेगा।\\n\\n🌐 OPEN PREMIUM PANEL:\\n" + accessUrl.toString() + "\\n\\n🔒 सुरक्षा: यह निजी लिंक है। इसे किसी के साथ साझा न करें। अगली WhatsApp connection पर पुराना लिंक हटाकर नया लिंक भेजा जाएगा।\\n\\nनोट: HTTPS Tunnel चालू होना आवश्यक है।"
           });
-          console.log("[Owner Menu] Private dashboard access link sent to self-chat.");
+          if (sentLink?.key?.id) {
+            settings.__global.latestDashboardLink = {
+              remoteJid: menuJid,
+              key: { id: sentLink.key.id, participant: sentLink.key.participant || undefined },
+              createdAt: Date.now()
+            };
+            saveSettings();
+          }
+          console.log("[Owner Menu] New private dashboard link sent to self-chat.");
         } else {
           console.error("[Owner Menu] Dashboard public URL missing or not HTTPS.");
         }
-      } catch (menuError) {
+      }      } catch (menuError) {
         console.error("[Owner Menu] Could not send premium panel link:", menuError?.message || menuError);
       }
     }
