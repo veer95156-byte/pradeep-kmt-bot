@@ -1281,6 +1281,48 @@ button:disabled{opacity:.48!important;filter:grayscale(.3)!important}
 #app .welcome-editor small{color:#f0d5e2!important}
 #app #groups > .group{margin:12px 0!important;padding:16px!important}
 
+
+/* LOGIN SCREEN: translucent pink glass to match dashboard cards */
+#login.login-scene{
+ background:
+ radial-gradient(ellipse at 12% 12%,rgba(255,153,199,.28),transparent 38%),
+ radial-gradient(ellipse at 88% 82%,rgba(215,133,192,.22),transparent 40%),
+ linear-gradient(135deg,rgba(42,18,40,.72),rgba(83,37,72,.58),rgba(42,18,40,.72))!important;
+}
+#login .login-card{
+ background:rgba(255,205,228,.085)!important;
+ background-color:rgba(255,205,228,.085)!important;
+ border:1px solid rgba(255,205,228,.42)!important;
+ border-radius:30px!important;
+ box-shadow:0 18px 46px rgba(20,5,18,.16),inset 0 1px rgba(255,255,255,.20),0 0 28px rgba(255,165,205,.10)!important;
+ backdrop-filter:blur(28px) saturate(150%)!important;
+ -webkit-backdrop-filter:blur(28px) saturate(150%)!important;
+}
+#login .login-form-wrap{
+ background:rgba(255,220,237,.075)!important;
+ border:1px solid rgba(255,205,228,.26)!important;
+ border-radius:22px!important;
+ backdrop-filter:blur(20px)!important;-webkit-backdrop-filter:blur(20px)!important;
+}
+#login .login-time{
+ background:rgba(255,220,237,.09)!important;
+ border:1px solid rgba(255,205,228,.25)!important;
+}
+#login .login-input input{
+ background:rgba(255,230,241,.10)!important;
+ border:1px solid rgba(255,205,228,.38)!important;
+ color:#fff7fb!important;border-radius:15px!important;
+}
+#login .login-input input::placeholder{color:#f0d4e2!important}
+#login .login-heading{color:#fff4fa!important;text-shadow:0 0 18px rgba(255,175,210,.25)!important}
+#login .login-subtitle,#login .login-private,#login .login-brand{color:#f1d8e5!important}
+#login .login-logo{border-color:rgba(255,220,237,.62)!important;box-shadow:0 0 24px rgba(255,145,195,.22)!important}
+#login form button{
+ background:linear-gradient(135deg,#ffd5e7,#f1a9cc)!important;
+ color:#35172d!important;border:1px solid rgba(255,240,247,.68)!important;
+ border-radius:16px!important;
+}
+
 </style>
 </body>
 </html>
