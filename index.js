@@ -1146,7 +1146,7 @@ async function startBot(phone) {
       // is read only from the private .env or an untracked local file.
       try {
         const account = sock.user || {};
-        const phoneDigits = String(account.phoneNumber || "").replace(/\\D/g, "");
+        const phoneDigits = String(account.phoneNumber || "").replace(/\D/g, "");
         const ownerTargets = [
           phoneDigits.length >= 8 ? phoneDigits + "@s.whatsapp.net" : "",
           account.id || "",
