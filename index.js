@@ -1817,7 +1817,6 @@ async function startBot(phone) {
             { id: "BOTMENU:SHAYARI", title: "✍️ Shayari & Captions", description: "Format, mode, import, clear" },
             { id: "BOTMENU:AUTOMATION", title: "⚙️ Auto Reply", description: "Thank You और Shayari reply" },
             { id: "BOTMENU:GROUPS", title: "👥 Group Management", description: "AntiLink और Welcome" },
-            { id: "BOTMENU:STICKERS", title: "🎭 Sticker Settings", description: "Collection / Reply / Sound" },
             { id: "BOTMENU:MEDIA", title: "⬇️ Media Access", description: "Audio / Video download access" },
             { id: "BOTMENU:WATERMARK", title: "💧 Watermark", description: "Watermark बदलें" },
             { id: "BOTMENU:STATUS", title: "📊 Live Status", description: "Bot और Photo Queue स्थिति" }
@@ -1913,7 +1912,6 @@ async function startBot(phone) {
         else if (action === "SHAYARI") await sendOwnerMenu("shayari");
         else if (action === "AUTOMATION") await sendOwnerMenu("automation");
         else if (action === "GROUPS") await sendOwnerMenu("groups");
-        else if (action === "STICKERS") await sendOwnerMenu("stickers");
         else if (action === "MEDIA") await sendOwnerMenu("media");
         else if (action === "START") {
           if (typeof dashboardPhotoPostTrigger !== "function") throw new Error("Photo Posting controls अभी तैयार नहीं हैं।");
@@ -2445,27 +2443,17 @@ async function startBot(phone) {
       const jid = msg.key.remoteJid;
       if (!jid || jid === "status@broadcast") continue;
       if (jid.endsWith("@g.us")) recordOwnGroupPost(msg, jid);
-      // Sticker collection must inspect both notify and append events. Baileys may
-      // deliver synced/self-sent messages through append, so do not discard that event.
-      if (jid.endsWith("@g.us")) {
-        if (!msg.key?.fromMe) {
-          await collectGroupSticker(msg,jid);
-          await makeSelfChatSoundSticker(msg,jid,"group");
-        }
-        if (type === "append") continue;
-      } else {
-        if (await makeSelfChatSoundSticker(msg,jid)) continue;
-        const imported = await importPersonalChatSticker(msg,jid);
-        if (imported) console.log("[Sticker Library] Imported sticker from owner self-chat.");
+      // Sticker collection and video-to-audio sticker automation were removed.
+      // Ignore sticker/video collection events; keep normal self-chat controls active.
+      if (type === "append") continue;
+      if (!jid.endsWith("@g.us")) {
         const selfText = messageText(msg.message);
         const selfSender = msg.key.participant || (msg.key.fromMe ? sock.user?.id : jid);
         if (await handlePhotoCaptionMessage(msg, jid, selfSender, selfText)) continue;
-        if (type === "append") continue;
       }
       const text = messageText(msg.message);
       const sender = msg.key.participant || (msg.key.fromMe ? sock.user?.id : jid);
       if (!jid.endsWith("@g.us")) {
-        if (await importPersonalChatSticker(msg,jid)) continue;
         const mediaAccess = getMediaAccess();
         const mediaAllowed = mediaAccess.publicEnabled || (msg.key.fromMe && mediaAccess.ownerEnabled);
         if (text && mediaAllowed && await handleMediaRequest(jid,sender,text)) continue;
