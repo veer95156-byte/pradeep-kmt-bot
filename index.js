@@ -1783,8 +1783,11 @@ async function startBot(phone) {
     // Always use the canonical phone JID as the storage key so dashboard imports
     // and self-chat commands address the exact same photo queue (never the LID alias).
     const ownerJid = jidNormalizedUser(sock.user?.id || remoteJids.find(id => ownJids.includes(id)) || ownJids[0]);
+    const ownerKey = ownerJid;
     const notifyJid = jid;
     const text=(incomingText||"").trim();
+    const globalSettings=settings.__global ||= {};
+    globalSettings.shayariPhotoPools ||= {};
     const pending=globalSettings.pendingMenuInput;
     if(pending?.ownerKey===ownerKey && pending.type==="welcome" && text && !text.startsWith("BOTMENU:")){
       updateWelcomeMessage(pending.groupId,text);
@@ -1794,9 +1797,6 @@ async function startBot(phone) {
       return true;
     }
     const imageMessage=getImageMessage(msg.message);
-    const ownerKey=ownerJid;
-    const globalSettings=settings.__global ||= {};
-    globalSettings.shayariPhotoPools ||= {};
     globalSettings.savedPhotoCaptions ||= {shayari:[],jokes:[]};
     globalSettings.usedSavedPhotoCaptions ||= {shayari:[],jokes:[]};
     globalSettings.photoCaptionModeByOwner ||= {};
