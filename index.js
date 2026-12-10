@@ -1478,7 +1478,7 @@ async function startBot(phone) {
           accessUrl.search = "";
           accessUrl.searchParams.set("key", accessToken);
           const sentLink = await sock.sendMessage(menuJid, {
-            text: "🟢 नया और वर्तमान Dashboard Link — केवल इसी लिंक का उपयोग करें।\\n\\n✨ PRADEEP KMT BOT — PREMIUM CONTROL PANEL\\n\\n🌐 OPEN PREMIUM PANEL:\\n" + accessUrl.toString() + "\\n\\n🔒 सुरक्षा: यह निजी लिंक है। इसे किसी के साथ साझा न करें। हर नई WhatsApp connection पर पुराना access link अमान्य हो जाता है।\\n\\n⚠️ यदि चैट में इससे ऊपर कोई पुराना Dashboard Link दिखे, तो उसे इस्तेमाल न करें। केवल इस मैसेज में दिया गया नया लिंक खोलें।\\n\\nनोट: HTTPS Tunnel चालू होना आवश्यक है।"
+            text: "🟢 नया और वर्तमान Dashboard Link — केवल इसी लिंक का उपयोग करें।\n\n✨ PRADEEP KMT BOT — PREMIUM CONTROL PANEL\n\n🌐 OPEN PREMIUM PANEL:\n" + accessUrl.toString() + "\n\n🔒 सुरक्षा: यह निजी लिंक है। इसे किसी के साथ साझा न करें। हर नई WhatsApp connection पर पुराना access link अमान्य हो जाता है।\n\n⚠️ यदि चैट में इससे ऊपर कोई पुराना Dashboard Link दिखे, तो उसे इस्तेमाल न करें। केवल इस मैसेज में दिया गया नया लिंक खोलें।\n\nनोट: HTTPS Tunnel चालू होना आवश्यक है।"
           });
           if (sentLink?.key?.id) {
             settings.__global.latestDashboardLink = {
