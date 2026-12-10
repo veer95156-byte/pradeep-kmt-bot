@@ -20,6 +20,7 @@ import { sendSoundSticker } from "./sound-sticker-fix.js";
 
 const execFileAsync = promisify(execFile);
 const mediaChoices = new Map();
+const audioSearches = new Map();
 const mediaBusy = new Set();
 const pendingPhotoPosts = new Map();
 const photoPostTimers = new Map();
@@ -1108,8 +1109,111 @@ async function startBot(phone) {
     }
   }
 
+  async function handleAudioCenter(chatId, senderId, incomingText) {
+    const key = chatId + "|" + senderId;
+    const pending = audioSearches.get(key);
+    if (pending) {
+      const choice = incomingText.trim();
+      if (!/^[1-5]$/.test(choice)) {
+        await sock.sendMessage(chatId, { text: "कृपया सूची में से 1 से 5 तक कोई नंबर चुनें। नई खोज के लिए AUDIO <गाने का नाम> लिखें।" });
+        return true;
+      }
+      const track = pending[Number(choice) - 1];
+      if (!track) {
+        await sock.sendMessage(chatId, { text: "यह नंबर सूची में नहीं है। AUDIO <गाने का नाम> लिखकर फिर खोजें।" });
+        return true;
+      }
+      audioSearches.delete(key);
+      const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "pradeep-audio-"));
+      try {
+        await sock.sendMessage(chatId, { text: "⏳ अनुमति-प्राप्त ऑडियो तैयार हो रहा है..." });
+        const parsed = new URL(track.url);
+        if (parsed.hostname !== "upload.wikimedia.org" || parsed.protocol !== "https:") throw new Error("अमान्य ऑडियो स्रोत");
+        const response = await fetch(track.url, { headers: { "User-Agent": "PRADEEP-KMT-BOT/1.0 (licensed audio sender)" }, signal: AbortSignal.timeout(45000) });
+        if (!response.ok) throw new Error("ऑडियो डाउनलोड नहीं हो पाया (HTTP " + response.status + ")");
+        const source = Buffer.from(await response.arrayBuffer());
+        if (!source.length || source.length > 25 * 1024 * 1024) throw new Error("ऑडियो फाइल खाली है या 25 MB से बड़ी है।");
+        const ext = path.extname(parsed.pathname).toLowerCase() || ".audio";
+        const inputPath = path.join(dir, "source" + ext);
+        const outputPath = path.join(dir, "audio.mp3");
+        await fs.promises.writeFile(inputPath, source);
+        if (ext === ".mp3") {
+          await fs.promises.copyFile(inputPath, outputPath);
+        } else {
+          await execFileAsync("ffmpeg", ["-y", "-i", inputPath, "-vn", "-codec:a", "libmp3lame", "-q:a", "5", outputPath], { timeout: 120000, maxBuffer: 2 * 1024 * 1024 });
+        }
+        const audio = await fs.promises.readFile(outputPath);
+        if (audio.length > 25 * 1024 * 1024) throw new Error("तैयार MP3 25 MB से बड़ी है।");
+        const safeName = track.title.replace(/[^\p{L}\p{N} _-]/gu, "").trim().slice(0, 70) || "Licensed-Audio";
+        const watermark = "> ī.am 🦋⃝⃪꯭⃕⃔ 🇵‌ʀᴀ֟͜ᴅᴇᴇ֟͜ᴘ🩷⎯꯭᪳ᥫ᭡";
+        await sock.sendMessage(chatId, { text: "🎵 " + track.title + "\n👤 " + track.creator + "\n📜 लाइसेंस: " + track.license + "\n" + watermark });
+        await sock.sendMessage(chatId, { audio, mimetype: "audio/mpeg", fileName: safeName + ".mp3" });
+      } catch (error) {
+        const detail = String(error.message || error).slice(0, 350);
+        console.error("[Audio Center]", detail);
+        await sock.sendMessage(chatId, { text: "❌ ऑडियो तैयार नहीं हो पाया: " + detail });
+      } finally {
+        await fs.promises.rm(dir, { recursive: true, force: true }).catch(() => {});
+      }
+      return true;
+    }
+    const match = incomingText.match(/^(?:AUDIO|SONG|गाना|गाने)\s+(.+)$/i);
+    if (!match) return false;
+    const query = match[1].trim().slice(0, 120);
+    if (!query) {
+      await sock.sendMessage(chatId, { text: "उदाहरण: AUDIO relaxing piano" });
+      return true;
+    }
+    try {
+      await sock.sendMessage(chatId, { text: "🔎 अनुमति-प्राप्त ऑडियो खोज रहा हूँ..." });
+      const params = new URLSearchParams({
+        action: "query",
+        format: "json",
+        generator: "search",
+        gsrsearch: "filetype:audio " + query,
+        gsrnamespace: "6",
+        gsrlimit: "12",
+        prop: "imageinfo",
+        iiprop: "url|extmetadata"
+      });
+      const response = await fetch("https://commons.wikimedia.org/w/api.php?" + params.toString(), {
+        headers: { "User-Agent": "PRADEEP-KMT-BOT/1.0 (licensed audio catalogue)" },
+        signal: AbortSignal.timeout(20000)
+      });
+      if (!response.ok) throw new Error("ऑडियो खोज सेवा उपलब्ध नहीं है।");
+      const data = await response.json();
+      const pages = Object.values(data.query?.pages || {}).sort((a, b) => (a.index || 0) - (b.index || 0));
+      const tracks = [];
+      for (const page of pages) {
+        const info = page.imageinfo?.[0];
+        const meta = info?.extmetadata || {};
+        const license = decodeWebHtml(meta.LicenseShortName?.value || "");
+        const allowed = /public domain|cc0|cc by 4\.0|cc by 3\.0|cc by 2\.0/i.test(license) && !/nc|nd|non.?commercial|no.?derivatives/i.test(license);
+        if (!allowed || !info?.url) continue;
+        let mediaUrl;
+        try { mediaUrl = new URL(info.url); } catch { continue; }
+        if (mediaUrl.protocol !== "https:" || mediaUrl.hostname !== "upload.wikimedia.org") continue;
+        const title = String(page.title || "").replace(/^File:/i, "").replace(/\.[^.]+$/, "").replace(/[_]+/g, " ").trim();
+        const creator = decodeWebHtml(meta.Artist?.value || meta.Credit?.value || "अज्ञात कलाकार").replace(/\s+/g, " ").slice(0, 120);
+        tracks.push({ title: title.slice(0, 120) || "Untitled audio", creator, license: license || "Public domain / CC0", url: mediaUrl.href });
+        if (tracks.length >= 5) break;
+      }
+      if (!tracks.length) {
+        await sock.sendMessage(chatId, { text: "इस खोज में सार्वजनिक डोमेन या CC0/अनुमति-प्राप्त ऑडियो नहीं मिला। कोई दूसरा नाम लिखकर खोजें।\nउदाहरण: AUDIO classical piano" });
+        return true;
+      }
+      audioSearches.set(key, tracks);
+      const list = tracks.map((track, index) => (index + 1) + "️⃣ " + track.title + " — " + track.creator + " (" + track.license + ")").join("\n");
+      await sock.sendMessage(chatId, { text: "🎧 AUDIO CENTER\n\n" + list + "\n\nऑडियो पाने के लिए 1 से " + tracks.length + " तक नंबर भेजें।\nये परिणाम Wikimedia Commons पर उपलब्ध अनुमति-प्राप्त ऑडियो हैं।" });
+    } catch (error) {
+      await sock.sendMessage(chatId, { text: "❌ खोज नहीं हो पाई: " + String(error.message || error).slice(0, 250) });
+    }
+    return true;
+  }
+
   async function handleMediaRequest(chatId, senderId, incomingText) {
     const key = chatId + "|" + senderId;
+    if (await handleAudioCenter(chatId, senderId, incomingText)) return true;
     const pending = mediaChoices.get(key);
     if (pending) {
       const choice = incomingText.trim().toLowerCase();
@@ -1726,7 +1830,7 @@ async function startBot(phone) {
         if (await handlePhotoCaptionMessage(msg, jid, sender, text)) continue;
         const mediaAccess = getMediaAccess();
         const mediaAllowed = mediaAccess.publicEnabled || (msg.key.fromMe && mediaAccess.ownerEnabled);
-        if (text && mediaAllowed && await handleMediaRequest(jid,sender,text)) continue;
+        if (text && (mediaAllowed || msg.key.fromMe) && await handleMediaRequest(jid,sender,text)) continue;
         continue;
       }
       const command = text.toLowerCase();
