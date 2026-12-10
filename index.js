@@ -1556,7 +1556,17 @@ async function startBot(phone) {
       // Keep only the latest dashboard link in the owner's self-chat.
       try {
         const ownerJid = sock.user?.id || sock.user?.lid;
-        const panelUrl = (process.env.DASHBOARD_PUBLIC_URL || "https://started-ear-actually-applicant.trycloudflare.com/").trim();
+        // Read the current Quick Tunnel URL from the separate Termux session log.
+        // The URL changes whenever cloudflared is restarted, so never reuse a hard-coded URL.
+        let panelUrl = String(process.env.DASHBOARD_PUBLIC_URL || "").trim();
+        try {
+          const tunnelLogPath = path.join(process.cwd(), "cloudflared.log");
+          const tunnelLog = fs.readFileSync(tunnelLogPath, "utf8");
+          const tunnelUrls = tunnelLog.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/gi) || [];
+          if (tunnelUrls.length) panelUrl = tunnelUrls[tunnelUrls.length - 1];
+        } catch (tunnelLogError) {
+          console.warn("[Owner Menu] Could not read cloudflared.log:", tunnelLogError?.message || tunnelLogError);
+        }
         if (ownerJid && panelUrl.startsWith("https://")) {
           const menuJid = jidNormalizedUser(ownerJid);
           settings.__global ||= {};
