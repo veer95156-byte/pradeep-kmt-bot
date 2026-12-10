@@ -152,6 +152,13 @@ let settings = loadSettings();
 function saveSettings() {
   fs.writeFileSync(SETTINGS_PATH, JSON.stringify(settings, null, 2));
 }
+
+function getWatermarkText() {
+  const saved = settings.__global?.watermark;
+  return typeof saved === "string" && saved.trim()
+    ? saved.trim()
+    : "> _🦋⃝⃪꯭⃕⃔ 🇵‌ʀᴀ֟͜ᴅᴇᴇ֟͜ᴘ🩷⎯꯭᪳ᥫ᭡_";
+}
 function updateSetting(id, key, value) {
   settings[id] ??= { antilink: false, welcome: false };
   settings[id][key] = value;
@@ -1706,6 +1713,23 @@ async function startBot(phone) {
     globalSettings.photoCaptionModeByOwner ||= {};
     const photoPool=globalSettings.shayariPhotoPools[ownerKey] ||= [];
 
+    if (/^WATERMARK\s*$/i.test(text)) {
+      await sock.sendMessage(notifyJid, { text: "अपना watermark सेट करने के लिए इस format में भेजें:\nWATERMARK\nआपका watermark" });
+      return true;
+    }
+    const watermarkMatch = text.match(/^WATERMARK\s*\n([\s\S]+)$/i);
+    if (watermarkMatch) {
+      const nextWatermark = watermarkMatch[1].trim();
+      if (!nextWatermark || nextWatermark.length > 300) {
+        await sock.sendMessage(notifyJid, { text: "❌ Watermark खाली नहीं हो सकता और 300 अक्षरों से अधिक नहीं होना चाहिए।" });
+        return true;
+      }
+      globalSettings.watermark = nextWatermark;
+      saveSettings();
+      await sock.sendMessage(notifyJid, { text: "✅ Watermark अपडेट हो गया। नया watermark:\n\n" + nextWatermark });
+      return true;
+    }
+
     const saveMatch=text.match(/^SAVE\s+(SHAYARI|JOKES)\s*\n([\s\S]+)$/i);
     const headingLine = /^\s*\*{0,2}\s*(?:SHAYARI\s*)?\d{1,3}\s*\*{0,2}(?:\s+[\p{Extended_Pictographic}\uFE0F\u200D]+)?\s*$/u;
     const hasShayariBlocks = text.split(/\r?\n/).some(line => /^\s*\*{0,2}\s*SHAYARI\s+\d{1,3}\s*\*{0,2}/iu.test(line));
@@ -2286,7 +2310,7 @@ async function startBot(phone) {
           ? template.replace(/\{mention\}/g, mentionToken)
           : mentionToken + "\n\n" + template;
         message = message.replace(/\n{3,}/g, "\n\n").trim();
-        message += "\n\n> _🦋⃝⃪꯭⃕⃔ 🇵‌ʀᴀ֟͜ᴅᴇᴇ֟͜ᴘ🩷⎯꯭᪳ᥫ᭡_";
+        message += "\\n\\n" + getWatermarkText();
         await sock.sendMessage(id, { text: message, mentions: [mentionJid] });
       } catch (error) {
         console.error("Welcome message send failed:", error.message);
