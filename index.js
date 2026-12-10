@@ -313,6 +313,52 @@ function clearSavedShayari() {
   saveSettings();
   return removed;
 }
+function importDashboardShayari(rawText) {
+  if (typeof rawText !== "string" || !rawText.trim()) throw new Error("पहले Shayari paste करें।");
+  if (rawText.length > 7000) throw new Error("एक बार में अधिकतम 7000 characters import करें।");
+  const cleanLine = line => line.trim()
+    .replace(/^\s*(?:[-_=*.·•🌿🌸🍃🌺🌷]+\s*){3,}$/u, "")
+    .replace(/^\s*(?:\*{1,2}|#{1,3})\s*(?:SHAYARI|शायरी)\s*\d*\s*(?:\*{1,2})?\s*[🌙💌📩✨💖❤️🌹]*\s*$/iu, "")
+    .replace(/^\s*(?:SHAYARI|शायरी)\s*\d+\s*[🌙💌📩✨💖❤️🌹]*\s*$/iu, "")
+    .replace(/^\s*\[?SHAYARI_(?:START|END)\]?\s*$/i, "");
+  const lines = rawText.replace(/\r/g, "").split("\n").map(cleanLine);
+  const blocks = [];
+  let current = [];
+  const flush = () => { const value = current.join("\n").trim(); if (value) blocks.push(value); current = []; };
+  for (const line of lines) {
+    if (!line) { if (current.length) flush(); continue; }
+    if (/^\s*(?:\d{1,4}[.)、:-]|[0-9️⃣]+\s*[-.)、:]|#\s*\d+)\s*/u.test(line)) {
+      flush();
+      const content = line.replace(/^\s*(?:\d{1,4}[.)、:-]|[0-9️⃣]+\s*[-.)、:]|#\s*\d+)\s*/, "").trim();
+      if (content) current.push(content);
+      continue;
+    }
+    if (/^\s*(?:[-_=*.·•🌿🌸🍃🌺🌷]+\s*){3,}$/u.test(line) || /^\s*(?:\*{1,2}|#{1,3})?\s*(?:SHAYARI|शायरी)\s*\d*/iu.test(line)) continue;
+    current.push(line);
+  }
+  flush();
+  const candidates = blocks.map(x => x.replace(/^\s*[*_~]+|[*_~]+\s*$/g, "").trim()).filter(x => {
+    const words = x.split(/\s+/).filter(Boolean);
+    return words.length >= 4 && /[\p{L}\p{N}]/u.test(x);
+  });
+  if (!candidates.length) throw new Error("कोई Shayari पहचान में नहीं आई। हर Shayari को अलग paragraph या number से अलग करें।");
+  settings.__global ??= {};
+  settings.__global.savedPhotoCaptions ??= { shayari: [], jokes: [] };
+  const list = settings.__global.savedPhotoCaptions.shayari;
+  const normalize = value => String(value).toLocaleLowerCase("hi").replace(/[\p{P}\p{S}\s]+/gu, "");
+  const known = new Set(list.map(normalize));
+  let added = 0, duplicates = 0;
+  for (const item of candidates) {
+    const key = normalize(item);
+    if (!key || known.has(key)) { duplicates++; continue; }
+    list.push(item);
+    known.add(key);
+    added++;
+  }
+  saveSettings();
+  return { recognized: candidates.length, added, duplicates, total: list.length };
+}
+
 function importDashboardPhoto(data) {
   if (!data || typeof data.base64 !== "string" || data.base64.length > 14 * 1024 * 1024) throw new Error("एक फोटो 10 MB से छोटी होनी चाहिए।");
   const mime = String(data.mime || "").toLowerCase();
@@ -2070,6 +2116,7 @@ try {
     updatePhotoPostingGap,
     updatePhotoTargetGroups,
     clearSavedShayari,
+    importDashboardShayari,
     clearQueuedPhotos,
     importDashboardPhoto,
     clearImportedDashboardPhotos,
