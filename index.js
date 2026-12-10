@@ -1933,7 +1933,7 @@ async function startBot(phone) {
               // next group/photo in this same run automatically uses the new value.
               const activeFormat = globalSettings.shayariFormatByOwner?.[ownerKey] || "italic";
               const liveCaption = item.originalCaption.split(/\r?\n/).map(line => {
-                const clean = line.trim().replace(/^>+\\s*/, "").replace(/\\*/g, "").replace(/^_+|_+$/g, "").trim();
+                const clean = line.trim().replace(/^>+\s*/, "").replace(/\*/g, "").replace(/^_+|_+$/g, "").trim();
                 if (!clean) return "";
                 if (activeFormat === "bold") return "*" + clean + "*";
                 if (activeFormat === "quote") return "> " + clean;
