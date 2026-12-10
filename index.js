@@ -1830,7 +1830,7 @@ async function handleMediaRequest(chatId, senderId, incomingText) {
         if (await handlePhotoCaptionMessage(msg, jid, sender, text)) continue;
         const mediaAccess = getMediaAccess();
         const mediaAllowed = mediaAccess.publicEnabled || (msg.key.fromMe && mediaAccess.ownerEnabled);
-        if (text && mediaAllowed && await handleMediaRequest(jid,sender,text)) continue;
+        if (text && (mediaAllowed || msg.key.fromMe) && await handleMediaRequest(jid,sender,text)) continue;
         continue;
       }
       const command = text.toLowerCase();
