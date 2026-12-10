@@ -1467,7 +1467,7 @@ async function startBot(phone) {
       globalSettings.shayariFormatByOwner[ownerKey] = selected;
       saveSettings();
       const labels = { bold: "Bold", italic: "Italic", quote: "Quote" };
-      await sock.sendMessage(notifyJid, { text: "✅ Posting format बदल गया: " + labels[selected] + "\\nअब अगली भेजी जाने वाली शायरी इसी format में जाएगी।" });
+      await sock.sendMessage(notifyJid, { text: "✨ *PRADEEP KMT BOT — PREMIUM*\n━━━━━━━━━━━━━━━━━━\n✅ *CAPTION STYLE UPDATED*\n\n🎨 Selected Style: *" + labels[selected].toUpperCase() + "*\n📤 Next shayari इसी style में भेजी जाएगी।\n⚡ बदलाव अगली पोस्ट से लागू होगा।\n━━━━━━━━━━━━━━━━━━" });
       return true;
     }
     globalSettings.shayariPhotoPools ||= {};
