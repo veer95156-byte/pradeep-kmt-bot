@@ -1759,7 +1759,7 @@ async function startBot(phone) {
       globalSettings.shayariFormatByOwner[ownerKey] = selectedFormat;
       saveSettings();
       const formatNames = { bold: "Bold", italic: "Italic", quote: "Quote" };
-      await sock.sendMessage(notifyJid, { text: "✅ Shayari format एक्टिव: " + formatNames[selectedFormat] + "\\nअब आगे की फोटो शायरी इसी स्टाइल में जाएगी।" });
+      await sock.sendMessage(notifyJid, { text: "✅ Shayari format एक्टिव: " + formatNames[selectedFormat] + "\nअब आगे की फोटो शायरी इसी स्टाइल में जाएगी।" });
       return true;
     }
 
