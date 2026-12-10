@@ -196,10 +196,14 @@ async function sendHindiSongs(category, groupIds) {
     const lines = batch.map(([title,album],index) => (index+1)+". 🎵 "+title+" — "+album+"\nhttps://www.youtube.com/results?search_query="+encodeURIComponent(title+" "+album+" official song"));
     await activeSocket.sendMessage(groupId, { text: "🎶 HINDI SONGS · "+({ "80s":"80s CLASSICS", "90s":"90s CLASSICS", new:"NEW HINDI SONGS" }[category])+"\n\n"+lines.join("\n\n")+"\n\n▶️ Official music/video search links" });
     sent++;
+    if (sent === 1) {
+      // Reserve the batch after the first confirmed delivery so a partial
+      // multi-group failure cannot cause the same songs to be sent twice.
+      global.used[category] = [...(global.used[category] || []), ...batch.map(([title]) => title)];
+      saveSettings();
+    }
     await new Promise(resolve => setTimeout(resolve, 1200));
   }
-  global.used[category] = [...(global.used[category] || []), ...batch.map(([title]) => title)];
-  saveSettings();
   return { sentGroups: sent, songs: batch.map(([title]) => title), remaining: HINDI_SONG_CATALOG[category].length - global.used[category].length };
 }
 
