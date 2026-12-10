@@ -1739,10 +1739,11 @@ async function startBot(phone) {
         let groupFetchTimer;
         let groups;
         try {
-          groups = await Promise.race([
-            sock.groupFetchAllParticipating(),
+          const listedGroups = await Promise.race([
+            getGroups(),
             new Promise((_, reject) => { groupFetchTimer = setTimeout(() => reject(new Error("WhatsApp से ग्रुप सूची 20 सेकंड में नहीं मिली। कनेक्शन जाँचकर दोबारा कोशिश करें।")), 20000); })
           ]);
+          groups = Object.fromEntries(listedGroups.map(group => [group.id, { subject: group.name || group.id }]));
         } finally { if (groupFetchTimer) clearTimeout(groupFetchTimer); }
         let selectedIds = [...new Set(Array.isArray(globalSettings.photoTargetGroupIds) ? globalSettings.photoTargetGroupIds : [])];
         if (!selectedIds.length) {
@@ -1804,8 +1805,9 @@ async function startBot(phone) {
           // Read the latest saved group selection while the current posting run is active.
           // Newly selected groups receive the remaining queued photos without restarting.
           const latestSelectedIds = [...new Set(Array.isArray(globalSettings.photoTargetGroupIds) ? globalSettings.photoTargetGroupIds : [])];
-          const liveGroups = await sock.groupFetchAllParticipating();
-          selectedGroups = latestSelectedIds.filter(id => liveGroups[id]).map(id => [id, liveGroups[id]]);
+          const liveGroupList = await getGroups();
+          const liveGroups = new Map(liveGroupList.map(group => [group.id, { subject: group.name || group.id }]));
+          selectedGroups = latestSelectedIds.filter(id => liveGroups.has(id)).map(id => [id, liveGroups.get(id)]);
           for (const [id, group] of selectedGroups) {
             if (!photoPostingProgress.groups.some(entry => entry.id === id)) {
               photoPostingProgress.groups.push({ id, name: group.subject || id, sent: 0, total: prepared.length });
