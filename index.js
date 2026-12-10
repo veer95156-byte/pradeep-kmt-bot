@@ -66,6 +66,7 @@ const rl = readline.createInterface({ input, output });
 let connectionStatus = "starting";
 let dashboardPhotoPostTrigger = null;
 let dashboardPhotoPostStopTrigger = null;
+let dashboardShayariImportTrigger = null;
 const photoPostStopRequests = new Set();
 let photoPostingProgress = { status: "idle", startedAt: null, finishedAt: null, total: 0, sent: 0, remaining: 0, elapsedMs: 0, etaMs: null, groups: [], message: "अभी कोई पोस्टिंग नहीं चल रही।" };
 function getPhotoPostingProgress() {
@@ -313,6 +314,20 @@ function clearSavedShayari() {
   saveSettings();
   return removed;
 }
+
+function parseDashboardShayari(rawText) {
+ const nd=v=>String(v).replace(/[०-९]/g,d=>String("०१२३४५६७८९".indexOf(d)));
+ const hn=l=>{const m=String(l).trim().match(/^(?:\\*{1,2}\\s*)?(?:SHAYARI|शायरी)\\s*(?:NO\\.?\\s*)?#?\\s*([0-9०-९]{1,3})(?=\\s|[^\\p{L}\\p{N}]|$).*$/iu);return m?Number(nd(m[1])):null;};
+ const gn=l=>/^\\s*(?:\\*{1,2}\\s*)?(?:[0-9०-९]{1,3})(?:[.)\\-:]|\\s).*$/u.test(String(l).trim());
+ const lines=String(rawText||"").replace(/[\\u200B-\\u200D\\uFEFF]/g,"").normalize("NFC").replace(/\\r/g,"").split("\\n");let entries=[],nums=[];
+ if(lines.some(x=>/^\\s*\\[SHAYARI_START\\]\\s*$/i.test(x))){let inside=false,cur=[],id=null;const finish=()=>{let v=cur.join("\\n").trim();if(v){entries.push(v);if(id>0)nums.push(id);}cur=[];id=null;};for(const l of lines){if(/^\\s*\\[SHAYARI_START\\]\\s*$/i.test(l)){if(inside)finish();inside=true;continue;}if(!inside)continue;let m=l.match(/^\\s*\\[SHAYARI_ID:\\s*([0-9०-९]{1,3})\\]\\s*$/i);if(m){id=Number(nd(m[1]));continue;}if(/^\\s*\\[SHAYARI_END\\]\\s*$/i.test(l)){finish();inside=false;continue;}cur.push(l);}if(inside)finish();}
+ else{const rows=lines.map((l,index)=>({number:hn(l),index})).filter(x=>x.number!==null&&x.number>0),explicit=rows.length>0;if(!explicit&&!lines.some(gn))throw Error("Self-chat वाले format में numbered heading या SHAYARI_START/END marker नहीं मिले।");let cur=[],started=false,blocks=[];for(const l of lines){let h=explicit?hn(l)!==null:gn(l);if(h){if(started&&cur.some(x=>x.trim()))blocks.push(cur.join("\\n"));cur=[];started=true;continue;}if(!started)continue;if(/^\\s*[━─═_]{3,}\\s*$/.test(l))continue;cur.push(l);}if(cur.some(x=>x.trim()))blocks.push(cur.join("\\n"));entries=blocks.map(b=>b.split(/\\r?\\n/).map(x=>x.trim().replace(/^\\*+\\s*/,"").replace(/\\s*\\*+\\s*$/,"")).filter(Boolean).join("\\n").trim()).filter(Boolean);nums=rows.map(x=>x.number);}
+ const unique=[...new Set(nums)],dups=[...new Set(nums.filter((n,i)=>nums.indexOf(n)!==i))],last=nums.length?Math.max(...nums):entries.length,missing=[];for(let n=1;n<=last;n++)if(!unique.includes(n))missing.push(n);return{entries,nums,dups,last,missing};
+}
+const normalizeDashboardShayari=v=>String(v||"").replace(/[\\p{Extended_Pictographic}\\uFE0F\\u200D]/gu," ").replace(/[^\\p{L}\\p{M}\\p{N}]+/gu," ").replace(/\\s+/g," ").trim().toLowerCase();
+function importDashboardShayari(raw){if(typeof dashboardShayariImportTrigger!=="function")throw Error("पहले WhatsApp bot connect करें और Self-chat में Photo Caption Assistant खोलें।");return dashboardShayariImportTrigger(raw);}
+function clearDashboardImportedShayari(){settings.__global??={};const g=settings.__global;g.savedPhotoCaptions??={shayari:[],jokes:[]};g.usedSavedPhotoCaptions??={shayari:[],jokes:[]};const tracked=new Set(Array.isArray(g.dashboardImportedShayari)?g.dashboardImportedShayari:[]),before=g.savedPhotoCaptions.shayari.length;g.savedPhotoCaptions.shayari=g.savedPhotoCaptions.shayari.filter(x=>!tracked.has(x));g.usedSavedPhotoCaptions.shayari=g.usedSavedPhotoCaptions.shayari.filter(x=>!tracked.has(x));g.dashboardImportedShayari=[];saveSettings();return before-g.savedPhotoCaptions.shayari.length;}
+
 function importDashboardPhoto(data) {
   if (!data || typeof data.base64 !== "string" || data.base64.length > 14 * 1024 * 1024) throw new Error("एक फोटो 10 MB से छोटी होनी चाहिए।");
   const mime = String(data.mime || "").toLowerCase();
@@ -1476,6 +1491,8 @@ async function startBot(phone) {
     globalSettings.usedSavedPhotoCaptions ||= {shayari:[],jokes:[]};
     globalSettings.photoCaptionModeByOwner ||= {};
     const photoPool=globalSettings.shayariPhotoPools[ownerKey] ||= [];
+    dashboardShayariImportTrigger=async raw=>{const p=parseDashboardShayari(raw);if(!p.entries.length)throw Error("कोई मान्य Shayari नहीं मिली।");globalSettings.savedPhotoCaptions.shayari||=[];globalSettings.dashboardImportedShayari||=[];const list=globalSettings.savedPhotoCaptions.shayari,known=new Set(list.map(normalizeDashboardShayari).filter(Boolean));let added=0,duplicates=0;for(const entry of p.entries){const key=normalizeDashboardShayari(entry);if(!key)continue;if(known.has(key)){duplicates++;continue;}list.push(entry);globalSettings.dashboardImportedShayari.push(entry);known.add(key);added++;}saveSettings();const seq=p.nums.length?"\\nनंबर वाली हेडिंग: "+p.nums.length+"\\nसीरीज़: 1 से "+p.last+"\\nछूटे नंबर: "+(p.missing.length?p.missing.join(", "):"कोई नहीं")+"\\nदोहराए नंबर: "+(p.dups.length?p.dups.join(", "):"कोई नहीं"):"\\nनंबर वाली हेडिंग: 0\\nसीरीज़: 0 से 0\\nछूटे नंबर: कोई नहीं\\nदोहराए नंबर: कोई नहीं";const report="✅ SHAYARI इम्पोर्ट पूरा।\\nपहचानी गई रचनाएँ: "+String(p.entries.length).padStart(3,"0")+seq+"\\nनई जोड़ी गईं: "+String(added).padStart(3,"0")+"\\nइमोजी सहित अपडेट हुईं: 0\\nडुप्लीकेट रचनाएँ: "+duplicates+"\\nकुल सेव: "+String(list.length).padStart(3,"0")+"।";await sock.sendMessage(notifyJid,{text:report});return{recognized:p.entries.length,added,duplicates,updated:0,total:list.length};};
+
 
     const saveMatch=text.match(/^SAVE\s+(SHAYARI|JOKES)\s*\n([\s\S]+)$/i);
     const rawInput=saveMatch?saveMatch[2]:text;
@@ -1744,6 +1761,7 @@ const normalizeEntry = value => String(value || "")
           globalSettings.usedSavedPhotoCaptions[kind].push(item.originalCaption);
           const savedIndex = globalSettings.savedPhotoCaptions[kind].indexOf(item.originalCaption);
           if (savedIndex !== -1) globalSettings.savedPhotoCaptions[kind].splice(savedIndex, 1);
+          if(kind==="shayari"&&Array.isArray(globalSettings.dashboardImportedShayari)){const importedIndex=globalSettings.dashboardImportedShayari.indexOf(item.originalCaption);if(importedIndex!==-1)globalSettings.dashboardImportedShayari.splice(importedIndex,1);}
           saveSettings();
           if (fs.existsSync(item.filePath)) fs.unlinkSync(item.filePath);
         }
@@ -2122,6 +2140,8 @@ try {
     updatePhotoCaptionEnabled,
     updatePhotoTargetGroups,
     clearSavedShayari,
+    importDashboardShayari,
+    clearDashboardImportedShayari,
     clearQueuedPhotos,
     importDashboardPhoto,
     clearImportedDashboardPhotos,
