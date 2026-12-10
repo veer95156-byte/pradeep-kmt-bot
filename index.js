@@ -1864,7 +1864,10 @@ async function startBot(phone) {
         const prepared = batch.map((filename, i) => {
           const filePath = path.join("./shayari_photos", filename);
           if (!fs.existsSync(filePath)) throw new Error("Saved photo file is missing: " + filename);
-          const caption = chosen[i].split(/\r?\n/).map(line => { const clean = line.trim().replace(/\*/g, "").replace(/^_+|_+$/g, "").trim(); return clean ? "_" + clean + "_" : ""; }).join("\n") + "\n\n\n" + getWatermarkText();
+          // Keep the shayari text only. Watermark is appended at actual send time
+          // so an update received during an active posting run applies immediately
+          // to the next photo/group delivery without stopping or restarting.
+          const caption = chosen[i].split(/\r?\n/).map(line => { const clean = line.trim().replace(/\*/g, "").replace(/^_+|_+$/g, "").trim(); return clean ? "_" + clean + "_" : ""; }).join("\n");
           const lowerName = filename.toLowerCase();
           const mime = lowerName.endsWith(".png") ? "image/png" : lowerName.endsWith(".webp") ? "image/webp" : "image/jpeg";
           return { filename, filePath, mime, caption, originalCaption: chosen[i] };
@@ -1913,7 +1916,14 @@ async function startBot(phone) {
               if (sentCount > 0) await new Promise(resolve => setTimeout(resolve, liveGapSeconds * 1000));
               if (photoPostStopRequests.has(ownerKey)) break postingLoop;
               console.log("[Photo Posting] Sending normalized JPEG:", { filename: item.filename, bytes: imageBuffer.length, group: targetGroup.subject || groupId });
-              const sendResult = await sock.sendMessage(groupId, { image: imageBuffer, mimetype: "image/jpeg", caption: item.caption });
+              // Resolve the latest watermark immediately before every delivery.
+              // A self-chat WATERMARK update is persisted in shared settings, so the
+              // next group/photo in this same run automatically uses the new value.
+              const liveCaption = item.originalCaption.split(/\r?\n/).map(line => {
+                const clean = line.trim().replace(/\*/g, "").replace(/^_+|_+$/g, "").trim();
+                return clean ? "_" + clean + "_" : "";
+              }).join("\n") + "\n\n\n" + getWatermarkText();
+              const sendResult = await sock.sendMessage(groupId, { image: imageBuffer, mimetype: "image/jpeg", caption: liveCaption });
               const confirmedRemoteJid = sendResult?.key?.remoteJid;
               if (confirmedRemoteJid && confirmedRemoteJid !== groupId) {
                 throw new Error("WhatsApp delivery target mismatch. Selected: " + groupId + "; returned: " + confirmedRemoteJid);
