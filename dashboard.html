@@ -1540,5 +1540,16 @@ button:disabled{opacity:.48!important;filter:grayscale(.3)!important}
 }
 </style>
 
+
+<style id="mobile-nav-single-instance-fix">
+/* Keep the greeting/profile card at the top; use only the dedicated bottom dock for navigation. */
+@media(max-width:720px){
+  #app .sidebar .nav{display:none!important;position:static!important;inset:auto!important}
+  #app .sidebar{display:block!important}
+  #app .sidebar .profile-card{display:flex!important;margin:0!important}
+  #mobile-app-dock{display:grid!important}
+}
+</style>
+
 </body>
 </html>
