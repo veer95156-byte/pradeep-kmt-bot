@@ -89,18 +89,72 @@ function filterEnglishOnlyShayari(list) {
   const kept = list.filter(item => !isEnglishOnlyShayari(item));
   return { list: kept, removed: list.length - kept.length };
 }
+function parseNumberedShayariBlocks(rawText) {
+  const lines = String(rawText || "").replace(/\r/g, "").split("\n");
+  const entries = [];
+  let started = false, currentNumber = null, current = [];
+  const headingNumber = line => {
+    const match = line.trim().match(/^\*{0,2}\s*(?:(?:SHAYARI|शायरी)\s*)?(\d{1,4})\s*\*{0,2}\s*(?:[\p{Extended_Pictographic}\uFE0F\u200D]+\s*)*$/iu);
+    return match ? Number(match[1]) : null;
+  };
+  const isDivider = line => {
+    const plain = line.trim().replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "").replace(/\s/g, "");
+    return plain.length >= 3 && /^[.\-_=·•━─═]+$/u.test(plain);
+  };
+  const flush = () => {
+    const text = current.map(line => line.trim()
+      .replace(/^\*+\s*/, "")
+      .replace(/\s*\*+\s*$/, ""))
+      .join("\n").trim();
+    if (text) entries.push({ number: currentNumber, text });
+    current = [];
+    currentNumber = null;
+  };
+  for (const rawLine of lines) {
+    const number = headingNumber(rawLine);
+    if (number !== null) {
+      if (started) flush();
+      started = true;
+      currentNumber = number;
+      continue;
+    }
+    if (!started || isDivider(rawLine)) continue;
+    current.push(rawLine);
+  }
+  if (started) flush();
+  return { found: started, entries };
+}
 function loadSettings() {
   try {
     const loaded = JSON.parse(fs.readFileSync(SETTINGS_PATH, "utf8"));
     const saved = loaded.__global?.savedPhotoCaptions;
+    let settingsChanged = false;
     if (saved && Array.isArray(saved.shayari)) {
       const filtered = filterEnglishOnlyShayari(saved.shayari);
       if (filtered.removed) {
         saved.shayari = filtered.list;
         console.log(`[Shayari Filter] Removed ${filtered.removed} English-only entries; kept Hindi, Roman Hindi and mixed entries.`);
-        fs.writeFileSync(SETTINGS_PATH, JSON.stringify(loaded, null, 2));
+        settingsChanged = true;
+      }
+      const cleanupKey = "dashboardShayariOffByOneRollback20261210";
+      if (!loaded.__global[cleanupKey] && saved.shayari.length >= 51) {
+        const removed = saved.shayari.splice(-51, 51);
+        const used = loaded.__global.usedSavedPhotoCaptions?.shayari;
+        if (Array.isArray(used)) {
+          const counts = new Map();
+          for (const item of removed) counts.set(item, (counts.get(item) || 0) + 1);
+          loaded.__global.usedSavedPhotoCaptions.shayari = used.filter(item => {
+            const count = counts.get(item) || 0;
+            if (count > 0) { counts.set(item, count - 1); return false; }
+            return true;
+          });
+        }
+        loaded.__global[cleanupKey] = { removed: removed.length, at: new Date().toISOString() };
+        console.log("[Shayari Import Fix] Removed the last 51 Dashboard-added Shayari entries after the confirmed off-by-one import.");
+        settingsChanged = true;
       }
     }
+    if (settingsChanged) fs.writeFileSync(SETTINGS_PATH, JSON.stringify(loaded, null, 2));
     return loaded;
   } catch {
     return {};
@@ -316,45 +370,29 @@ function clearSavedShayari() {
 async function importDashboardShayari(rawText) {
   if (typeof rawText !== "string" || !rawText.trim()) throw new Error("पहले Shayari paste करें।");
   if (rawText.length > 7000) throw new Error("एक बार में अधिकतम 7000 characters import करें।");
-  const lines = rawText.replace(/\r/g, "").split("\n");
-  const entries = [];
-  let current = [], currentNumber = null;
-  const flush = () => {
-    const value = current.join("\n").trim().replace(/^\s*[*_~]+|[*_~]+\s*$/g, "").trim();
-    if (value) entries.push({ number: currentNumber, text: value });
-    current = []; currentNumber = null;
-  };
-  const isDivider = line => /^(?:[-_=*.·•🌿🌸🍃🌺🌷]+\s*){3,}$/u.test(line.trim());
-  const headingNumber = line => {
-    const clean = line.trim().replace(/^[*#\s]+|[*#\s]+$/g, "");
-    const m = clean.match(/^(?:SHAYARI|शायरी)\s*#?\s*(\d+)\s*[🌙💌📩✨💖❤️🌹]*$/iu);
-    return m ? Number(m[1]) : null;
-  };
-  const numberedLine = line => {
-    const m = line.trim().match(/^(?:#\s*)?(\d{1,4})\s*[.)、:-]\s*(.*)$/u);
-    return m ? { number: Number(m[1]), text: m[2].trim() } : null;
-  };
-  for (const rawLine of lines) {
-    const line = rawLine.trim();
-    if (!line || isDivider(line)) { if (!line && current.length) flush(); continue; }
-    if (/^\[?SHAYARI_(?:START|END)\]?$/i.test(line)) continue;
-    const heading = headingNumber(line);
-    if (heading !== null) { flush(); currentNumber = heading; continue; }
-    const numbered = numberedLine(line);
-    if (numbered) {
-      flush(); currentNumber = numbered.number;
-      if (numbered.text) current.push(numbered.text);
-      continue;
+  const parsed = parseNumberedShayariBlocks(rawText);
+  let entries = parsed.entries;
+  if (!parsed.found) {
+    const blocks = [];
+    let current = [];
+    const isDivider = line => {
+      const plain = line.trim().replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "").replace(/\s/g, "");
+      return plain.length >= 3 && /^[.\-_=·•━─═]+$/u.test(plain);
+    };
+    const flush = () => {
+      const text = current.join("\n").trim();
+      if (text) blocks.push({ number: null, text });
+      current = [];
+    };
+    for (const line of rawText.replace(/\r/g, "").split("\n")) {
+      if (!line.trim() || isDivider(line)) flush();
+      else current.push(line.trim());
     }
-    current.push(rawLine.trim());
+    flush();
+    entries = blocks;
   }
-  flush();
-  const candidates = entries.filter(entry => {
-    const words = entry.text.split(/\s+/).filter(Boolean);
-    return words.length >= 4 && /[\p{L}\p{N}]/u.test(entry.text);
-  });
-  if (!candidates.length) throw new Error("कोई Shayari पहचान में नहीं आई। हर Shayari को अलग paragraph या number से अलग करें।");
-  const numbered = candidates.map(x => x.number).filter(Number.isInteger);
+  if (!entries.length) throw new Error("कोई Shayari पहचान में नहीं आई। हर Shayari को SHAYARI 01 जैसी numbered heading से अलग करें।");
+  const numbered = entries.map(x => x.number).filter(Number.isInteger);
   const numberCounts = new Map();
   for (const n of numbered) numberCounts.set(n, (numberCounts.get(n) || 0) + 1);
   const uniqueNumbers = [...numberCounts.keys()].sort((a,b)=>a-b);
@@ -366,13 +404,15 @@ async function importDashboardShayari(rawText) {
   const duplicateText = duplicateNumbers.length ? duplicateNumbers.join(", ") : "कोई नहीं";
   settings.__global ??= {};
   settings.__global.savedPhotoCaptions ??= { shayari: [], jokes: [] };
+  settings.__global.dashboardImportedShayari ??= [];
   const list = settings.__global.savedPhotoCaptions.shayari;
+  const dashboardImports = settings.__global.dashboardImportedShayari;
   const normalize = value => String(value).toLocaleLowerCase("hi").replace(/[\p{P}\p{S}\s]+/gu, "");
   const hasEmoji = value => /[\p{Extended_Pictographic}\uFE0F]/u.test(value);
   const known = new Map(list.map((value,index)=>[normalize(value),index]));
   let added = 0, duplicates = 0, emojiUpdated = 0;
-  for (const entry of candidates) {
-    const item = entry.text, key = normalize(item);
+  for (const entry of entries) {
+    const item = entry.text.trim(), key = normalize(item);
     if (!key) continue;
     if (known.has(key)) {
       duplicates++;
@@ -380,10 +420,13 @@ async function importDashboardShayari(rawText) {
       if (hasEmoji(item) && !hasEmoji(list[index])) { list[index] = item; emojiUpdated++; }
       continue;
     }
-    list.push(item); known.set(key,list.length-1); added++;
+    list.push(item);
+    dashboardImports.push(item);
+    known.set(key,list.length-1);
+    added++;
   }
   saveSettings();
-  const result = { recognized:candidates.length, numberedHeadings:numbered.length, series:seriesText, missingNumbers:missingText, duplicateNumbers:duplicateText, added, emojiUpdated, duplicates, total:list.length };
+  const result = { recognized:entries.length, numberedHeadings:numbered.length, series:seriesText, missingNumbers:missingText, duplicateNumbers:duplicateText, added, emojiUpdated, duplicates, total:list.length };
   try {
     const socket = activeSocket;
     const ownerJid = socket?.user?.id ? jidNormalizedUser(socket.user.id) : "";
@@ -400,9 +443,29 @@ async function importDashboardShayari(rawText) {
         "डुप्लीकेट रचनाएँ: " + result.duplicates + "\n" +
         "कुल सेव: " + result.total.toString().padStart(3,"0")
       });
-    } else console.warn("[Shayari Import] WhatsApp socket is not connected; import saved without self-chat notification.");
-  } catch (error) { console.error("[Shayari Import] Self-chat notification failed:", error.message); }
+    }
+  } catch (error) { console.error("[Dashboard Shayari Import] Self-chat report failed:", error.message); }
   return result;
+}
+function clearDashboardImportedShayari() {
+  settings.__global ??= {};
+  const tracked = settings.__global.dashboardImportedShayari;
+  if (!Array.isArray(tracked) || !tracked.length) return 0;
+  const list = settings.__global.savedPhotoCaptions?.shayari || [];
+  const counts = new Map();
+  for (const item of tracked) counts.set(item, (counts.get(item) || 0) + 1);
+  const kept = list.filter(item => {
+    const count = counts.get(item) || 0;
+    if (count > 0) { counts.set(item, count - 1); return false; }
+    return true;
+  });
+  const removed = list.length - kept.length;
+  settings.__global.savedPhotoCaptions.shayari = kept;
+  const used = settings.__global.usedSavedPhotoCaptions?.shayari;
+  if (Array.isArray(used)) settings.__global.usedSavedPhotoCaptions.shayari = used.filter(item => !tracked.includes(item));
+  settings.__global.dashboardImportedShayari = [];
+  saveSettings();
+  return removed;
 }
 function importDashboardPhoto(data) {
   if (!data || typeof data.base64 !== "string" || data.base64.length > 14 * 1024 * 1024) throw new Error("एक फोटो 10 MB से छोटी होनी चाहिए।");
@@ -1632,20 +1695,7 @@ async function startBot(phone) {
       if(saveMatch){
         entries=raw.split(/\r?\n\s*(?:---+|[━─═_]{3,})\s*\r?\n/).map(x=>x.trim()).filter(Boolean);
       } else {
-        const numberedHeading = /^\s*\*{0,2}\s*(?:SHAYARI\s*)?\d{1,3}\s*\*{0,2}(?:\s+[\p{Extended_Pictographic}\uFE0F\u200D]+)?\s*$/u;
-        const blocks = [];
-        let current = [];
-        for (const line of raw.split(/\r?\n/)) {
-          if (numberedHeading.test(line)) {
-            if (current.some(part => part.trim())) blocks.push(current.join("\n"));
-            current = [];
-          } else current.push(line);
-        }
-        if (current.some(part => part.trim())) blocks.push(current.join("\n"));
-        entries = blocks.map(block => block.split(/\r?\n/)
-          .filter(line=>!/^\s*[━─═_]{3,}\s*$/.test(line))
-          .map(line=>line.trim().replace(/^\*+\s*/,"").replace(/\s*\*+\s*$/,""))
-          .filter(Boolean).join("\n").trim()).filter(Boolean);
+        entries = parseNumberedShayariBlocks(raw).entries.map(entry => entry.text);
       }
       if(!entries.length){
         await sock.sendMessage(notifyJid,{text:"शायरी/जोक्स सेव करने के लिए SHAYARI 01 🌙 जैसे हेडिंग लगाएँ या हर रचना के बीच अलग लाइन में --- लगाएँ।"});
@@ -2162,6 +2212,7 @@ try {
     updatePhotoTargetGroups,
     clearSavedShayari,
     importDashboardShayari,
+    clearDashboardImportedShayari,
     clearQueuedPhotos,
     importDashboardPhoto,
     clearImportedDashboardPhotos,
