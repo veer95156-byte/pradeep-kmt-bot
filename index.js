@@ -1416,6 +1416,36 @@ async function startBot(phone) {
     // sent by this WhatsApp account itself (self-chat / fromMe messages).
     if (!msg?.key?.fromMe) return false;
     if(jid.endsWith("@g.us"))return false;
+
+    // WATERMARK is an owner self-chat command. Keep this isolated from all
+    // other private-chat handling and verify the remote chat matches this account.
+    const watermarkText = (incomingText || "").trim();
+    if (/^WATERMARK(?:\\s|$)/i.test(watermarkText)) {
+      const ownJids = [sock.user?.id, sock.user?.lid]
+        .filter(Boolean).map(id => jidNormalizedUser(id));
+      const remoteJids = [jid, msg.key?.remoteJidAlt]
+        .filter(Boolean).map(id => jidNormalizedUser(id));
+      if (!ownJids.some(id => remoteJids.includes(id))) return false;
+
+      const globalSettings = settings.__global ||= {};
+      if (/^WATERMARK\\s*$/i.test(watermarkText)) {
+        await sock.sendMessage(jid, { text: "💧 नया watermark सेट करने के लिए ऐसे भेजें:\\nWATERMARK\\nआपका watermark" });
+        return true;
+      }
+      const watermarkMatch = watermarkText.match(/^WATERMARK\\s*\\n([\\s\\S]+)$/i);
+      if (watermarkMatch) {
+        const nextWatermark = watermarkMatch[1].trim();
+        if (!nextWatermark || nextWatermark.length > 300) {
+          await sock.sendMessage(jid, { text: "❌ Watermark खाली नहीं हो सकता और 300 अक्षरों से अधिक नहीं होना चाहिए।" });
+          return true;
+        }
+        globalSettings.watermark = nextWatermark;
+        saveSettings();
+        await sock.sendMessage(jid, { text: "✅ Watermark अपडेट हो गया। नया watermark:\\n\\n" + nextWatermark });
+        return true;
+      }
+    }
+
     const ownerJid = jidNormalizedUser(sock.user?.id || sender || jid);
     // Only accept photo queue commands from the bot account's own self-chat.
     // Messages the owner sends to other people's chats must never trigger this workflow.
