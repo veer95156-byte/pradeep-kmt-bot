@@ -1310,9 +1310,8 @@ async function startBot(phone) {
           const clean = line.trim().replace(/^>+\s*/, "").replace(/\*/g, "").replace(/^_+|_+$/g, "").trim();
           if (!clean) return "";
           if (format === "bold") return "*" + clean + "*";
-          const highlighted = smartHighlightShayariLine(clean);
-          if (format === "quote") return "> " + highlighted;
-          return "_" + highlighted + "_";
+          if (format === "quote") return "> " + clean;
+          return "_" + clean + "_";
         }).join("\n") + "\n\n\n" + getWatermarkText();
         const lower = filename.toLowerCase();
         const mime = lower.endsWith(".png") ? "image/png" : lower.endsWith(".webp") ? "image/webp" : "image/jpeg";
