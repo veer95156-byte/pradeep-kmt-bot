@@ -129,6 +129,11 @@ function loadSettings() {
     const loaded = JSON.parse(fs.readFileSync(SETTINGS_PATH, "utf8"));
     const saved = loaded.__global?.savedPhotoCaptions;
     let settingsChanged = false;
+    // Used captions are intentionally not retained: successful posts are cleared from bot storage.
+    if (loaded.__global?.usedSavedPhotoCaptions) {
+      loaded.__global.usedSavedPhotoCaptions = { shayari: [], jokes: [] };
+      settingsChanged = true;
+    }
     if (saved && Array.isArray(saved.shayari)) {
       const filtered = filterEnglishOnlyShayari(saved.shayari);
       if (filtered.removed) {
@@ -1876,12 +1881,7 @@ async function startBot(phone) {
             const captionIndex = Array.isArray(captionLibrary) ? captionLibrary.indexOf(item.originalCaption) : -1;
             if (captionIndex !== -1) {
               captionLibrary.splice(captionIndex, 1);
-              globalSettings.usedSavedPhotoCaptions ||= { shayari: [], jokes: [] };
-              globalSettings.usedSavedPhotoCaptions[kind] ||= [];
-              globalSettings.usedSavedPhotoCaptions[kind].push(item.originalCaption);
-              if (globalSettings.usedSavedPhotoCaptions[kind].length > 5000) {
-                globalSettings.usedSavedPhotoCaptions[kind].splice(0, globalSettings.usedSavedPhotoCaptions[kind].length - 5000);
-              }
+              // Do not keep a used-history copy; the caption is fully cleared from bot storage.
             }
           }
           delete globalSettings.photoDeliveryProgress[item.filename];
