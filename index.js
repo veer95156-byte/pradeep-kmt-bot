@@ -1950,12 +1950,11 @@ async function startBot(phone) {
           await sock.sendMessage(notifyJid, { text: "⏱️ Posting gap " + gap + " seconds सेट हो गया।" });
           await sendOwnerMenu("posting");
         } else if (action === "CLEAR_QUEUE") {
-          await sock.sendMessage(notifyJid, { text: "⚠️ Queue साफ़ करने के लिए फिर से CLEAR QUEUE लिखें।" });
+          await sock.sendMessage(notifyJid, { text: "⚠️ पुष्टि के लिए CLEAR QUEUE लिखें। इससे कतार की सभी फोटो हटेंगी।" });
         } else if (action === "IMPORT_SHAYARI") {
-          globalSettings.pendingMenuInput = { ownerKey, type: "shayari" };
-          await sock.sendMessage(notifyJid, { text: "📥 अब अगला संदेश में अपनी शायरी पेस्ट करें। कई शायरियाँ अलग-अलग लाइन/नंबर से भेज सकते हैं।" });
+          await sock.sendMessage(notifyJid, { text: "📥 अब अगला संदेश में शायरी भेजें। SHAYARI 01 जैसी heading लगाएँ; कई रचनाएँ एक साथ भेज सकते हैं।" });
         } else if (action === "CLEAR_SHAYARI") {
-          await sock.sendMessage(notifyJid, { text: "⚠️ Saved Shayari हटाने के लिए CLEAR SHAYARI लिखें।" });
+          await sock.sendMessage(notifyJid, { text: "⚠️ Saved Shayari हटाने की पुष्टि के लिए CLEAR SHAYARI लिखें।" });
         } else if (action === "THANKYOU_TOGGLE") {
           const current = getThankYouSettings();
           updateThankYouSettings(!current.enabled, current.groupIds);
@@ -2036,6 +2035,17 @@ async function startBot(phone) {
       return true;
     }
 
+    if (/^CLEAR QUEUE$/i.test(text)) {
+      const removed = clearQueuedPhotos();
+      photoPool = globalSettings.shayariPhotoPools[ownerKey] ||= [];
+      await sock.sendMessage(notifyJid, { text: "🗑️ Photo Queue साफ़ हो गई। हटाई गई फोटो: " + removed });
+      return true;
+    }
+    if (/^CLEAR SHAYARI$/i.test(text)) {
+      const removed = clearSavedShayari();
+      await sock.sendMessage(notifyJid, { text: "🗑️ Saved Shayari हटाई गई: " + removed });
+      return true;
+    }
     const saveMatch=text.match(/^SAVE\s+(SHAYARI|JOKES)\s*\n([\s\S]+)$/i);
     const headingLine = /^\s*\*{0,2}\s*(?:SHAYARI\s*)?\d{1,3}\s*\*{0,2}(?:\s+[\p{Extended_Pictographic}\uFE0F\u200D]+)?\s*$/u;
     const hasShayariBlocks = text.split(/\r?\n/).some(line => /^\s*\*{0,2}\s*SHAYARI\s+\d{1,3}\s*\*{0,2}/iu.test(line));
