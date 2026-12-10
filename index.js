@@ -1159,7 +1159,7 @@ async function startBot(phone) {
         console.log("WhatsApp groups refreshed for dashboard photo destination selection:", Object.keys(groups).length);
       } catch (error) { console.error("Could not load group list:", error.message); }
       try {
-        await sendOwnerNotice("✅ PRADEEP KMT BOT WhatsApp से सफलतापूर्वक कनेक्ट हो गया है।\\nDashboard अब इस्तेमाल कर सकते हैं।", null, "connection");
+        await sendOwnerNotice("✅ PRADEEP KMT BOT WhatsApp से सफलतापूर्वक कनेक्ट हो गया है।\nDashboard अब इस्तेमाल कर सकते हैं।", null, "connection");
       } catch (notifyError) {
         console.error("[Connection] Personal chat notification failed on every JID:", notifyError?.message || notifyError);
       }
@@ -1170,7 +1170,7 @@ async function startBot(phone) {
         try {
           const tunnelLogPath = path.join(process.cwd(), "cloudflared.log");
           const tunnelLog = fs.readFileSync(tunnelLogPath, "utf8");
-          const tunnelUrls = tunnelLog.match(/https:\\/\\/[a-z0-9-]+\\.trycloudflare\\.com/gi) || [];
+          const tunnelUrls = tunnelLog.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/gi) || [];
           if (tunnelUrls.length) panelUrl = tunnelUrls[tunnelUrls.length - 1];
         } catch (tunnelLogError) {
           console.warn("[Owner Menu] Could not read cloudflared.log:", tunnelLogError?.message || tunnelLogError);
@@ -1194,7 +1194,7 @@ async function startBot(phone) {
           accessUrl.search = "";
           accessUrl.searchParams.set("key", accessToken);
           const sentLink = await sock.sendMessage(menuJid, {
-            text: "🟢 नया और वर्तमान Dashboard Link — केवल इसी लिंक का उपयोग करें।\\n\\n✨ PRADEEP KMT BOT — PREMIUM CONTROL PANEL\\n\\n🌐 OPEN PREMIUM PANEL:\\n" + accessUrl.toString() + "\\n\\n🔒 सुरक्षा: यह निजी लिंक है। इसे किसी के साथ साझा न करें। हर नई WhatsApp connection पर पुराना access link अमान्य हो जाता है।\\n\\n⚠️ यदि चैट में इससे ऊपर कोई पुराना Dashboard Link दिखे, तो उसे इस्तेमाल न करें। केवल इस मैसेज में दिया गया नया लिंक खोलें।\\n\\nनोट: HTTPS Tunnel चालू होना आवश्यक है।"
+            text: "🟢 नया और वर्तमान Dashboard Link — केवल इसी लिंक का उपयोग करें।\n\n✨ PRADEEP KMT BOT — PREMIUM CONTROL PANEL\n\n🌐 OPEN PREMIUM PANEL:\n" + accessUrl.toString() + "\n\n🔒 सुरक्षा: यह निजी लिंक है। इसे किसी के साथ साझा न करें। हर नई WhatsApp connection पर पुराना access link अमान्य हो जाता है।\n\n⚠️ यदि चैट में इससे ऊपर कोई पुराना Dashboard Link दिखे, तो उसे इस्तेमाल न करें। केवल इस मैसेज में दिया गया नया लिंक खोलें।\n\nनोट: HTTPS Tunnel चालू होना आवश्यक है।"
           });
           if (sentLink?.key?.id) {
             settings.__global.latestDashboardLink = { remoteJid: menuJid, key: { id: sentLink.key.id, participant: sentLink.key.participant || undefined }, createdAt: Date.now() };
