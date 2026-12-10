@@ -1914,62 +1914,14 @@ button:disabled{opacity:.48!important;filter:grayscale(.3)!important}
 </style>
 
 
-<style id="deep-red-dashboard-theme">
-/* Deep crimson glass theme — replaces pink/purple surfaces without changing layout or controls. */
-:root{
- --bg:#100305!important;--panel:rgba(48,7,15,.94)!important;--panel2:rgba(73,9,20,.92)!important;
- --line:rgba(255,75,91,.42)!important;--text:#fff1f2!important;--muted:#d2aeb2!important;
- --cyan:#ff6675!important;--violet:#c51f3a!important;--green:#42df91!important;
- --shadow:0 14px 34px #0009,inset 0 1px #ffffff12!important;
+<style id="deep-red-dashboard-background-only">
+/* Change only the page background; preserve the original pink glass cards, buttons and controls. */
+body {
+  background: radial-gradient(ellipse at 12% 0%, rgba(180, 20, 52, .28), transparent 38%),
+              linear-gradient(145deg, #17050b 0%, #3b0a18 52%, #210711 100%) !important;
 }
-body{
- color:#fff1f2!important;
- background:radial-gradient(ellipse at 10% 0%,#8f102b66,transparent 36%),
- radial-gradient(ellipse at 92% 16%,#4e071b88,transparent 34%),
- linear-gradient(145deg,#100205,#26050d 55%,#120308)!important;
-}
-body:before,body:after{background:linear-gradient(90deg,transparent,#ff304f,#a90d2b,transparent)!important;filter:drop-shadow(0 0 9px #ff304f)!important}
-.glass,.sidebar,.glass-panel,.stat,#zero-section,.member-tool{
- background:linear-gradient(145deg,rgba(75,10,25,.94),rgba(30,4,12,.96))!important;
- border-color:#ff536b66!important;box-shadow:0 12px 30px #0008,inset 0 1px #ffffff12,0 0 18px #c20e3218!important;
-}
-.sidebar{border-color:#ff536b88!important}
-.brand-mark,.stat-icon,.group-dp{background:linear-gradient(145deg,#a90f30,#ed4058)!important;color:#fff!important;box-shadow:0 0 18px #ff304f44!important}
-.nav a{color:#f0cbd0!important}
-.nav a:hover,.nav a.active{background:linear-gradient(110deg,#a30e2faa,#5d071b)!important;border-color:#ff687b99!important;color:#fff!important;box-shadow:0 0 16px #ed244522!important}
-.eyebrow,.nav-icon{color:#ff8491!important}
-#status{background:#4a0b1a!important;border-color:#ff536b99!important;color:#ffdce0!important}
-.time-widget{background:linear-gradient(120deg,#390714,#22040d)!important;border-color:#ff536b99!important;box-shadow:0 0 16px #ed244522!important}
-.time-widget strong,.stat-value{color:#ffe0a3!important}
-.owner-banner{background:radial-gradient(ellipse at 12% 50%,#ff334522,transparent 34%),linear-gradient(120deg,#190309,#590b20 54%,#21040d)!important;border-color:#ff536b!important;box-shadow:0 10px 28px #0008,inset 0 1px #fff2,0 0 24px #ed244522!important}
-.owner-emblem{border-color:#ff6675!important;color:#ffe3a6!important;box-shadow:0 0 0 6px #ff536b1c,0 0 25px #ff304f38!important}
-.owner-kicker,.owner-details h2 strong{color:#ffb0b8!important}
-.owner-phone{border-color:#ff536b!important;background:#26040d!important}
-.owner-role{background:linear-gradient(100deg,#ff6577,#a80e2d)!important;color:#fff!important}
-.welcome-hero{background:linear-gradient(110deg,#57091d,#8d1230 58%,#300610)!important;border-color:#ff687b88!important}
-.section-title h2{color:#fff0f1!important}.section-title h3{color:#ffb2bb!important}
-.group,.member{background:linear-gradient(135deg,#590d2199,#21050dcc)!important;border-color:#ff647744!important}
-.group-name{color:#fff0f1!important}
-.toggle input[type=checkbox]:checked{background:linear-gradient(90deg,#a70e30,#f0445c)!important;border-color:#ff9aa5!important}
-.toggle:has(input:checked){color:#ffd9de!important}
-input,select,textarea{background:#21050d!important;border-color:#ff657766!important;color:#fff1f2!important}
-input:focus,select:focus{border-color:#ff7183!important;box-shadow:0 0 0 3px #ff304f22!important}
-button{background:linear-gradient(110deg,#a70e30,#e63c55)!important;border-color:#ff8290aa!important;color:#fff!important}
-button.alt{background:linear-gradient(110deg,#3b0a17,#5a1022)!important;border-color:#ff657766!important;color:#ffe0e4!important}
-.progress-line span{background:linear-gradient(90deg,#e51d43,#ff8793)!important;box-shadow:0 0 12px #ff304f!important}
-.login-scene{background:radial-gradient(ellipse at 50% 42%,#780f2b,#16040a 62%,#090205)!important}
-.login-card,.login-form-wrap{background:linear-gradient(145deg,#510c20f2,#1c040cf2)!important;border-color:#ff718388!important}
-.login-time{background:#26050f!important;border-color:#ff657799!important}
-.login-time strong{color:#ffd9a0!important}
-#thankYouGroups .toggle,#photoTargetGroups .toggle{background:linear-gradient(145deg,rgba(91,12,34,.94),rgba(32,5,14,.96))!important;border-color:#ff657766!important}
-#thankYouGroups .toggle:has(input:checked),#photoTargetGroups .toggle:has(input:checked){border-color:#ff8290!important;box-shadow:0 0 14px #ff304f33!important}
-/* Keep functional state LEDs green when enabled and red when disabled. */
-.toggle input[type=checkbox]:checked{background:#20ed79!important;box-shadow:0 0 8px #20ed79,0 0 16px #20ed7966!important}
-@media(max-width:720px){
- body{background:radial-gradient(ellipse at 15% 0%,#8f102b55,transparent 35%),linear-gradient(160deg,#100205,#26050d 60%,#120308)!important;background-attachment:scroll!important}
- .sidebar{background:rgba(24,3,10,.97)!important;border-color:#ff657799!important}
- .nav a.active{background:linear-gradient(145deg,#b31335,#5b071d)!important;border-color:#ff9aa5!important}
- .stat{background:linear-gradient(145deg,#590d22,#21050d)!important}
+@media (max-width: 720px) {
+  body { background-attachment: scroll !important; }
 }
 </style>
 
