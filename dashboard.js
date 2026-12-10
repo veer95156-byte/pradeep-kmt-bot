@@ -50,8 +50,10 @@ if(req.method==="GET"&&url.pathname==="/api/photo-progress"){if(!authed)return s
   if(req.method==="POST"&&url.pathname==="/api/remove-zero-post"){console.log("[0 POST] Remove endpoint received");if(!authed)return send(res,401,{error:"Unauthorized"});if(!req.headers["x-panel-request"])return send(res,403,{error:"Blocked"});let b;try{b=await body(req)}catch(e){console.error("[0 POST] Remove body parse failed:",e);return send(res,400,{error:"Invalid request"})}if(typeof b.groupId!=="string"||!b.groupId.endsWith("@g.us")||!Array.isArray(b.memberIds)||b.memberIds.length<1||b.memberIds.length>10||b.memberIds.some(x=>typeof x!=="string"))return send(res,400,{error:"Select 1 to 10 members"});console.log("[0 POST] Remove requested for",b.memberIds.length,"selected member(s)");try{const result=await removeZeroPostMembers(b.groupId,b.memberIds);const count=Number(result?.count)||0;console.log("[0 POST] Remove completed:",count,"confirmed");return send(res,200,{ok:true,count,results:result?.results||[]});}catch(e){console.error("[0 POST] Remove failed:",e);return send(res,400,{error:e.message||"Could not remove selected 0-post members"});}}
   if(req.method==="GET"&&url.pathname==="/api/group-post-stats"){
    if(!authed)return send(res,401,{error:"Unauthorized"});
-   try{return send(res,200,{groups:typeof getGroupPostStats==="function"?getGroupPostStats():[]});}
-   catch(e){return send(res,400,{error:e.message||"Could not load group post counts"});}
+   try{
+    if(typeof getGroups==="function") await getGroups({forceRefresh:true});
+    return send(res,200,{groups:typeof getGroupPostStats==="function"?getGroupPostStats():[]});
+   }catch(e){return send(res,400,{error:e.message||"Could not load group post counts"});}
   }
   if(req.method==="GET"&&url.pathname==="/api/analytics"){if(!authed)return send(res,401,{error:"Unauthorized"});const groupId=url.searchParams.get("group");if(!groupId||!groupId.endsWith("@g.us"))return send(res,400,{error:"Invalid group"});try{return send(res,200,await getGroupAnalytics(groupId));}catch(e){return send(res,400,{error:e.message||"Could not load group analytics"});}}
   if(req.method==="GET"&&url.pathname==="/api/inactive"){if(!authed)return send(res,401,{error:"Unauthorized"});const groupId=url.searchParams.get("group");if(!groupId||!groupId.endsWith("@g.us"))return send(res,400,{error:"Invalid group"});try{return send(res,200,{members:await getInactiveMembers(groupId)});}catch(e){return send(res,400,{error:e.message||"Could not load inactive members"});}}
