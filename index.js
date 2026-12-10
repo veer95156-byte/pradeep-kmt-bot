@@ -903,7 +903,7 @@ async function startBot(phone) {
     throw lastError || new Error("No valid owner self-chat JID is available.");
   }
   sock.ev.on("creds.update", saveCreds);
-  const shortShayariComments = ["> वाह! ❤️","> लाजवाब! ✨","> खूबसूरत! 🌹","> शानदार! 🔥","> कमाल! 💯","> बेमिसाल! 🦋","> उम्दा! ❤️","> अद्भुत! 🌸","> प्यारा! 🥰","> नायाब! 💫","> मनमोहक! 🌷","> बेहतरीन! 👌","> दिलकश! ❤️","> मोहक! 🌺","> अनमोल! 💎","> सुकून! 🤍","> भावपूर्ण! 🥹","> सुंदर! 🌼","> अविस्मरणीय! ✨","> प्रशंसनीय! 👏","> जादुई! 🪄","> निराला! 🦚","> प्रभावशाली! 🔥","> उत्कृष्ट! ❤️","> मनभावन! 🌹","> Beautiful! ❤️","> Amazing! ✨","> Lovely! 🌸","> Perfect! 💯","> Gorgeous! 🦋","> Stunning! 🌹","> Brilliant! 🔥","> Wonderful! 💫","> Magical! 🪄","> Fantastic! ❤️","> Awesome! 😍","> Precious! 💎","> Elegant! 🌷","> Mesmerizing! ✨","> Impressive! 👌","> Superb! 🔥","> Charming! 🥰","> Flawless! 💖","> Heartfelt! 🤍","> Phenomenal! 🌟","> Priceless! 💎","> Graceful! 🌺","> Exceptional! 💯","> Speechless! 🥹","> Fabulous! ❤️"];
+  const shortShayariComments = ["वाह! ❤️","लाजवाब! ✨","खूबसूरत! 🌹","शानदार! 🔥","कमाल! 💯","बेमिसाल! 🦋","उम्दा! ❤️","अद्भुत! 🌸","प्यारा! 🥰","नायाब! 💫","मनमोहक! 🌷","बेहतरीन! 👌","दिलकश! ❤️","मोहक! 🌺","अनमोल! 💎","सुकून! 🤍","भावपूर्ण! 🥹","सुंदर! 🌼","अविस्मरणीय! ✨","प्रशंसनीय! 👏","जादुई! 🪄","निराला! 🦚","प्रभावशाली! 🔥","उत्कृष्ट! ❤️","मनभावन! 🌹","Beautiful! ❤️","Amazing! ✨","Lovely! 🌸","Perfect! 💯","Gorgeous! 🦋","Stunning! 🌹","Brilliant! 🔥","Wonderful! 💫","Magical! 🪄","Fantastic! ❤️","Awesome! 😍","Precious! 💎","Elegant! 🌷","Mesmerizing! ✨","Impressive! 👌","Superb! 🔥","Charming! 🥰","Flawless! 💖","Heartfelt! 🤍","Phenomenal! 🌟","Priceless! 💎","Graceful! 🌺","Exceptional! 💯","Speechless! 🥹","Fabulous! ❤️"];
   const shayariCommentPools = {
     hi: { love: shortShayariComments, sad: shortShayariComments, friendship: shortShayariComments, motivation: shortShayariComments, nature: shortShayariComments, general: shortShayariComments },
     en: { love: shortShayariComments, sad: shortShayariComments, friendship: shortShayariComments, motivation: shortShayariComments, nature: shortShayariComments, general: shortShayariComments },
@@ -1246,7 +1246,7 @@ async function startBot(phone) {
     const reply=replyPool[crypto.randomInt(replyPool.length)];
     const replyOwnerKey=jidNormalizedUser(sock.user?.id||"");
     const activeReplyFormat=settings.__global?.shayariFormatByOwner?.[replyOwnerKey]||"italic";
-    const cleanReply=String(reply).replace(/^>+\\s*/,"").trim();
+    const cleanReply=String(reply).replace(/^>+\s*/,"").trim();
     const formattedReply=activeReplyFormat==="bold"?"*"+cleanReply+"*":activeReplyFormat==="quote"?"> "+cleanReply:"_"+cleanReply+"_";
     try {
       await sock.sendMessage(groupId,{text:formattedReply},{quoted:msg});
