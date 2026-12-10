@@ -1492,7 +1492,7 @@ async function startBot(phone) {
         } else {
           console.error("[Owner Menu] Dashboard public URL missing or not HTTPS.");
         }
-      }      } catch (menuError) {
+      } catch (menuError) {
         console.error("[Owner Menu] Could not send premium panel link:", menuError?.message || menuError);
       }
     }
