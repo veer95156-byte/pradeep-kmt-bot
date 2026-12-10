@@ -313,7 +313,7 @@ function clearSavedShayari() {
   saveSettings();
   return removed;
 }
-function importDashboardShayari(rawText) {
+async function importDashboardShayari(rawText) {
   if (typeof rawText !== "string" || !rawText.trim()) throw new Error("पहले Shayari paste करें।");
   if (rawText.length > 7000) throw new Error("एक बार में अधिकतम 7000 characters import करें।");
   const cleanLine = line => line.trim()
@@ -356,7 +356,26 @@ function importDashboardShayari(rawText) {
     added++;
   }
   saveSettings();
-  return { recognized: candidates.length, added, duplicates, total: list.length };
+  const result = { recognized: candidates.length, added, duplicates, total: list.length };
+  // Keep the previous workflow: send the import report to the connected account's own WhatsApp chat.
+  try {
+    const socket = activeSocket;
+    const ownerJid = socket?.user?.id ? jidNormalizedUser(socket.user.id) : "";
+    if (socket && ownerJid) {
+      await socket.sendMessage(ownerJid, { text:
+        "✅ SHAYARI इम्पोर्ट पूरा।\\n" +
+        "पहचानी गई रचनाएँ: " + result.recognized + "\\n" +
+        "नई जोड़ी गईं: " + result.added + "\\n" +
+        "डुप्लीकेट रचनाएँ: " + result.duplicates + "\\n" +
+        "कुल सेव रचनाएँ: " + result.total
+      });
+    } else {
+      console.warn("[Shayari Import] WhatsApp socket is not connected; dashboard import saved without self-chat notification.");
+    }
+  } catch (error) {
+    console.error("[Shayari Import] Self-chat notification failed:", error.message);
+  }
+  return result;
 }
 
 function importDashboardPhoto(data) {
