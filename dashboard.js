@@ -5,6 +5,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 const sessions = new Map();
+let dashboardAccessDigest = "";
+let dashboardAccessExpiresAt = 0;
+export function rotateDashboardAccessToken(token) {
+  if (typeof token !== "string" || !/^[a-f0-9]{64}$/i.test(token)) throw new Error("Invalid dashboard access token");
+  dashboardAccessDigest = crypto.createHash("sha256").update(token).digest("hex");
+  dashboardAccessExpiresAt = Date.now() + 7 * 24 * 60 * 60 * 1000;
+}
 const loginAttempts = new Map();
 const trustedDevices = new Map();
 const DATA_DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -25,6 +32,20 @@ export async function startDashboard({getStatus,getWhatsAppProfileName,updateWha
  if(!salt||!digest)throw Error("Set DASHBOARD_PASSWORD in .env before starting.");
  const server=http.createServer(async(req,res)=>{
   const url=new URL(req.url,"http://localhost"), jar=cookies(req.headers.cookie), sid=jar.owner_session, expiry=sessions.get(sid), authed=!!expiry&&expiry>Date.now();
+  if(req.method==="GET"&&url.pathname==="/access"){
+    const supplied=url.searchParams.get("key")||"";
+    const suppliedDigest=crypto.createHash("sha256").update(supplied).digest("hex");
+    const valid=!!dashboardAccessDigest&&dashboardAccessExpiresAt>Date.now()&&equal(suppliedDigest,dashboardAccessDigest);
+    if(!valid)return send(res,403,{error:"यह Dashboard Login Link पुराना या अमान्य है। WhatsApp Self Chat से नया लिंक खोलें।"});
+    const sessionToken=crypto.randomBytes(32).toString("hex");
+    const sessionSeconds=30*24*60*60;
+    sessions.set(sessionToken,Date.now()+sessionSeconds*1000);
+    const forwardedProto=String(req.headers["x-forwarded-proto"]||"").split(",")[0].trim().toLowerCase();
+    const cfVisitor=String(req.headers["cf-visitor"]||"");
+    const isHttps=forwardedProto==="https"||cfVisitor.toLowerCase().includes("https")||!!req.socket.encrypted;
+    const secure=isHttps?"; Secure":"";
+    return send(res,302,"","text/plain; charset=utf-8",{"Location":"/","Set-Cookie":"owner_session="+sessionToken+"; HttpOnly"+secure+"; SameSite=Lax; Path=/; Max-Age="+sessionSeconds});
+  }
   if(req.method==="GET"&&url.pathname==="/")return send(res,200,loadDashboardPage(),"text/html; charset=utf-8",{"Cache-Control":"no-store, no-cache, must-revalidate, max-age=0","Pragma":"no-cache","Expires":"0","Content-Security-Policy":"default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"});
   if(req.method==="GET"&&url.pathname==="/api/state"){console.log("[Dashboard] /api/state request; authenticated:",authed);if(!authed)return send(res,401,{error:"Unauthorized"});const status=getStatus()||{connected:false,status:"unknown"};let groups=[],groupFetchWarning="";if(status.connected&&typeof getGroups==="function"){try{groups=await getGroups();}catch(error){groupFetchWarning="WhatsApp group list temporarily unavailable: "+(error.message||"rate limit");console.warn("[Dashboard] group list fetch deferred:",error.message||error);}}try{console.log("[Dashboard] state response:",status.status,"current WhatsApp groups:",groups.length);return send(res,200,{...status,groups,groupFetchWarning,mediaAccess:typeof getMediaAccess==="function"?getMediaAccess():{publicEnabled:false,ownerEnabled:false},photoCaption:typeof getPhotoCaptionSettings==="function"?getPhotoCaptionSettings():{enabled:false},thankYou:typeof getThankYouSettings==="function"?getThankYouSettings():{enabled:false,groupIds:[]},shayariReply:typeof getShayariReplySettings==="function"?getShayariReplySettings():{enabled:false,groupIds:[]},sticker:typeof getStickerSettings==="function"?getStickerSettings():{collectionGroupIds:[],replyEnabled:false,replyGroupIds:[],soundStickerGroupIds:[],libraryCount:0}});}catch(error){console.error("[Dashboard] state settings error:",error);return send(res,500,{error:"Dashboard settings failed: "+(error.message||"unknown error")});}}
   if(req.method==="GET"&&url.pathname==="/api/live-counts"){
