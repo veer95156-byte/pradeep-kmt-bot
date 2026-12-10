@@ -520,7 +520,7 @@ select option{background:#111b21!important;color:#f3f7ed!important}
 <aside class="sidebar glass"><div class="profile-card unified-welcome-card">
  <div class="unified-welcome-top">
   <div class="profile-avatar unified-pk-logo">PK</div>
-  <div class="profile-identity"><div class="profile-greeting">Hi, Admin! ✦</div><div class="profile-caption">PRADEEP KMT BOT</div><div class="unified-owner-name">PRADEEP <strong>KUMAWAT</strong></div><div class="unified-owner-phone">☎ +9609822400</div></div>
+  <div class="profile-identity"><div class="profile-greeting">Hi, Admin! ✦</div><div class="profile-caption">PRADEEP KMT BOT</div><a class="unified-owner-phone" href="#" id="ownerWhatsAppLink" aria-haspopup="dialog" aria-controls="ownerWhatsAppChoice">☎ +380684046640</a></div>
   <div class="profile-quick-actions"><button class="alt quick-action" id="refresh" type="button" aria-label="Refresh" title="Refresh">↻</button><button class="alt quick-action" id="updateRestart" type="button" aria-label="Update & Restart" title="Update & Restart">⬆</button></div>
  </div>
  <div class="unified-welcome-bottom">
@@ -1793,5 +1793,43 @@ button:disabled{opacity:.48!important;filter:grayscale(.3)!important}
  #app .unified-live-item .time-logout{padding:6px 8px!important;font-size:9px!important}
 }
 </style>
+
+<style id="owner-whatsapp-choice-style">
+#app .unified-owner-phone{display:inline-flex;align-items:center;width:max-content;max-width:100%;margin-top:6px;color:#fff4fa;text-decoration:none;font-size:12px;font-weight:800;cursor:pointer;border-bottom:1px dashed rgba(255,255,255,.55);padding-bottom:2px}
+#ownerWhatsAppChoice{width:min(320px,calc(100vw - 40px));border:1px solid rgba(255,255,255,.42);border-radius:18px;padding:18px;background:rgba(75,35,68,.96);color:#fff4fa;box-shadow:0 18px 50px rgba(0,0,0,.35);backdrop-filter:blur(18px)}
+#ownerWhatsAppChoice::backdrop{background:rgba(15,8,18,.55);backdrop-filter:blur(3px)}
+#ownerWhatsAppChoice h3{margin:0 0 6px;font-size:17px}
+#ownerWhatsAppChoice p{margin:0 0 14px;font-size:12px;opacity:.8}
+#ownerWhatsAppChoice .wa-choice-actions{display:grid;grid-template-columns:1fr;gap:9px}
+#ownerWhatsAppChoice button{border:1px solid rgba(255,255,255,.35);border-radius:12px;padding:12px;background:rgba(255,255,255,.13);color:#fff;font-weight:750;font-size:14px}
+#ownerWhatsAppChoice button:last-child{background:rgba(255,255,255,.08)}
+</style>
+<dialog id="ownerWhatsAppChoice" aria-labelledby="ownerWhatsAppTitle">
+ <h3 id="ownerWhatsAppTitle">Open WhatsApp</h3>
+ <p>Choose which app you want to use.</p>
+ <div class="wa-choice-actions">
+  <button type="button" data-wa-package="com.whatsapp">WhatsApp</button>
+  <button type="button" data-wa-package="com.whatsapp.w4b">WhatsApp Business</button>
+  <button type="button" id="closeOwnerWhatsAppChoice">Cancel</button>
+ </div>
+</dialog>
+<script>
+(function(){
+ const link=document.getElementById('ownerWhatsAppLink');
+ const dialog=document.getElementById('ownerWhatsAppChoice');
+ if(!link||!dialog)return;
+ link.addEventListener('click',function(event){event.preventDefault();if(typeof dialog.showModal==='function')dialog.showModal();else window.location.href='https://wa.me/380684046640';});
+ dialog.querySelectorAll('[data-wa-package]').forEach(function(button){
+  button.addEventListener('click',function(){
+   const pkg=button.getAttribute('data-wa-package');
+   const fallback=encodeURIComponent('https://wa.me/380684046640');
+   window.location.href='intent://send?phone=380684046640#Intent;scheme=whatsapp;package='+pkg+';S.browser_fallback_url='+fallback+';end';
+   dialog.close();
+  });
+ });
+ document.getElementById('closeOwnerWhatsAppChoice').addEventListener('click',function(){dialog.close();});
+ dialog.addEventListener('click',function(event){if(event.target===dialog)dialog.close();});
+})();
+</script>
 </body>
 </html>
