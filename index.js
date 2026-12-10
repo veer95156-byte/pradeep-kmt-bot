@@ -1698,11 +1698,23 @@ async function startBot(phone) {
     // sent by this WhatsApp account itself (self-chat / fromMe messages).
     if (!msg?.key?.fromMe) return false;
     if(jid.endsWith("@g.us"))return false;
-    const ownerJid = jidNormalizedUser(sock.user?.id || sender || jid);
-    // Only accept photo queue commands from the bot account's own self-chat.
-    // Messages the owner sends to other people's chats must never trigger this workflow.
-    if (jidNormalizedUser(jid) !== ownerJid) return false;
-    const notifyJid = ownerJid;
+    const ownJids = [sock.user?.id, sock.user?.lid]
+      .filter(Boolean).map(id => jidNormalizedUser(id));
+    const remoteJids = [jid, msg.key?.remoteJidAlt]
+      .filter(Boolean).map(id => jidNormalizedUser(id));
+    // WhatsApp may identify the same self-chat with a phone JID or a LID.
+    // Match either official account identifier, while still rejecting other chats.
+    if (!ownJids.some(id => remoteJids.includes(id))) {
+      if (/^WATERMARK(?:\\s|$)/i.test(incomingText || "")) {
+        console.warn("[Watermark] Ignored command: self-chat JID did not match account IDs.", {
+          remoteJid: jid, remoteJidAlt: msg.key?.remoteJidAlt || null,
+          ownJid: sock.user?.id || null, ownLid: sock.user?.lid || null
+        });
+      }
+      return false;
+    }
+    const ownerJid = remoteJids.find(id => ownJids.includes(id)) || ownJids[0];
+    const notifyJid = jid;
     const text=(incomingText||"").trim();
     const imageMessage=getImageMessage(msg.message);
     const ownerKey=ownerJid;
