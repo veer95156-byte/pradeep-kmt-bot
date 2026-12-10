@@ -1711,5 +1711,90 @@ button:disabled{opacity:.48!important;filter:grayscale(.3)!important}
   #app .unified-live-item .time-logout{padding:5px 6px!important;font-size:8px!important}
 }
 </style>
+
+<style id="balanced-welcome-card-layout">
+/* Replace cramped side-by-side content with a clean, readable stack. */
+#app .sidebar .unified-welcome-card{
+  padding:13px!important;
+  border-radius:22px!important;
+  margin:0 0 14px!important;
+}
+#app .unified-welcome-top{
+  display:flex!important;
+  align-items:center!important;
+  gap:11px!important;
+  padding-bottom:11px!important;
+}
+#app .unified-pk-logo{
+  flex:0 0 48px!important;width:48px!important;height:48px!important;
+  border-radius:15px!important;font-size:21px!important;
+}
+#app .unified-welcome-top .profile-identity{flex:1 1 auto!important;min-width:0!important}
+#app .unified-welcome-top .profile-greeting{font-size:15px!important;line-height:1.2!important}
+#app .unified-welcome-top .profile-caption{font-size:9px!important;letter-spacing:1.5px!important;margin-top:3px!important}
+#app .unified-owner-name{font-size:12px!important;line-height:1.25!important;margin-top:5px!important}
+#app .unified-owner-phone{font-size:11px!important;line-height:1.2!important;margin-top:3px!important}
+#app .unified-owner-role{font-size:8px!important;padding:4px 8px!important;margin-top:4px!important}
+#app .unified-welcome-top .profile-quick-actions{gap:6px!important;flex:0 0 auto!important}
+#app .unified-welcome-top .profile-quick-actions .quick-action{
+ width:40px!important;height:40px!important;min-width:40px!important;
+ border-radius:12px!important;font-size:19px!important;
+}
+#app .unified-welcome-bottom{
+ display:flex!important;flex-direction:column!important;gap:9px!important;
+ padding-top:10px!important;align-items:stretch!important;
+}
+#app .unified-greeting-block{
+ display:flex!important;flex-wrap:wrap!important;align-items:center!important;
+ column-gap:8px!important;row-gap:4px!important;min-width:0!important;
+}
+#app .unified-eyebrow{width:100%!important;font-size:8px!important;letter-spacing:1.5px!important}
+#app .unified-goodday{
+ margin:0!important;font-size:15px!important;line-height:1.25!important;
+ font-weight:800!important;white-space:normal!important;
+}
+#app .unified-subtitle{display:none!important}
+#app .unified-greeting-block #status{
+ display:inline-flex!important;align-items:center!important;
+ margin:0!important;padding:5px 9px!important;font-size:10px!important;
+ line-height:1.2!important;border-radius:20px!important;max-width:100%!important;
+}
+#app .unified-live-grid{
+ display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+ gap:7px!important;width:100%!important;min-width:0!important;
+}
+#app .unified-live-item{
+ display:flex!important;align-items:center!important;gap:8px!important;
+ min-width:0!important;min-height:48px!important;padding:8px 10px!important;
+ border-radius:13px!important;
+}
+#app .unified-live-item:first-child{
+ grid-column:1/-1!important;min-height:54px!important;
+}
+#app .unified-live-item:first-child>div{min-width:0!important}
+#app .unified-live-item strong{font-size:13px!important;line-height:1.2!important}
+#app .unified-live-item small{font-size:9px!important;line-height:1.25!important}
+#app .unified-live-item .time-logout{
+ margin-left:auto!important;flex:0 0 auto!important;
+ padding:7px 10px!important;font-size:10px!important;white-space:nowrap!important;
+}
+#app .unified-live-item.owner-stat{
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+ justify-content:center!important;min-height:48px!important;gap:3px!important;
+}
+#app .unified-live-item.owner-stat>span{font-size:9px!important;line-height:1.2!important}
+#app .unified-live-item.owner-stat strong{font-size:14px!important}
+@media(max-width:380px){
+ #app .sidebar .unified-welcome-card{padding:11px!important}
+ #app .unified-welcome-top{gap:8px!important}
+ #app .unified-pk-logo{flex-basis:42px!important;width:42px!important;height:42px!important;font-size:19px!important}
+ #app .unified-welcome-top .profile-quick-actions{gap:5px!important}
+ #app .unified-welcome-top .profile-quick-actions .quick-action{width:36px!important;height:36px!important;min-width:36px!important;font-size:17px!important}
+ #app .unified-owner-name{font-size:11px!important}
+ #app .unified-owner-phone{font-size:10px!important}
+ #app .unified-goodday{font-size:14px!important}
+ #app .unified-live-item .time-logout{padding:6px 8px!important;font-size:9px!important}
+}
+</style>
 </body>
 </html>
