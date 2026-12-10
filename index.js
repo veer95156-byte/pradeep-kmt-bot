@@ -1802,7 +1802,7 @@ async function startBot(phone) {
         const prepared = batch.map((filename, i) => {
           const filePath = path.join("./shayari_photos", filename);
           if (!fs.existsSync(filePath)) throw new Error("Saved photo file is missing: " + filename);
-          const caption = chosen[i].split(/\r?\n/).map(line => { const clean = line.trim().replace(/\*/g, "").replace(/^_+|_+$/g, "").trim(); return clean ? "_" + clean + "_" : ""; }).join("\n") + "\n\n\n> *🦋⃝⃪꯭⃕⃔ 🇵‌ʀᴀ֟͜ᴅᴇᴇ֟͜ᴘ🩷⎯꯭᪳ᥫ᭡*";
+          const caption = chosen[i].split(/\r?\n/).map(line => { const clean = line.trim().replace(/\*/g, "").replace(/^_+|_+$/g, "").trim(); return clean ? "_" + clean + "_" : ""; }).join("\n") + "\n\n\n> _🦋⃝⃪꯭⃕⃔ 🇵‌ʀᴀ֟͜ᴅᴇᴇ֟͜ᴘ🩷⎯꯭᪳ᥫ᭡_";
           const lowerName = filename.toLowerCase();
           const mime = lowerName.endsWith(".png") ? "image/png" : lowerName.endsWith(".webp") ? "image/webp" : "image/jpeg";
           return { filename, filePath, mime, caption, originalCaption: chosen[i] };
@@ -2286,7 +2286,7 @@ async function startBot(phone) {
           ? template.replace(/\{mention\}/g, mentionToken)
           : mentionToken + "\n\n" + template;
         message = message.replace(/\n{3,}/g, "\n\n").trim();
-        message += "\n\n> *🦋⃝⃪꯭⃕⃔ 🇵‌ʀᴀ֟͜ᴅᴇᴇ֟͜ᴘ🩷⎯꯭᪳ᥫ᭡*";
+        message += "\n\n> _🦋⃝⃪꯭⃕⃔ 🇵‌ʀᴀ֟͜ᴅᴇᴇ֟͜ᴘ🩷⎯꯭᪳ᥫ᭡_";
         await sock.sendMessage(id, { text: message, mentions: [mentionJid] });
       } catch (error) {
         console.error("Welcome message send failed:", error.message);
