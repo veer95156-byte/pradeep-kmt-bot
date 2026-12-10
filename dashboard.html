@@ -987,12 +987,12 @@ document.querySelectorAll('.member-tab').forEach(tab=>tab.addEventListener('clic
 .topbar-title-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .topbar-title-row h1{min-width:0;margin:0}
 .topbar-quick-actions{display:flex;flex:0 0 auto;gap:7px;align-items:center}
-.topbar-quick-actions .quick-action{width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;border-radius:11px!important;display:grid;place-items:center;font-size:17px!important;line-height:1}
+.topbar-quick-actions .quick-action{width:42px!important;height:42px!important;min-height:42px!important;padding:0!important;border-radius:13px!important;display:grid;place-items:center;font-size:20px!important;line-height:1;flex:0 0 42px}
 @media(max-width:720px){
- .topbar-title-row{align-items:flex-start;gap:6px}
- .topbar-title-row h1{font-size:clamp(22px,5.8vw,30px);line-height:1.15}
- .topbar-quick-actions{gap:5px;padding-top:1px}
- .topbar-quick-actions .quick-action{width:31px!important;height:31px!important;min-height:31px!important;border-radius:9px!important}
+ .topbar-title-row{align-items:center;gap:7px;flex-wrap:nowrap}
+ .topbar-title-row h1{font-size:clamp(18px,5.15vw,22px)!important;line-height:1.12;letter-spacing:-.55px;flex:1 1 auto;min-width:0}
+ .topbar-quick-actions{gap:6px;padding-top:0;flex:0 0 auto}
+ .topbar-quick-actions .quick-action{width:42px!important;height:42px!important;min-height:42px!important;flex-basis:42px;border-radius:12px!important;font-size:19px!important}
 }
 </style>
 <style id="unified-on-off-neon-led">
