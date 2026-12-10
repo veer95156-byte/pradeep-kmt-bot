@@ -1717,6 +1717,35 @@ async function startBot(phone) {
     return chosen;
   }
   function getImageMessage(message){let m=message;while(m?.ephemeralMessage?.message)m=m.ephemeralMessage.message;while(m?.viewOnceMessage?.message)m=m.viewOnceMessage.message;return m?.imageMessage||null;}
+  // Offline highlight helper: select at most three meaningful Hindi/English words.
+  // This is local heuristic formatting; it does not call an AI service or require an API key.
+  function smartHighlightShayariLine(line) {
+    const clean = String(line || "").trim().replace(/^>+\s*/, "").replace(/\*/g, "").replace(/^_+|_+$/g, "").trim();
+    if (!clean) return "";
+    const stopWords = new Set(("और या लेकिन मगर तो ही भी है हैं था थी थे हो हूँ हूं की के का को में से पर तक यह ये वो वह मैं हम तुम आप मेरा मेरी मेरे तुम्हारा तुम्हारी तुम्हारे अपना अपनी अपने कोई कुछ सभी बहुत अब फिर जब तब क्यों कैसे क्या कहाँ जहां जिसे जिसने जिसका जिसकी जिनकी जिनके नहीं मत ना न").split(/\s+/));
+    const matches = [...clean.matchAll(/[\p{L}\p{M}]+/gu)];
+    const candidates = matches.map((match, index) => ({
+      index, word: match[0], start: match.index, end: match.index + match[0].length,
+      score: [...match[0]].length
+    })).filter(item => [...item.word].length >= 4 && !stopWords.has(item.word.toLowerCase()));
+    const chosen = [];
+    const seen = new Set();
+    for (const item of candidates.sort((a, b) => b.score - a.score || a.index - b.index)) {
+      const key = item.word.toLowerCase();
+      if (seen.has(key)) continue;
+      chosen.push(item);
+      seen.add(key);
+      if (chosen.length === 3) break;
+    }
+    chosen.sort((a, b) => a.start - b.start);
+    let output = "";
+    let cursor = 0;
+    for (const item of chosen) {
+      output += clean.slice(cursor, item.start) + "*" + clean.slice(item.start, item.end) + "*";
+      cursor = item.end;
+    }
+    return output + clean.slice(cursor);
+  }
   async function handlePhotoCaptionMessage(msg,jid,sender,incomingText){
     // Photo queue and saved captions are owner-only: accept only messages
     // sent by this WhatsApp account itself (self-chat / fromMe messages).
@@ -1936,8 +1965,9 @@ async function startBot(phone) {
                 const clean = line.trim().replace(/^>+\s*/, "").replace(/\*/g, "").replace(/^_+|_+$/g, "").trim();
                 if (!clean) return "";
                 if (activeFormat === "bold") return "*" + clean + "*";
-                if (activeFormat === "quote") return "> " + clean;
-                return "_" + clean + "_";
+                const highlighted = smartHighlightShayariLine(clean);
+                if (activeFormat === "quote") return "> " + highlighted;
+                return "_" + highlighted + "_";
               }).join("\n") + "\n\n\n" + getWatermarkText();
               const sendResult = await sock.sendMessage(groupId, { image: imageBuffer, mimetype: "image/jpeg", caption: liveCaption });
               const confirmedRemoteJid = sendResult?.key?.remoteJid;
