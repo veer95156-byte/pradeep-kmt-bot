@@ -1463,9 +1463,9 @@ async function startBot(phone) {
 
     // Add custom Shayari auto-reply comments from the owner's self-chat.
     // Format: कॉमेंट्स (or COMMENTS) on the first line, then one comment per line.
-    const commentsMatch = text.match(/^(?:कॉमेंट्स|COMMENTS)\\s*\\n([\\s\\S]+)$/i);
+    const commentsMatch = text.match(/^(?:कॉमेंट्स|COMMENTS)\s*\n([\s\S]+)$/i);
     if (commentsMatch) {
-      const incomingComments = commentsMatch[1].split(/\\r?\\n/)
+      const incomingComments = commentsMatch[1].split(/\r?\n/)
         .map(line => line.trim()).filter(Boolean);
       if (!incomingComments.length) {
         await sock.sendMessage(notifyJid, { text: "कृपया कॉमेंट्स के नीचे हर नई प्रतिक्रिया अलग लाइन में भेजें।" });
@@ -1479,11 +1479,11 @@ async function startBot(phone) {
         globalSettings.shayariCustomComments = globalSettings.shayariCustomComments.slice(-500);
       }
       saveSettings();
-      await sock.sendMessage(notifyJid, { text: "✨ *PRADEEP KMT BOT — PREMIUM*\\n━━━━━━━━━━━━━━━━━━\\n✅ *COMMENTS SAVED*\\n\\n➕ नए जोड़े गए: *" + added.length + "*\\n📚 कुल सेव कमेंट्स: *" + globalSettings.shayariCustomComments.length + "*\\n\\nअब चुने हुए ग्रुप में Shayari Auto Reply के लिए ये कमेंट्स भी इस्तेमाल होंगे।\\n━━━━━━━━━━━━━━━━━━" });
+      await sock.sendMessage(notifyJid, { text: "✨ *PRADEEP KMT BOT — PREMIUM*\n━━━━━━━━━━━━━━━━━━\n✅ *COMMENTS SAVED*\n\n➕ नए जोड़े गए: *" + added.length + "*\n📚 कुल सेव कमेंट्स: *" + globalSettings.shayariCustomComments.length + "*\n\nअब चुने हुए ग्रुप में Shayari Auto Reply के लिए ये कमेंट्स भी इस्तेमाल होंगे।\n━━━━━━━━━━━━━━━━━━" });
       return true;
     }
     if (/^(?:कॉमेंट्स|COMMENTS)$/i.test(text)) {
-      await sock.sendMessage(notifyJid, { text: "✨ कॉमेंट्स जोड़ने के लिए ऐसे भेजें:\\nकॉमेंट्स\\nपहला कमेंट ❤️\\nदूसरा कमेंट ✨\\nतीसरा कमेंट 🌸" });
+      await sock.sendMessage(notifyJid, { text: "✨ कॉमेंट्स जोड़ने के लिए ऐसे भेजें:\nकॉमेंट्स\nपहला कमेंट ❤️\nदूसरा कमेंट ✨\nतीसरा कमेंट 🌸" });
       return true;
     }
 
