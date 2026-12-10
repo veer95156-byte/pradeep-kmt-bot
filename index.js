@@ -136,23 +136,6 @@ function loadSettings() {
         console.log(`[Shayari Filter] Removed ${filtered.removed} English-only entries; kept Hindi, Roman Hindi and mixed entries.`);
         settingsChanged = true;
       }
-      const cleanupKey = "dashboardShayariOffByOneRollback20261210";
-      if (!loaded.__global[cleanupKey] && saved.shayari.length >= 51) {
-        const removed = saved.shayari.splice(-51, 51);
-        const used = loaded.__global.usedSavedPhotoCaptions?.shayari;
-        if (Array.isArray(used)) {
-          const counts = new Map();
-          for (const item of removed) counts.set(item, (counts.get(item) || 0) + 1);
-          loaded.__global.usedSavedPhotoCaptions.shayari = used.filter(item => {
-            const count = counts.get(item) || 0;
-            if (count > 0) { counts.set(item, count - 1); return false; }
-            return true;
-          });
-        }
-        loaded.__global[cleanupKey] = { removed: removed.length, at: new Date().toISOString() };
-        console.log("[Shayari Import Fix] Removed the last 51 Dashboard-added Shayari entries after the confirmed off-by-one import.");
-        settingsChanged = true;
-      }
     }
     if (settingsChanged) fs.writeFileSync(SETTINGS_PATH, JSON.stringify(loaded, null, 2));
     return loaded;
@@ -1885,10 +1868,26 @@ async function startBot(phone) {
           } finally {
             if (fs.existsSync(convertedPath)) fs.unlinkSync(convertedPath);
           }
+          // Consume exactly the caption attached to this photo only after every selected group accepted it.
+          // Failed/partial deliveries keep the caption available for the retry.
+          const allTargetsAccepted = selectedGroups.length > 0 && selectedGroups.every(([groupId]) => delivered.has(groupId));
+          if (allTargetsAccepted && typeof item.originalCaption === "string") {
+            const captionLibrary = globalSettings.savedPhotoCaptions?.[kind];
+            const captionIndex = Array.isArray(captionLibrary) ? captionLibrary.indexOf(item.originalCaption) : -1;
+            if (captionIndex !== -1) {
+              captionLibrary.splice(captionIndex, 1);
+              globalSettings.usedSavedPhotoCaptions ||= { shayari: [], jokes: [] };
+              globalSettings.usedSavedPhotoCaptions[kind] ||= [];
+              globalSettings.usedSavedPhotoCaptions[kind].push(item.originalCaption);
+              if (globalSettings.usedSavedPhotoCaptions[kind].length > 5000) {
+                globalSettings.usedSavedPhotoCaptions[kind].splice(0, globalSettings.usedSavedPhotoCaptions[kind].length - 5000);
+              }
+            }
+          }
           delete globalSettings.photoDeliveryProgress[item.filename];
           const index = photoPool.indexOf(item.filename);
           if (index !== -1) photoPool.splice(index, 1);
-          // Keep the original saved Shayari/Jokes library intact for future random selections.
+          // Persist the reduced photo queue and the consumed caption together.
           saveSettings();
           if (fs.existsSync(item.filePath)) fs.unlinkSync(item.filePath);
         }
