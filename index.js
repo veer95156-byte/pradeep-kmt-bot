@@ -333,7 +333,7 @@ function updatePhotoTargetGroups(ids) {
   saveSettings();
 }
 function getThankYouSettings() { settings.__global ??= {}; const c=settings.__global.thankYouAutoReply||{}; return {enabled:!!c.enabled,groupIds:Array.isArray(c.groupIds)?c.groupIds:[]}; }
-function getShayariReplySettings() { settings.__global ??= {}; const c=settings.__global.shayariAutoReply||{}; return { enabled:c.enabled===true, groupIds:Array.isArray(c.groupIds)?c.groupIds:[] }; }
+function getShayariReplySettings() { settings.__global ??= {}; const c=settings.__global.shayariAutoReply||{}; return { enabled:c.enabled===true, groupIds:Array.isArray(c.groupIds)?c.groupIds:[], commentCount:Array.isArray(settings.__global.shayariAutoComments)?settings.__global.shayariAutoComments.length:0 }; }
 function updateShayariReplySettings(enabled,groupIds) { if(typeof enabled!=="boolean"||!Array.isArray(groupIds)||groupIds.length>200||groupIds.some(id=>typeof id!=="string"||!id.endsWith("@g.us"))) throw new Error("Invalid Shayari Reply settings"); settings.__global ??= {}; settings.__global.shayariAutoReply ??= {}; settings.__global.shayariAutoReply.enabled=enabled; settings.__global.shayariAutoReply.groupIds=[...new Set(groupIds)]; saveSettings(); }
 function updateThankYouSettings(enabled,groupIds) {
   if(typeof enabled!=="boolean"||!Array.isArray(groupIds)||groupIds.length>200||groupIds.some(id=>typeof id!=="string"||!id.endsWith("@g.us"))) throw new Error("Invalid Thank You settings");
@@ -2699,6 +2699,7 @@ try {
     clearSavedShayari,
     importDashboardShayari,
     clearDashboardImportedShayari,
+    clearShayariAutoComments,
     clearQueuedPhotos,
     importDashboardPhoto,
     clearImportedDashboardPhotos,
