@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { startDashboard } from "./dashboard.js";
+import { startDashboard, rotateDashboardAccessToken } from "./dashboard.js";
 import makeWASocket, {
   DisconnectReason,
   useMultiFileAuthState,
@@ -685,6 +685,22 @@ async function startBot(phone) {
     syncFullHistory: false
   });
   activeSocket = sock;
+  async function sendOwnerNotice(text, fallbackJid = null, label = "notice") {
+    const candidates = [sock.user?.id, sock.user?.lid, fallbackJid].filter(Boolean).map(id => jidNormalizedUser(id));
+    const targets = [...new Set(candidates)];
+    let lastError = null;
+    for (const target of targets) {
+      try {
+        const result = await sock.sendMessage(target, { text });
+        console.log("[Owner Notice] Delivered:", label, "to", target, "messageId:", result?.key?.id || "accepted");
+        return result;
+      } catch (error) {
+        lastError = error;
+        console.error("[Owner Notice] Failed for", target, label + ":", error?.message || error);
+      }
+    }
+    throw lastError || new Error("No valid owner self-chat JID is available.");
+  }
   sock.ev.on("creds.update", saveCreds);
   const shayariCommentPools = {
     hi: {
@@ -1142,66 +1158,54 @@ async function startBot(phone) {
         }
         console.log("WhatsApp groups refreshed for dashboard photo destination selection:", Object.keys(groups).length);
       } catch (error) { console.error("Could not load group list:", error.message); }
-      // Restore the owner self-chat connection notice. The protected tunnel URL
-      // is read only from the private .env or an untracked local file.
       try {
-        const account = sock.user || {};
-        const phoneDigits = String(account.phoneNumber || "").replace(/\D/g, "");
-        const ownerTargets = [
-          phoneDigits.length >= 8 ? phoneDigits + "@s.whatsapp.net" : "",
-          account.id || "",
-          account.jid || "",
-          account.lid || ""
-        ].filter((value, index, all) => value && all.indexOf(value) === index);
-        const ownerKey = ownerTargets.map(value => {
-          try { return jidNormalizedUser(value); } catch { return value; }
-        }).join("|");
-        if (ownerTargets.length && ownerKey && lastConnectedNoticeJid !== ownerKey) {
-          let dashboardUrl = String(process.env.DASHBOARD_URL || "").trim();
-          if (!dashboardUrl) {
-            try { dashboardUrl = fs.readFileSync("./dashboard-url.txt", "utf8").trim(); } catch {}
-          }
-          if (dashboardUrl && !/^https:\/\//i.test(dashboardUrl)) {
-            console.warn("[Connection Notice] DASHBOARD_URL ignored: HTTPS URL required.");
-            dashboardUrl = "";
-          }
-          const notice = [
-            "✅ PRADEEP KMT BOT CONNECTED",
-            "",
-            "WhatsApp कनेक्शन सफलतापूर्वक जुड़ गया है।",
-            "",
-            dashboardUrl
-              ? "🌐 नया PREMIUM DASHBOARD LINK:\n" + dashboardUrl
-              : "⚠️ Dashboard tunnel URL सेट नहीं है। नया HTTPS लिंक .env में DASHBOARD_URL के नाम से जोड़ें या dashboard-url.txt में सेव करें।",
-            "",
-            "🔒 यह निजी लिंक है। इसे किसी के साथ साझा न करें।"
-          ].join("\n");
-          let sent = false;
-          let lastSendError = null;
-          for (const target of ownerTargets) {
+        await sendOwnerNotice("✅ PRADEEP KMT BOT WhatsApp से सफलतापूर्वक कनेक्ट हो गया है।\\nDashboard अब इस्तेमाल कर सकते हैं।", null, "connection");
+      } catch (notifyError) {
+        console.error("[Connection] Personal chat notification failed on every JID:", notifyError?.message || notifyError);
+      }
+      // Keep only the latest dashboard link in the owner's self-chat.
+      try {
+        const ownerJid = sock.user?.id || sock.user?.lid;
+        let panelUrl = String(process.env.DASHBOARD_PUBLIC_URL || "").trim();
+        try {
+          const tunnelLogPath = path.join(process.cwd(), "cloudflared.log");
+          const tunnelLog = fs.readFileSync(tunnelLogPath, "utf8");
+          const tunnelUrls = tunnelLog.match(/https:\\/\\/[a-z0-9-]+\\.trycloudflare\\.com/gi) || [];
+          if (tunnelUrls.length) panelUrl = tunnelUrls[tunnelUrls.length - 1];
+        } catch (tunnelLogError) {
+          console.warn("[Owner Menu] Could not read cloudflared.log:", tunnelLogError?.message || tunnelLogError);
+        }
+        if (ownerJid && panelUrl.startsWith("https://")) {
+          const menuJid = jidNormalizedUser(ownerJid);
+          settings.__global ||= {};
+          const previousLink = settings.__global.latestDashboardLink;
+          if (previousLink?.key?.id && previousLink?.remoteJid) {
             try {
-              const result = await sock.sendMessage(target, { text: notice });
-              if (result?.key?.id) {
-                lastConnectedNoticeJid = ownerKey;
-                console.log("[Connection Notice] Self-chat message queued.", {
-                  targetType: target.endsWith("@s.whatsapp.net") ? "phone" : target.endsWith("@lid") ? "lid" : "account",
-                  messageId: result.key.id
-                });
-                sent = true;
-                break;
-              }
-            } catch (sendError) {
-              lastSendError = sendError;
-              console.warn("[Connection Notice] Send attempt failed.", {
-                targetType: target.endsWith("@s.whatsapp.net") ? "phone" : target.endsWith("@lid") ? "lid" : "account",
-                error: sendError?.message || String(sendError)
-              });
+              await sock.sendMessage(previousLink.remoteJid, { delete: { remoteJid: previousLink.remoteJid, fromMe: true, id: previousLink.key.id, participant: previousLink.key.participant } });
+              console.log("[Owner Menu] Previous dashboard link message deleted.");
+            } catch (deleteError) {
+              console.warn("[Owner Menu] Could not delete previous dashboard link:", deleteError?.message || deleteError);
             }
           }
-          if (!sent) throw lastSendError || new Error("WhatsApp did not return a message ID for the self-chat notification.");
+          const accessToken = crypto.randomBytes(32).toString("hex");
+          rotateDashboardAccessToken(accessToken);
+          const accessUrl = new URL(panelUrl);
+          accessUrl.pathname = "/access";
+          accessUrl.search = "";
+          accessUrl.searchParams.set("key", accessToken);
+          const sentLink = await sock.sendMessage(menuJid, {
+            text: "🟢 नया और वर्तमान Dashboard Link — केवल इसी लिंक का उपयोग करें।\\n\\n✨ PRADEEP KMT BOT — PREMIUM CONTROL PANEL\\n\\n🌐 OPEN PREMIUM PANEL:\\n" + accessUrl.toString() + "\\n\\n🔒 सुरक्षा: यह निजी लिंक है। इसे किसी के साथ साझा न करें। हर नई WhatsApp connection पर पुराना access link अमान्य हो जाता है।\\n\\n⚠️ यदि चैट में इससे ऊपर कोई पुराना Dashboard Link दिखे, तो उसे इस्तेमाल न करें। केवल इस मैसेज में दिया गया नया लिंक खोलें।\\n\\nनोट: HTTPS Tunnel चालू होना आवश्यक है।"
+          });
+          if (sentLink?.key?.id) {
+            settings.__global.latestDashboardLink = { remoteJid: menuJid, key: { id: sentLink.key.id, participant: sentLink.key.participant || undefined }, createdAt: Date.now() };
+            saveSettings();
+          }
+          console.log("[Owner Menu] New private dashboard link sent to self-chat.");
+        } else {
+          console.error("[Owner Menu] Dashboard public URL missing or not HTTPS.");
         }
-      } catch (noticeError) {
-        console.error("[Connection Notice] Could not send owner notification:", noticeError?.message || noticeError);
+      } catch (menuError) {
+        console.error("[Owner Menu] Could not send premium panel link:", menuError?.message || menuError);
       }
     }
     if (connection === "connecting") connectionStatus = "connecting";
