@@ -52,7 +52,7 @@ if(req.method==="GET"&&url.pathname==="/api/photo-progress"){if(!authed)return s
   if(req.method==="GET"&&url.pathname==="/api/group-post-stats"){
    if(!authed)return send(res,401,{error:"Unauthorized"});
    try{
-    if(typeof getGroups==="function") await getGroups({forceRefresh:true});
+    // Stats are read from the local persistent store. Avoid WhatsApp group refreshes here.
     return send(res,200,{groups:typeof getGroupPostStats==="function"?getGroupPostStats():[]});
    }catch(e){return send(res,400,{error:e.message||"Could not load group post counts"});}
   }
