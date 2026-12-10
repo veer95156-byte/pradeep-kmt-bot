@@ -1148,7 +1148,6 @@ async function startBot(phone) {
         const ownerJid = sock.user?.id || sock.user?.jid;
         const ownerKey = ownerJid ? jidNormalizedUser(ownerJid) : "";
         if (ownerJid && ownerKey && lastConnectedNoticeJid !== ownerKey) {
-          lastConnectedNoticeJid = ownerKey;
           let dashboardUrl = String(process.env.DASHBOARD_URL || "").trim();
           if (!dashboardUrl) {
             try { dashboardUrl = fs.readFileSync("./dashboard-url.txt", "utf8").trim(); } catch {}
@@ -1169,6 +1168,7 @@ async function startBot(phone) {
             "🔒 यह निजी लिंक है। इसे किसी के साथ साझा न करें।"
           ].join("\n");
           await sock.sendMessage(ownerJid, { text: notice });
+          lastConnectedNoticeJid = ownerKey;
           console.log("[Connection Notice] Owner self-chat notification sent.");
         }
       } catch (noticeError) {
