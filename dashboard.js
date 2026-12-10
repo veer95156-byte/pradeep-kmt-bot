@@ -29,7 +29,7 @@ export async function startDashboard({getStatus,getWhatsAppProfileName,updateWha
  let salt="", digest="";
  if(process.env.DASHBOARD_PASSWORD){salt=crypto.randomBytes(16).toString("hex");digest=hash(process.env.DASHBOARD_PASSWORD,salt);fs.writeFileSync("./dashboard-auth.json",JSON.stringify({salt,digest}),{mode:0o600});}
  else if(fs.existsSync("./dashboard-auth.json")){try{({salt,digest}=JSON.parse(fs.readFileSync("./dashboard-auth.json","utf8")))}catch{}}
- if(!salt||!digest)throw Error("Set DASHBOARD_PASSWORD in .env before starting.");
+ // Password login is optional; dashboard access is granted through the private WhatsApp link.
  const server=http.createServer(async(req,res)=>{
   const url=new URL(req.url,"http://localhost"), jar=cookies(req.headers.cookie), sid=jar.owner_session, expiry=sessions.get(sid), authed=!!expiry&&expiry>Date.now();
   if(req.method==="GET"&&url.pathname==="/access"){
