@@ -1717,12 +1717,10 @@ async function startBot(phone) {
       photoPostingProgress = { status: "preparing", startedAt: progressStartedAt, finishedAt: null, total: 0, sent: 0, remaining: 0, elapsedMs: 0, etaMs: null, groups: [], message: "चुने हुए ग्रुप और फोटो तैयार किए जा रहे हैं…" };
       try {
         const kind = globalSettings.photoCaptionModeByOwner[ownerKey] || "shayari";
-        const captions = globalSettings.savedPhotoCaptions[kind] || [];
-        globalSettings.usedSavedPhotoCaptions[kind] ||= [];
-        const available = captions.filter(c => !globalSettings.usedSavedPhotoCaptions[kind].includes(c));
-        const pairCount = Math.min(photoPool.length, available.length);
-        if (pairCount === 0) {
-          await sock.sendMessage(notifyJid, { text: "❌ अभी कतार में " + photoPool.length + " फोटो हैं, लेकिन कोई नई अलग शायरी/जोक उपलब्ध नहीं है। पहले और रचनाएँ जोड़ें। आपकी फोटो सुरक्षित हैं।" });
+        const captions = (globalSettings.savedPhotoCaptions[kind] || []).filter(c => typeof c === "string" && c.trim());
+        const pairCount = photoPool.length;
+        if (captions.length === 0) {
+          await sock.sendMessage(notifyJid, { text: "❌ अभी कोई शायरी/जोक सेव नहीं है। पहले Dashboard या Self-chat से रचनाएँ जोड़ें। आपकी फोटो सुरक्षित हैं।" });
           return;
         }
         photoPostingProgress.total = pairCount;
@@ -1757,7 +1755,25 @@ async function startBot(phone) {
         console.log("[Photo Posting] Selected groups:", destinationNames);
         // Build the batch before reading prepared.length for live progress.
         const batch = photoPool.slice(0, pairCount);
-        const chosen = available.slice(0, pairCount);
+        // Randomly draw from the FULL saved collection, not the first imported batch or numeric order.
+        // Each saved caption is used once per shuffled cycle; if the photo queue is longer,
+        // start another shuffled cycle and avoid repeating the previous cycle's last caption first.
+        const chosen = [];
+        let previousCaption = null;
+        while (chosen.length < pairCount) {
+          const cycle = captions.slice();
+          for (let i = cycle.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [cycle[i], cycle[j]] = [cycle[j], cycle[i]];
+          }
+          if (cycle.length > 1 && previousCaption !== null && cycle[0] === previousCaption) {
+            const swapIndex = 1 + Math.floor(Math.random() * (cycle.length - 1));
+            [cycle[0], cycle[swapIndex]] = [cycle[swapIndex], cycle[0]];
+          }
+          const take = Math.min(cycle.length, pairCount - chosen.length);
+          chosen.push(...cycle.slice(0, take));
+          previousCaption = chosen[chosen.length - 1];
+        }
         const dashboardImportedSet = new Set(Array.isArray(globalSettings.dashboardImportedPhotos) ? globalSettings.dashboardImportedPhotos : []);
         // Prepare lightweight metadata only. Do not decode/read all 222 images
         // concurrently: that can stall or exhaust memory on Android/Termux.
@@ -1826,9 +1842,7 @@ async function startBot(phone) {
           delete globalSettings.photoDeliveryProgress[item.filename];
           const index = photoPool.indexOf(item.filename);
           if (index !== -1) photoPool.splice(index, 1);
-          globalSettings.usedSavedPhotoCaptions[kind].push(item.originalCaption);
-          const savedIndex = globalSettings.savedPhotoCaptions[kind].indexOf(item.originalCaption);
-          if (savedIndex !== -1) globalSettings.savedPhotoCaptions[kind].splice(savedIndex, 1);
+          // Keep the original saved Shayari/Jokes library intact for future random selections.
           saveSettings();
           if (fs.existsSync(item.filePath)) fs.unlinkSync(item.filePath);
         }
