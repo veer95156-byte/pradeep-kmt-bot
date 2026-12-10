@@ -1454,6 +1454,18 @@ async function startBot(phone) {
     const text=(incomingText||"").trim();
     const imageMessage=getImageMessage(msg.message);
     const ownerKey=ownerJid;
+
+    // B / I / Q changes the caption style immediately, including during an active posting batch.
+    const formatShortcuts = { B: "bold", I: "italic", Q: "quote" };
+    if (text.length === 1 && Object.prototype.hasOwnProperty.call(formatShortcuts, text.toUpperCase())) {
+      globalSettings.shayariFormatByOwner ||= {};
+      const selected = formatShortcuts[text.toUpperCase()];
+      globalSettings.shayariFormatByOwner[ownerKey] = selected;
+      saveSettings();
+      const labels = { bold: "Bold", italic: "Italic", quote: "Quote" };
+      await sock.sendMessage(notifyJid, { text: "✅ Posting format बदल गया: " + labels[selected] + "\\nअब अगली भेजी जाने वाली शायरी इसी format में जाएगी।" });
+      return true;
+    }
     const globalSettings=settings.__global ||= {};
     globalSettings.shayariPhotoPools ||= {};
     globalSettings.savedPhotoCaptions ||= {shayari:[],jokes:[]};
@@ -1555,7 +1567,7 @@ async function startBot(phone) {
         const prepared = batch.map((filename, i) => {
           const filePath = path.join("./shayari_photos", filename);
           if (!fs.existsSync(filePath)) throw new Error("Saved photo file is missing: " + filename);
-          const caption = chosen[i].split(/\r?\n/).map(line => line.trim() ? "*" + line.replace(/\*/g, "").trim() + "*" : "").join("\n") + "\n\n\n> 🦋⃝⃪꯭⃕⃔ 🇵‌ʀᴀ֟͜ᴅᴇᴇ֟͜ᴘ🩷⎯꯭᪳ᥫ᭡";
+          const caption = chosen[i];
           const lowerName = filename.toLowerCase();
           const mime = lowerName.endsWith(".png") ? "image/png" : lowerName.endsWith(".webp") ? "image/webp" : "image/jpeg";
           return { filename, filePath, mime, caption, originalCaption: chosen[i] };
@@ -1590,7 +1602,16 @@ async function startBot(phone) {
               if (sentCount > 0) await new Promise(resolve => setTimeout(resolve, 3000));
               if (photoPostStopRequests.has(ownerKey)) break postingLoop;
               console.log("[Photo Posting] Sending normalized JPEG:", { filename: item.filename, bytes: imageBuffer.length, group: targetGroup.subject || groupId });
-              const sendResult = await sock.sendMessage(groupId, { image: imageBuffer, mimetype: "image/jpeg", caption: item.caption });
+              const activeFormat = globalSettings.shayariFormatByOwner?.[ownerKey] || "bold";
+              const formattedShayari = item.caption.split(/\r?\n/).map(line => {
+                const clean = line.trim().replace(/^[*_]+|[*_]+$/g, "");
+                if (!clean) return "";
+                if (activeFormat === "italic") return "_" + clean + "_";
+                if (activeFormat === "quote") return "> " + clean;
+                return "*" + clean + "*";
+              }).join("\n");
+              const liveCaption = formattedShayari + "\n\n\n" + getWatermarkText();
+              const sendResult = await sock.sendMessage(groupId, { image: imageBuffer, mimetype: "image/jpeg", caption: liveCaption });
               if (sendResult?.key?.id) {
                 globalSettings.thankYouOwnPosts ??= {};
                 globalSettings.thankYouOwnPosts[groupId] ??= [];
