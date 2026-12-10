@@ -1246,6 +1246,41 @@ button:disabled{opacity:.48!important;filter:grayscale(.3)!important}
   border-color:rgba(255,255,255,.08)!important;
 }
 
+
+/* COMPLETE CARD COVERAGE: nested groups, posting tools and dynamic group cards */
+#app .glass-panel .group,
+#app #groups > .group,
+#app .welcome-editor,
+#app .glass-panel .welcome-editor,
+#app .glass-panel .live-count-card,
+#app .glass-panel .live-count-actions + .group,
+#app .glass-panel .section-group,
+#app .glass-panel .tool-card,
+#app .glass-panel .feature-card{
+  background:rgba(255,190,220,.085)!important;
+  background-color:rgba(255,190,220,.085)!important;
+  border:1px solid rgba(255,196,222,.34)!important;
+  border-radius:22px!important;
+  box-shadow:0 10px 26px rgba(24,7,22,.10),inset 0 1px rgba(255,255,255,.13)!important;
+  backdrop-filter:blur(24px) saturate(145%)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(145%)!important;
+}
+#app .glass-panel .group h3,
+#app #groups > .group .group-title,
+#app .welcome-editor>label{color:#fff3f9!important}
+#app .welcome-editor textarea,
+#app .glass-panel .group input:not([type=checkbox]),
+#app .glass-panel .group select,
+#app .glass-panel .group textarea{
+  background:rgba(255,220,237,.10)!important;
+  border:1px solid rgba(255,205,228,.36)!important;
+  color:#fff7fb!important;
+  border-radius:16px!important;
+}
+#app .glass-panel .group .muted,
+#app .welcome-editor small{color:#f0d5e2!important}
+#app #groups > .group{margin:12px 0!important;padding:16px!important}
+
 </style>
 </body>
 </html>
