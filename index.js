@@ -1420,7 +1420,7 @@ async function startBot(phone) {
     // WATERMARK is an owner self-chat command. Keep this isolated from all
     // other private-chat handling and verify the remote chat matches this account.
     const watermarkText = (incomingText || "").trim();
-    if (/^WATERMARK(?:\\s|$)/i.test(watermarkText)) {
+    if (/^WATERMARK(?:\s|$)/i.test(watermarkText)) {
       const ownJids = [sock.user?.id, sock.user?.lid]
         .filter(Boolean).map(id => jidNormalizedUser(id));
       const remoteJids = [jid, msg.key?.remoteJidAlt]
@@ -1428,11 +1428,11 @@ async function startBot(phone) {
       if (!ownJids.some(id => remoteJids.includes(id))) return false;
 
       const globalSettings = settings.__global ||= {};
-      if (/^WATERMARK\\s*$/i.test(watermarkText)) {
-        await sock.sendMessage(jid, { text: "💧 नया watermark सेट करने के लिए ऐसे भेजें:\\nWATERMARK\\nआपका watermark" });
+      if (/^WATERMARK\s*$/i.test(watermarkText)) {
+        await sock.sendMessage(jid, { text: "💧 नया watermark सेट करने के लिए ऐसे भेजें:\nWATERMARK\nआपका watermark" });
         return true;
       }
-      const watermarkMatch = watermarkText.match(/^WATERMARK\\s*\\n([\\s\\S]+)$/i);
+      const watermarkMatch = watermarkText.match(/^WATERMARK\s*\n([\s\S]+)$/i);
       if (watermarkMatch) {
         const nextWatermark = watermarkMatch[1].trim();
         if (!nextWatermark || nextWatermark.length > 300) {
@@ -1441,7 +1441,7 @@ async function startBot(phone) {
         }
         globalSettings.watermark = nextWatermark;
         saveSettings();
-        await sock.sendMessage(jid, { text: "✅ Watermark अपडेट हो गया। नया watermark:\\n\\n" + nextWatermark });
+        await sock.sendMessage(jid, { text: "✅ Watermark अपडेट हो गया। नया watermark:\n\n" + nextWatermark });
         return true;
       }
     }
