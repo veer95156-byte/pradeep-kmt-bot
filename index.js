@@ -1379,6 +1379,14 @@ async function startBot(phone) {
     if (connection === "open") {
       connectionStatus = "connected";
       console.log("PRADEEP KMT BOT connected successfully.");
+      try {
+        const connectedOwnerJid = sock.user?.id;
+        if (connectedOwnerJid) await sock.sendMessage(connectedOwnerJid, {
+          text: "✅ PRADEEP KMT BOT WhatsApp से सफलतापूर्वक कनेक्ट हो गया है।\\nDashboard अब इस्तेमाल कर सकते हैं।"
+        });
+      } catch (notifyError) {
+        console.error("[Connection] Personal chat notification failed:", notifyError?.message || notifyError);
+      }
       // Initialize dashboard photo queue actions immediately on WhatsApp connection.
       // This uses a harmless synthetic self-chat event and sends no WhatsApp message.
       try {
@@ -2028,15 +2036,14 @@ async function startBot(phone) {
       const timer = photoPostTimers.get(ownerKey);
       if (timer) clearTimeout(timer);
       photoPostTimers.delete(ownerKey);
-      // Start delivery in the background so the dashboard HTTP request
-      // returns immediately instead of timing out while photos are sent.
       const queuedAtStart = photoPool.length;
-      postQueuedPhotos().catch(error => console.error("Dashboard photo posting failed:", error.message));
       try {
-        await sock.sendMessage(notifyJid, { text: "▶️ Dashboard से PHOTO POSTING शुरू कर दी गई है।\nकतार में फोटो: " + queuedAtStart + "\nहर फोटो/ग्रुप पोस्ट के बीच 3 सेकंड का अंतर रखा जाएगा।\nरोकने के लिए Dashboard में STOP POSTING दबाएँ।" });
+        await sock.sendMessage(notifyJid, { text: "▶️ Dashboard से PHOTO POSTING शुरू कर दी गई है।\\nकतार में फोटो: " + queuedAtStart + "\\nरोकने के लिए Dashboard में STOP POSTING दबाएँ।" });
       } catch (notifyError) {
         console.error("[Photo Posting] Start notification failed:", notifyError?.message || notifyError);
       }
+      // Start the sender only after acknowledging the command in personal chat.
+      postQueuedPhotos().catch(error => console.error("Dashboard photo posting failed:", error.message));
       return { queued: queuedAtStart, started: true };
     };
     dashboardPhotoPostStopTrigger = async () => {
@@ -2047,6 +2054,11 @@ async function startBot(phone) {
         photoPostingProgress.finishedAt = Date.now();
         photoPostingProgress.etaMs = null;
         photoPostingProgress.message = "अगली फोटो पोस्टिंग रोक दी गई। कतार सुरक्षित है।";
+        try {
+          await sock.sendMessage(notifyJid, { text: "⏹️ PHOTO POSTING अभी चालू नहीं थी। STOP आदेश मिल गया है; कोई फोटो नहीं भेजी गई और कतार सुरक्षित है।" });
+        } catch (notifyError) {
+          console.error("[Photo Posting] Idle stop notification failed:", notifyError?.message || notifyError);
+        }
         return { stopped: true, active: false };
       }
       photoPostStopRequests.add(ownerKey);
