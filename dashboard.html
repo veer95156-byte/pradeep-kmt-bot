@@ -1833,10 +1833,10 @@ button:disabled{opacity:.48!important;filter:grayscale(.3)!important}
 </script>
 
 <style id="compact-three-status-cards">
-/* Keep time/logout, connected groups and bot status together in one balanced row. */
+/* Compact, equal-width status cards; keep the clock/logout card in its natural compact layout. */
 #app .unified-live-grid{
  display:grid!important;
- grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr) minmax(0,.85fr)!important;
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;
  gap:7px!important;
  width:100%!important;
  align-items:stretch!important;
@@ -1844,45 +1844,61 @@ button:disabled{opacity:.48!important;filter:grayscale(.3)!important}
 #app .unified-live-grid>.unified-live-item{
  grid-column:auto!important;
  min-width:0!important;
- min-height:66px!important;
- height:100%!important;
- padding:8px 9px!important;
+ min-height:68px!important;
+ height:68px!important;
+ padding:8px 7px!important;
  border-radius:13px!important;
  display:flex!important;
  align-items:center!important;
- gap:7px!important;
+ justify-content:center!important;
+ gap:5px!important;
 }
 #app .unified-live-grid>.unified-live-item:first-child{
- min-height:66px!important;
+ flex-direction:row!important;
  justify-content:space-between!important;
 }
-#app .unified-live-grid>.unified-live-item:first-child>div{min-width:0!important;flex:1 1 auto!important}
-#app .unified-live-grid>.unified-live-item:first-child strong{font-size:clamp(10px,2.2vw,13px)!important;white-space:nowrap!important}
-#app .unified-live-grid>.unified-live-item:first-child small{font-size:8px!important;line-height:1.2!important}
-#app .unified-live-grid>.unified-live-item .time-live-dot{flex:0 0 7px!important}
+#app .unified-live-grid>.unified-live-item:first-child>div{
+ min-width:0!important;flex:1 1 auto!important;
+}
+#app .unified-live-grid>.unified-live-item:first-child strong{
+ display:block!important;font-size:11px!important;line-height:1.2!important;
+ white-space:nowrap!important;
+}
+#app .unified-live-grid>.unified-live-item:first-child small{
+ display:block!important;font-size:8px!important;line-height:1.15!important;
+ margin-top:3px!important;
+}
+#app .unified-live-grid>.unified-live-item .time-live-dot{
+ flex:0 0 7px!important;width:7px!important;height:7px!important;
+}
 #app .unified-live-grid>.unified-live-item .time-logout{
- flex:0 0 auto!important;margin:0!important;padding:7px 8px!important;
- font-size:9px!important;white-space:nowrap!important;border-radius:10px!important;
+ flex:0 0 auto!important;margin:0!important;padding:6px 7px!important;
+ min-width:0!important;font-size:8px!important;line-height:1.1!important;
+ white-space:nowrap!important;border-radius:9px!important;
 }
 #app .unified-live-grid>.unified-live-item.owner-stat{
- display:flex!important;flex-direction:column!important;
- align-items:flex-start!important;justify-content:center!important;
- gap:4px!important;min-height:66px!important;
+ flex-direction:column!important;align-items:flex-start!important;
+ justify-content:center!important;gap:5px!important;
 }
-#app .unified-live-grid>.unified-live-item.owner-stat>span{font-size:9px!important;line-height:1.2!important}
-#app .unified-live-grid>.unified-live-item.owner-stat>strong{font-size:17px!important;line-height:1.1!important}
+#app .unified-live-grid>.unified-live-item.owner-stat>span{
+ font-size:9px!important;line-height:1.15!important;
+}
+#app .unified-live-grid>.unified-live-item.owner-stat>strong{
+ font-size:16px!important;line-height:1.1!important;
+}
 @media(max-width:420px){
- #app .unified-live-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr) minmax(0,.8fr)!important;gap:5px!important}
- #app .unified-live-grid>.unified-live-item{padding:7px 6px!important;gap:5px!important;min-height:62px!important}
- #app .unified-live-grid>.unified-live-item:first-child{min-height:62px!important}
+ #app .unified-live-grid{gap:5px!important}
+ #app .unified-live-grid>.unified-live-item{
+  min-height:62px!important;height:62px!important;padding:6px 5px!important;gap:4px!important;
+ }
  #app .unified-live-grid>.unified-live-item:first-child strong{font-size:10px!important}
  #app .unified-live-grid>.unified-live-item:first-child small{font-size:7px!important}
- #app .unified-live-grid>.unified-live-item .time-logout{padding:6px 5px!important;font-size:8px!important}
+ #app .unified-live-grid>.unified-live-item .time-logout{padding:5px 5px!important;font-size:7px!important}
  #app .unified-live-grid>.unified-live-item.owner-stat>span{font-size:8px!important}
  #app .unified-live-grid>.unified-live-item.owner-stat>strong{font-size:15px!important}
 }
 @media(max-width:340px){
- #app .unified-live-grid{grid-template-columns:1fr 1fr!important}
+ #app .unified-live-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  #app .unified-live-grid>.unified-live-item:first-child{grid-column:1/-1!important}
 }
 </style>
