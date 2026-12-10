@@ -1145,9 +1145,18 @@ async function startBot(phone) {
       // Restore the owner self-chat connection notice. The protected tunnel URL
       // is read only from the private .env or an untracked local file.
       try {
-        const ownerJid = sock.user?.id || sock.user?.jid;
-        const ownerKey = ownerJid ? jidNormalizedUser(ownerJid) : "";
-        if (ownerJid && ownerKey && lastConnectedNoticeJid !== ownerKey) {
+        const account = sock.user || {};
+        const phoneDigits = String(account.phoneNumber || "").replace(/\\D/g, "");
+        const ownerTargets = [
+          phoneDigits.length >= 8 ? phoneDigits + "@s.whatsapp.net" : "",
+          account.id || "",
+          account.jid || "",
+          account.lid || ""
+        ].filter((value, index, all) => value && all.indexOf(value) === index);
+        const ownerKey = ownerTargets.map(value => {
+          try { return jidNormalizedUser(value); } catch { return value; }
+        }).join("|");
+        if (ownerTargets.length && ownerKey && lastConnectedNoticeJid !== ownerKey) {
           let dashboardUrl = String(process.env.DASHBOARD_URL || "").trim();
           if (!dashboardUrl) {
             try { dashboardUrl = fs.readFileSync("./dashboard-url.txt", "utf8").trim(); } catch {}
@@ -1167,9 +1176,29 @@ async function startBot(phone) {
             "",
             "🔒 यह निजी लिंक है। इसे किसी के साथ साझा न करें।"
           ].join("\n");
-          await sock.sendMessage(ownerJid, { text: notice });
-          lastConnectedNoticeJid = ownerKey;
-          console.log("[Connection Notice] Owner self-chat notification sent.");
+          let sent = false;
+          let lastSendError = null;
+          for (const target of ownerTargets) {
+            try {
+              const result = await sock.sendMessage(target, { text: notice });
+              if (result?.key?.id) {
+                lastConnectedNoticeJid = ownerKey;
+                console.log("[Connection Notice] Self-chat message queued.", {
+                  targetType: target.endsWith("@s.whatsapp.net") ? "phone" : target.endsWith("@lid") ? "lid" : "account",
+                  messageId: result.key.id
+                });
+                sent = true;
+                break;
+              }
+            } catch (sendError) {
+              lastSendError = sendError;
+              console.warn("[Connection Notice] Send attempt failed.", {
+                targetType: target.endsWith("@s.whatsapp.net") ? "phone" : target.endsWith("@lid") ? "lid" : "account",
+                error: sendError?.message || String(sendError)
+              });
+            }
+          }
+          if (!sent) throw lastSendError || new Error("WhatsApp did not return a message ID for the self-chat notification.");
         }
       } catch (noticeError) {
         console.error("[Connection Notice] Could not send owner notification:", noticeError?.message || noticeError);
