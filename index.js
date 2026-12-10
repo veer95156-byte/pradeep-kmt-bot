@@ -1446,14 +1446,18 @@ async function startBot(phone) {
       }
     }
 
-    const ownerJid = jidNormalizedUser(sock.user?.id || sender || jid);
-    // Only accept photo queue commands from the bot account's own self-chat.
-    // Messages the owner sends to other people's chats must never trigger this workflow.
-    if (jidNormalizedUser(jid) !== ownerJid) return false;
-    const notifyJid = ownerJid;
+    const ownerJids = [sock.user?.id, sock.user?.lid, sender]
+      .filter(Boolean).map(id => jidNormalizedUser(id));
+    const remoteJids = [jid, msg.key?.remoteJidAlt]
+      .filter(Boolean).map(id => jidNormalizedUser(id));
+    // Only accept commands in this account's own self-chat (PN or LID).
+    if (!ownerJids.some(id => remoteJids.includes(id))) return false;
+    const ownerJid = jidNormalizedUser(sock.user?.id || sock.user?.lid || sender || jid);
+    const notifyJid = jid;
     const text=(incomingText||"").trim();
     const imageMessage=getImageMessage(msg.message);
     const ownerKey=ownerJid;
+    const globalSettings=settings.__global ||= {};
 
     // B / I / Q changes the caption style immediately, including during an active posting batch.
     const formatShortcuts = { B: "bold", I: "italic", Q: "quote" };
@@ -1466,7 +1470,6 @@ async function startBot(phone) {
       await sock.sendMessage(notifyJid, { text: "✅ Posting format बदल गया: " + labels[selected] + "\\nअब अगली भेजी जाने वाली शायरी इसी format में जाएगी।" });
       return true;
     }
-    const globalSettings=settings.__global ||= {};
     globalSettings.shayariPhotoPools ||= {};
     globalSettings.savedPhotoCaptions ||= {shayari:[],jokes:[]};
     globalSettings.usedSavedPhotoCaptions ||= {shayari:[],jokes:[]};
