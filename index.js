@@ -1785,6 +1785,14 @@ async function startBot(phone) {
     const ownerJid = jidNormalizedUser(sock.user?.id || remoteJids.find(id => ownJids.includes(id)) || ownJids[0]);
     const notifyJid = jid;
     const text=(incomingText||"").trim();
+    const pending=globalSettings.pendingMenuInput;
+    if(pending?.ownerKey===ownerKey && pending.type==="welcome" && text && !text.startsWith("BOTMENU:")){
+      updateWelcomeMessage(pending.groupId,text);
+      delete globalSettings.pendingMenuInput;
+      saveSettings();
+      await sock.sendMessage(notifyJid,{text:"✅ Welcome message अपडेट हो गया।"});
+      return true;
+    }
     const imageMessage=getImageMessage(msg.message);
     const ownerKey=ownerJid;
     const globalSettings=settings.__global ||= {};
@@ -1843,7 +1851,7 @@ async function startBot(phone) {
         ]},
         groups:{text:"🛡️ GROUP SECURITY\nहर group की AntiLink और Welcome सेटिंग अलग-अलग नियंत्रित करें।",title:"GROUP SECURITY",buttonText:"SELECT GROUP",rows:[
           ...groups.slice(0,7).map((g,i)=>({id:"BOTMENU:GROUP:"+Buffer.from(g.id).toString("base64url"),title:(g.name||"Group "+(i+1)).slice(0,24),description:"AntiLink "+(settings[g.id]?.antilink?"ON":"OFF")+" • Welcome "+(settings[g.id]?.welcome?"ON":"OFF")})),
-          ...(groups.length>7?[{id:"BOTMENU:GROUPPAGE:1",title:"➡️ MORE GROUPS",description:"अगले groups"}]:[]),
+          ...(groups.length>7?[{id:"BOTMENU:GROUPPAGE:"+((Number(globalSettings.menuSecurityPage)||0)+1),title:"➡️ MORE GROUPS",description:"अगले groups"}]:[]),
           {id:"BOTMENU:HOME",title:"⬅️ MAIN MENU",description:"मुख्य मेन्यू"}
         ]},
         media:{text:"⬇️ MEDIA ACCESS\nOwner download: "+(media.ownerEnabled?"ON":"OFF")+"\nPublic download: "+(media.publicEnabled?"ON":"OFF"),title:"MEDIA ACCESS",buttonText:"MEDIA SETTINGS",rows:[
@@ -1881,7 +1889,7 @@ async function startBot(phone) {
         else if(action==="AUTOMATION") await sendOwnerMenu("automation");
         else if(action==="GROUPS") await sendOwnerMenu("groups");
         else if(action==="MEDIA") await sendOwnerMenu("media");
-        else if(action==="MEMBERS"||action==="ANALYTICS"||action==="IMPORT") await sock.sendMessage(notifyJid,{text:"ಈ ವಿಭಾಗದ ಎಲ್ಲಾ controls अगले update में जोड़ने के लिए चुने गए हैं। अभी Dashboard से यह विभाग चलाएँ।"});
+        else if(action==="MEMBERS"||action==="ANALYTICS"||action==="IMPORT") await sock.sendMessage(notifyJid,{text:"यह विभाग अगली build में जोड़ा जाएगा। अभी इसके सभी controls Dashboard में उपलब्ध हैं।"});
         else if(action.startsWith("PICKER:")) { const [,kind,p]=action.split(":"); globalSettings.menuGroupPage=Number(p)||0; await sendOwnerMenu("picker",kind); }
         else if(action.startsWith("PICKPAGE:")) { const [,kind,p]=action.split(":"); globalSettings.menuGroupPage=Math.max(0,Number(p)||0); await sendOwnerMenu("picker",kind); }
         else if(action.startsWith("PICK:")) {
@@ -1893,7 +1901,7 @@ async function startBot(phone) {
           else throw new Error("Unknown group selection");
           await sendOwnerMenu("picker",kind);
         }
-        else if(action.startsWith("GROUPPAGE:")) { const p=Number(action.split(":")[1])||0; globalSettings.menuGroupPage=p; await sendOwnerMenu("groups"); }
+        else if(action.startsWith("GROUPPAGE:")) { const p=Number(action.split(":")[1])||0; globalSettings.menuSecurityPage=Math.max(0,p); await sendOwnerMenu("groups"); }
         else if(action==="START"){const result=await dashboardPhotoPostTrigger();await sock.sendMessage(notifyJid,{text:"✅ Posting start request भेजा गया। Queue: "+(result?.queued??photoPool.length)});await sendOwnerMenu("posting");}
         else if(action==="STOP"){await dashboardPhotoPostStopTrigger();await sock.sendMessage(notifyJid,{text:"⏹️ Posting stop request भेजा गया।"});await sendOwnerMenu("posting");}
         else if(action.startsWith("FORMAT_")){const f=({FORMAT_B:"bold",FORMAT_I:"italic",FORMAT_Q:"quote"})[action];if(!f)throw new Error("Invalid format");globalSettings.shayariFormatByOwner||={};globalSettings.shayariFormatByOwner[ownerKey]=f;saveSettings();await sendOwnerMenu("shayari");}
