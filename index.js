@@ -1163,11 +1163,11 @@ async function startBot(phone) {
             "WhatsApp कनेक्शन सफलतापूर्वक जुड़ गया है।",
             "",
             dashboardUrl
-              ? "🌐 नया PREMIUM DASHBOARD LINK:\\n" + dashboardUrl
+              ? "🌐 नया PREMIUM DASHBOARD LINK:\n" + dashboardUrl
               : "⚠️ Dashboard tunnel URL सेट नहीं है। नया HTTPS लिंक .env में DASHBOARD_URL के नाम से जोड़ें या dashboard-url.txt में सेव करें।",
             "",
             "🔒 यह निजी लिंक है। इसे किसी के साथ साझा न करें।"
-          ].join("\\n");
+          ].join("\n");
           await sock.sendMessage(ownerJid, { text: notice });
           console.log("[Connection Notice] Owner self-chat notification sent.");
         }
