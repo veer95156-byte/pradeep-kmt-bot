@@ -1216,6 +1216,36 @@ button:disabled{opacity:.48!important;filter:grayscale(.3)!important}
 #app .live-count-card{border-radius:18px!important}
 @media(max-width:820px){#app .glass-panel,#app .member-tool,#app #zero-section{border-radius:22px!important;padding:15px!important}}
 
+
+/* FINAL FIX: cards are translucent, not black-filled */
+#app .glass-panel,
+#app .member-tool,
+#app #zero-section,
+#app .stat,
+#app .live-count-card,
+#app .card,
+#app .download-card,
+#app .caption-card,
+#app .posting-card{
+  background:rgba(255,205,228,.075)!important;
+  background-color:rgba(255,205,228,.075)!important;
+  border:1px solid rgba(255,196,222,.38)!important;
+  box-shadow:0 14px 34px rgba(20,5,18,.12),inset 0 1px rgba(255,255,255,.16),0 0 22px rgba(255,155,199,.06)!important;
+  backdrop-filter:blur(26px) saturate(145%)!important;
+  -webkit-backdrop-filter:blur(26px) saturate(145%)!important;
+}
+#app .glass-panel:before,
+#app .member-tool:before,
+#app #zero-section:before{
+  background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,190,220,.035) 55%,rgba(255,255,255,.025))!important;
+  opacity:.7!important;
+}
+#app .glass-panel:after,
+#app .member-tool:after,
+#app #zero-section:after{
+  border-color:rgba(255,255,255,.08)!important;
+}
+
 </style>
 </body>
 </html>
