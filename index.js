@@ -542,7 +542,33 @@ async function getGroups({ forceRefresh = false } = {}) {
   if (groupsFetchInFlight) return groupsFetchInFlight;
 
   groupsFetchInFlight = (async () => {
-    const groups = await activeSocket.groupFetchAllParticipating();
+    let groups;
+    try {
+      groups = await activeSocket.groupFetchAllParticipating();
+    } catch (error) {
+      // WhatsApp may temporarily rate-limit group metadata. Keep previously
+      // known groups visible, but exclude groups where the bot was removed/left.
+      const tracking = getGroupPostTrackingStore() || {};
+      const knownGroups = Object.keys(settings || {})
+        .filter(id => id.endsWith("@g.us"))
+        .filter(id => !["LEFT", "REMOVE"].includes(String(tracking[id]?.departureStatus || "").toUpperCase()))
+        .map(id => ({
+          id,
+          name: settings[id]?.name || tracking[id]?.name || id,
+          antilink: !!settings[id]?.antilink,
+          welcome: !!settings[id]?.welcome,
+          welcomeMessage: settings[id]?.welcomeMessage || "",
+          canManageMembers: !!settings[id]?.canManageMembers,
+          stale: true
+        }));
+      if (knownGroups.length) {
+        cachedGroups = knownGroups;
+        cachedGroupsAt = Date.now();
+        console.warn("[Groups] WhatsApp group fetch rate-limited; showing saved known groups:", knownGroups.length);
+        return cachedGroups;
+      }
+      throw error;
+    }
     for (const [id, group] of Object.entries(groups)) {
       settings[id] ??= { antilink: false, welcome: false };
       settings[id].name = group.subject || settings[id].name || id;
