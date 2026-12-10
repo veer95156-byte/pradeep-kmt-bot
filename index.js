@@ -524,7 +524,7 @@ function clearQueuedPhotos() {
     if (!Array.isArray(files)) continue;
     for (const filename of files) {
       if (typeof filename !== "string" || path.basename(filename) !== filename) continue;
-      const filePath = path.join("./shayari_photos", filename);
+      const filePath = path.join("./shayari_reply_photos", filename);
       try { if (fs.existsSync(filePath)) fs.unlinkSync(filePath); } catch (error) { console.error("Could not remove queued photo:", error.message); }
       removed++;
     }
@@ -1294,7 +1294,7 @@ async function startBot(phone) {
       const lastSent = Number(g.shayariPhotoReplyLastSentAt?.[groupId]) || 0;
       if (Date.now() - lastSent < 8000) return false;
       const ownerKey = jidNormalizedUser(sock.user?.id || "");
-      const photos = (g.shayariPhotoPools?.[ownerKey] || []).filter(name => typeof name === "string" && fs.existsSync(path.join("./shayari_photos", name)));
+      const photos = (g.shayariReplyPhotoLibrary?.[ownerKey] || []).filter(name => typeof name === "string" && fs.existsSync(path.join("./shayari_reply_photos", name)));
       const captions = (g.savedPhotoCaptions?.shayari || []).filter(line => typeof line === "string" && line.trim());
       if (!photos.length || !captions.length) {
         console.warn("[Shayari Photo Reply] Owner library is empty.", { groupId, photos: photos.length, captions: captions.length });
@@ -2497,6 +2497,19 @@ async function startBot(phone) {
         fs.mkdirSync("./shayari_photos", { recursive: true });
         const filename = ownerKey.replace(/[^a-zA-Z0-9]/g, "_") + "_" + Date.now() + "_" + photoPool.length + ext;
         fs.writeFileSync(path.join("./shayari_photos", filename), originalBuffer);
+        // Keep a separate persistent copy for replying to members, even after
+        // the normal posting queue consumes and deletes its working photo.
+        const replyLibraryDir = "./shayari_reply_photos";
+        fs.mkdirSync(replyLibraryDir, { recursive: true });
+        const replyLibraryName = ownerKey.replace(/[^a-zA-Z0-9]/g, "_") + "_" + Date.now() + "_" + crypto.randomUUID() + ext;
+        fs.writeFileSync(path.join(replyLibraryDir, replyLibraryName), originalBuffer);
+        globalSettings.shayariReplyPhotoLibrary ||= {};
+        globalSettings.shayariReplyPhotoLibrary[ownerKey] ||= [];
+        globalSettings.shayariReplyPhotoLibrary[ownerKey].push(replyLibraryName);
+        if (globalSettings.shayariReplyPhotoLibrary[ownerKey].length > 300) {
+          const expired = globalSettings.shayariReplyPhotoLibrary[ownerKey].shift();
+          try { fs.unlinkSync(path.join(replyLibraryDir, expired)); } catch {}
+        }
         photoPool.push(filename);
         saveSettings();
       } catch (e) {
