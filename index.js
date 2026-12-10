@@ -881,6 +881,25 @@ async function startBot(phone) {
     syncFullHistory: false
   });
   activeSocket = sock;
+  // Send all bot status notices to the owner's actual WhatsApp self-chat.
+  // Try normalized phone JID, LID, and the current self-chat route in order.
+  async function sendOwnerNotice(text, fallbackJid = null, label = "notice") {
+    const candidates = [sock.user?.id, sock.user?.lid, fallbackJid]
+      .filter(Boolean).map(id => jidNormalizedUser(id));
+    const targets = [...new Set(candidates)];
+    let lastError = null;
+    for (const target of targets) {
+      try {
+        const result = await sock.sendMessage(target, { text });
+        console.log("[Owner Notice] Delivered:", label, "to", target, "messageId:", result?.key?.id || "accepted");
+        return result;
+      } catch (error) {
+        lastError = error;
+        console.error("[Owner Notice] Failed for", target, label + ":", error?.message || error);
+      }
+    }
+    throw lastError || new Error("No valid owner self-chat JID is available.");
+  }
   sock.ev.on("creds.update", saveCreds);
   const shortShayariComments = ["> वाह! ❤️","> लाजवाब! ✨","> खूबसूरत! 🌹","> शानदार! 🔥","> कमाल! 💯","> बेमिसाल! 🦋","> उम्दा! ❤️","> अद्भुत! 🌸","> प्यारा! 🥰","> नायाब! 💫","> मनमोहक! 🌷","> बेहतरीन! 👌","> दिलकश! ❤️","> मोहक! 🌺","> अनमोल! 💎","> सुकून! 🤍","> भावपूर्ण! 🥹","> सुंदर! 🌼","> अविस्मरणीय! ✨","> प्रशंसनीय! 👏","> जादुई! 🪄","> निराला! 🦚","> प्रभावशाली! 🔥","> उत्कृष्ट! ❤️","> मनभावन! 🌹","> Beautiful! ❤️","> Amazing! ✨","> Lovely! 🌸","> Perfect! 💯","> Gorgeous! 🦋","> Stunning! 🌹","> Brilliant! 🔥","> Wonderful! 💫","> Magical! 🪄","> Fantastic! ❤️","> Awesome! 😍","> Precious! 💎","> Elegant! 🌷","> Mesmerizing! ✨","> Impressive! 👌","> Superb! 🔥","> Charming! 🥰","> Flawless! 💖","> Heartfelt! 🤍","> Phenomenal! 🌟","> Priceless! 💎","> Graceful! 🌺","> Exceptional! 💯","> Speechless! 🥹","> Fabulous! ❤️"];
   const shayariCommentPools = {
@@ -1380,12 +1399,9 @@ async function startBot(phone) {
       connectionStatus = "connected";
       console.log("PRADEEP KMT BOT connected successfully.");
       try {
-        const connectedOwnerJid = sock.user?.id;
-        if (connectedOwnerJid) await sock.sendMessage(connectedOwnerJid, {
-          text: "✅ PRADEEP KMT BOT WhatsApp से सफलतापूर्वक कनेक्ट हो गया है।\\nDashboard अब इस्तेमाल कर सकते हैं।"
-        });
+        await sendOwnerNotice("✅ PRADEEP KMT BOT WhatsApp से सफलतापूर्वक कनेक्ट हो गया है।\nDashboard अब इस्तेमाल कर सकते हैं।", null, "connection");
       } catch (notifyError) {
-        console.error("[Connection] Personal chat notification failed:", notifyError?.message || notifyError);
+        console.error("[Connection] Personal chat notification failed on every JID:", notifyError?.message || notifyError);
       }
       // Initialize dashboard photo queue actions immediately on WhatsApp connection.
       // This uses a harmless synthetic self-chat event and sends no WhatsApp message.
@@ -2038,9 +2054,9 @@ async function startBot(phone) {
       photoPostTimers.delete(ownerKey);
       const queuedAtStart = photoPool.length;
       try {
-        await sock.sendMessage(notifyJid, { text: "▶️ Dashboard से PHOTO POSTING शुरू कर दी गई है।\\nकतार में फोटो: " + queuedAtStart + "\\nरोकने के लिए Dashboard में STOP POSTING दबाएँ।" });
+        await sendOwnerNotice("▶️ Dashboard से PHOTO POSTING शुरू कर दी गई है।\nकतार में फोटो: " + queuedAtStart + "\nरोकने के लिए Dashboard में STOP POSTING दबाएँ।", notifyJid, "photo-post-start");
       } catch (notifyError) {
-        console.error("[Photo Posting] Start notification failed:", notifyError?.message || notifyError);
+        console.error("[Photo Posting] Start notification failed on every JID:", notifyError?.message || notifyError);
       }
       // Start the sender only after acknowledging the command in personal chat.
       postQueuedPhotos().catch(error => console.error("Dashboard photo posting failed:", error.message));
@@ -2055,7 +2071,7 @@ async function startBot(phone) {
         photoPostingProgress.etaMs = null;
         photoPostingProgress.message = "अगली फोटो पोस्टिंग रोक दी गई। कतार सुरक्षित है।";
         try {
-          await sock.sendMessage(notifyJid, { text: "⏹️ PHOTO POSTING अभी चालू नहीं थी। STOP आदेश मिल गया है; कोई फोटो नहीं भेजी गई और कतार सुरक्षित है।" });
+          await sendOwnerNotice("⏹️ PHOTO POSTING अभी चालू नहीं थी। STOP आदेश मिल गया है; कोई फोटो नहीं भेजी गई और कतार सुरक्षित है।", notifyJid, "photo-post-stop-idle");
         } catch (notifyError) {
           console.error("[Photo Posting] Idle stop notification failed:", notifyError?.message || notifyError);
         }
@@ -2065,7 +2081,7 @@ async function startBot(phone) {
       photoPostingProgress.status = "stopping";
       photoPostingProgress.message = "रोकने का अनुरोध मिला है; चल रही WhatsApp भेजने की प्रक्रिया पूरी होते ही अगली पोस्ट रोक दी जाएगी…";
       try {
-        await sock.sendMessage(notifyJid, { text: "⏹️ Dashboard से PHOTO POSTING रोकने का आदेश मिल गया है। अभी चल रही फोटो पूरी हो सकती है; उसके बाद अगली पोस्ट रोक दी जाएगी। बाकी फोटो कतार में सुरक्षित रहेंगी।" });
+        await sendOwnerNotice("⏹️ Dashboard से PHOTO POSTING रोकने का आदेश मिल गया है। अभी चल रही फोटो पूरी हो सकती है; उसके बाद अगली पोस्ट रोक दी जाएगी। बाकी फोटो कतार में सुरक्षित रहेंगी।", notifyJid, "photo-post-stop-active");
       } catch (notifyError) {
         console.error("[Photo Posting] Stop notification failed:", notifyError?.message || notifyError);
       }
