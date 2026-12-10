@@ -515,18 +515,34 @@ select option{background:#111b21!important;color:#f3f7ed!important}
 }
 </style>
 </head><body>
-<section id="login" class="login-scene"><div class="login-cloud cloud-one"></div><div class="login-cloud cloud-two"></div><div class="login-card"><div class="login-logo" aria-hidden="true"><span>P</span><i>K</i></div><div class="login-heading">Welcome Back</div><div class="login-subtitle">Sign in to continue</div><div class="login-form-wrap"><div class="login-brand">PRADEEP KMT BOT · OWNER ACCESS</div><form id="form"><label class="login-input"><span>♙</span><input id="pw" type="password" placeholder="Owner Password" required autocomplete="current-password"></label><label class="remember-row"><input id="rememberMe" type="checkbox"><span class="remember-box"></span><span>Remember me <small>Keep me signed in on this device</small></span></label><button type="submit">Login <b>➜</b></button><p id="err" class="err"></p></form><p class="login-private">♙ &nbsp; Secure private owner access</p></div></div></section>
+<section id="login" class="login-scene"><div class="login-card"><form id="form" class="simple-login"><input id="pw" type="password" placeholder="Enter Password" aria-label="Password" required autocomplete="current-password"><button type="submit">Login</button><p id="err" class="err"></p></form></div></section>
 <div id="app" class="app-shell hidden">
-<aside class="sidebar glass"><div class="profile-card"><div class="profile-avatar">👧🏻</div><div><div class="profile-greeting">Hi, Admin! <span>✦</span></div><div class="profile-caption">PRADEEP KMT BOT</div></div></div>
+<aside class="sidebar glass"><div class="profile-card unified-welcome-card">
+ <div class="unified-welcome-top">
+  <div class="profile-avatar unified-pk-logo">PK</div>
+  <div class="profile-identity"><div class="profile-greeting">Hi, Admin! ✦</div><div class="profile-caption">PRADEEP KMT BOT</div><a class="unified-owner-phone" href="#" id="ownerWhatsAppLink" aria-haspopup="dialog" aria-controls="ownerWhatsAppChoice">☎ +380684046640</a></div>
+  <div class="profile-quick-actions"><button class="alt quick-action" id="refresh" type="button" aria-label="Refresh" title="Refresh">↻</button><button class="alt quick-action" id="updateRestart" type="button" aria-label="Update & Restart" title="Update & Restart">⬆</button></div>
+ </div>
+ <div class="unified-welcome-bottom">
+  <div class="unified-greeting-block"><div class="unified-eyebrow">YOUR CONTROL CENTER</div><div class="unified-goodday">Good to see you, Admin! ☀️</div><p class="unified-subtitle">Your WhatsApp groups are ready to manage.</p><p id="status">Checking connection…</p></div>
+  <div class="unified-live-grid">
+   <div class="unified-live-item clock-stat"><span class="time-live-dot"></span><div><strong id="dashClock">--:--:--</strong><small id="dashDate">Loading date…</small></div></div>
+   <div class="unified-live-item logout-stat"><button class="time-logout" id="logout" type="button" aria-label="Logout">↗ Logout</button></div>
+   <div class="unified-live-item owner-stat"><span>Connected Groups</span><strong id="statGroups">—</strong></div>
+   <div class="unified-live-item owner-stat"><span>Bot Status</span><strong id="statStatus">Checking</strong></div>
+  </div>
+ </div>
+</div>
 <nav class="nav"><a class="active" href="#overview"><span class="nav-icon">⌂</span>Overview</a><a href="#download-section"><span class="nav-icon">⇩</span>Downloads</a><a href="#photo-caption-section"><span class="nav-icon">✎</span>Photo Captions</a><a href="#groups-section"><span class="nav-icon">▥</span>Groups</a><a href="#zero-section"><span class="nav-icon">♧</span>0 POST Members</a><a href="#group-post-analytics"><span class="nav-icon">▤</span>My Group Posts</a></nav>
 <div class="sidebar-foot">✧ Bot Control Center<small>WhatsApp group management</small></div></aside>
 <main class="main" id="overview">
-<header class="topbar"><div><div class="eyebrow">YOUR CONTROL CENTER</div><h1>Good to see you, Admin! ☀️</h1><p class="sub">Your WhatsApp groups are ready to manage.</p><p id="status">Checking connection…</p></div><div class="top-actions"><div class="time-widget"><span class="time-live-dot"></span><div class="time-copy"><strong id="dashClock">--:--:--</strong><small id="dashDate">Loading date…</small></div><button class="time-logout" id="logout" type="button" aria-label="Logout">↗ Logout</button></div><button class="alt" id="refresh">↻ Refresh</button><button class="alt" id="updateRestart">⬆ Update &amp; Restart</button></div></header><section class="owner-banner" aria-label="Dashboard owner card"><div class="owner-emblem"><span>PK</span><small>✦</small></div><div class="owner-details"><div class="owner-kicker">PRADEEP KMT BOT · OFFICIAL OWNER</div><h2>PRADEEP <strong>KUMAWAT</strong></h2><a class="owner-phone" href="tel:+9609822400"><span aria-hidden="true">☎</span> +9609822400</a><div class="owner-role">♛ BOT OWNER &amp; ADMIN</div></div><div class="owner-stats" aria-label="Live dashboard statistics"><div class="owner-stat"><span>Connected Groups</span><strong id="statGroups">—</strong></div><div class="owner-stat"><span>Bot Status</span><strong id="statStatus">Checking</strong></div></div><div class="owner-shine" aria-hidden="true"></div></section>
+
 
 <div class="content-grid">
 <div>
-<section class="glass glass-panel" id="download-section"><div class="section-title"><h2>Media Download Access</h2><span class="muted">Audio MP3 · Video MP4</span></div><label class="toggle"><input type="checkbox" id="mediaPublic"> Public Access</label><label class="toggle"><input type="checkbox" id="mediaOwner"> Owner Access</label><p class="muted" id="mediaAccessMsg">Settings load हो रही हैं…</p></section>\n<section class="glass glass-panel" id="thank-you-section"><div class="section-title"><h2>Thank You Auto Reply</h2><span class="muted">Tag · Reaction</span></div><label class="toggle"><input type="checkbox" id="thankYouEnabled"> Thank You Auto Reply</label><p class="muted" id="thankYouMsg">Settings load हो रही हैं…</p><div class="section-title" style="margin-top:14px"><h3>Thank You Groups</h3><button class="alt" id="saveThankYouGroups">Save Thank You Settings</button></div><div id="thankYouGroups" class="muted">Groups load हो रहे हैं…</div></section>
-<section class="glass glass-panel" id="photo-caption-section"><div class="section-title"><h2>Photo Caption Assistant</h2><span class="muted">Shayari · Jokes</span></div><div class="live-counts"><div class="live-count-card"><strong id="shayariCount">—</strong></div><div class="live-count-card"><strong id="photoQueueCount">—</strong></div></div><div class="live-count-actions"><button class="neon-action" id="postPhotosNow">START POSTING</button><button class="neon-action alt" id="stopPhotos">STOP POSTING</button><button class="neon-action alt" id="clearShayari">CLEAR SHAYARI</button><button class="neon-action alt" id="clearPhotos">CLEAR PHOTOS</button></div><p class="err" id="postPhotosMsg"></p><div class="group" style="margin:12px 0;padding:12px"><h3>Import Photos</h3><p class="muted">एक साथ कई JPG, PNG या WEBP फोटो चुनें। हर फोटो 10 MB से कम होनी चाहिए।</p><input id="photoImportFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple style="width:100%;margin:8px 0"><div class="live-count-actions"><button class="neon-action" id="importPhotosBtn">IMPORT SELECTED PHOTOS</button><button class="neon-action alt" id="clearImportedPhotosBtn">CLEAR IMPORTED PHOTOS</button></div><p class="muted" id="photoImportProgress">अभी कोई फोटो इम्पोर्ट नहीं हुई।</p><p class="err" id="photoImportMsg"></p></div><label class="toggle"><input type="checkbox" id="photoCaptionEnabled"> Photo Caption Assistant</label><div class="group" style="margin:12px 0;padding:12px"><h3>Shayari Auto Reply</h3><label class="toggle"><input type="checkbox" id="shayariReplyEnabled"> Photo / Video Shayari पर छोटा Reply</label><p class="muted" id="shayariReplyMsg">Settings load हो रही हैं…</p><small class="muted">केवल चुने हुए ग्रुपों में शायरी वाले फोटो/वीडियो कैप्शन पर उसी मैसेज के Reply में छोटी प्रतिक्रिया भेजेगा।</small><div class="section-title" style="margin-top:14px"><h3>Shayari Reply Groups</h3><button class="alt" id="saveShayariReplyGroups">Save Shayari Groups</button></div><div id="shayariReplyGroups" class="muted">Groups load हो रहे हैं…</div></div><p class="muted" id="photoCaptionMsg">Settings load हो रही हैं…</p><div class="section-title" style="margin-top:14px"><h3>Photo Posting Groups</h3><button class="alt" id="savePhotoGroups">Save Selected Groups</button></div><div id="photoTargetGroups" class="muted">Groups load हो रहे हैं…</div><p class="muted" id="photoTargetGroupsMsg"></p><p class="err" id="clearShayariMsg"></p><p class="err" id="clearPhotosMsg"></p></section>
+<section class="glass glass-panel" id="download-section"><div class="section-title"><h2>Media Download Access</h2><span class="muted">Audio MP3 · Video MP4</span></div><label class="toggle"><input type="checkbox" id="mediaPublic"> Public Access</label><label class="toggle"><input type="checkbox" id="mediaOwner"> Owner Access</label><p class="muted" id="mediaAccessMsg">Settings load हो रही हैं…</p></section>
+<section class="glass glass-panel" id="thank-you-section"><div class="section-title"><h2>Thank You Auto Reply</h2><span class="muted">Tag · Reaction</span></div><label class="toggle"><input type="checkbox" id="thankYouEnabled"> Thank You Auto Reply</label><p class="muted" id="thankYouMsg">Settings load हो रही हैं…</p><div class="section-title" style="margin-top:14px"><h3>Thank You Groups</h3><button class="alt" id="saveThankYouGroups">Save Thank You Settings</button></div><div id="thankYouGroups" class="muted">Groups load हो रहे हैं…</div></section>
+<section class="glass glass-panel" id="photo-caption-section"><div class="section-title"><h2>Photo Caption Assistant</h2><span class="muted">Shayari · Jokes</span></div><div class="live-counts"><div class="live-count-card"><strong id="shayariCount">—</strong></div><div class="live-count-card"><strong id="photoQueueCount">—</strong></div></div><div class="live-count-actions"><button class="neon-action" id="postPhotosNow">START POSTING</button><button class="neon-action alt" id="stopPhotos">STOP POSTING</button><button class="neon-action alt" id="clearShayari">CLEAR SHAYARI</button><button class="neon-action alt" id="clearPhotos">CLEAR PHOTOS</button></div><div class="group" id="dashboard-shayari-import" style="margin:12px 0;padding:12px"><h3>Import Shayari – Manual</h3><p class="muted">Self-chat वाले ही Shayari format में paste करें। Duplicate रचनाएँ दोबारा सेव नहीं होंगी।</p><textarea id="dashboardShayariText" rows="7" placeholder="यहाँ numbered Shayari या [SHAYARI_START] format paste करें..." style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px"></textarea><div class="live-count-actions"><button class="neon-action" id="importDashboardShayariBtn">IMPORT SHAYARI</button><button class="neon-action alt" id="clearDashboardShayariBtn">CLEAR DASHBOARD SHAYARI</button></div><p class="muted" id="dashboardShayariMsg">अभी कोई import नहीं हुआ।</p></div><div class="group" style="margin:8px 0 12px;padding:10px 12px"><label for="photoPostingGap" style="display:block;margin-bottom:7px">Posting Gap (हर पोस्ट के बीच)</label><select id="photoPostingGap" style="width:100%;padding:11px;border-radius:10px"><option value="3">3 Seconds</option><option value="6">6 Seconds</option><option value="9">9 Seconds</option><option value="12">12 Seconds</option></select><small class="muted">यह अंतर हर फोटो/ग्रुप भेजने के बीच रखा जाएगा।</small><p class="muted" id="photoPostingGapMsg">Default: 5 seconds</p></div><p class="err" id="postPhotosMsg"></p><div class="group" style="margin:12px 0;padding:12px"><h3>Import Photos</h3><p class="muted">एक साथ कई JPG, PNG या WEBP फोटो चुनें। हर फोटो 10 MB से कम होनी चाहिए।</p><input id="photoImportFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple style="width:100%;margin:8px 0"><div class="live-count-actions"><button class="neon-action" id="importPhotosBtn">IMPORT SELECTED PHOTOS</button><button class="neon-action alt" id="clearImportedPhotosBtn">CLEAR IMPORTED PHOTOS</button></div><p class="muted" id="photoImportProgress">अभी कोई फोटो इम्पोर्ट नहीं हुई।</p><p class="err" id="photoImportMsg"></p></div><label class="toggle"><input type="checkbox" id="photoCaptionEnabled"> Photo Caption Assistant</label><div class="group" style="margin:12px 0;padding:12px"><h3>Shayari Auto Reply</h3><label class="toggle"><input type="checkbox" id="shayariReplyEnabled"> Photo / Video Shayari पर छोटा Reply</label><p class="muted" id="shayariReplyMsg">Settings load हो रही हैं…</p><small class="muted">केवल चुने हुए ग्रुपों में शायरी वाले फोटो/वीडियो कैप्शन पर उसी मैसेज के Reply में छोटी प्रतिक्रिया भेजेगा।</small><div class="section-title" style="margin-top:14px"><h3>Shayari Reply Groups</h3><button class="alt" id="saveShayariReplyGroups">Save Shayari Groups</button></div><div id="shayariReplyGroups" class="muted">Groups load हो रहे हैं…</div></div><p class="muted" id="photoCaptionMsg">Settings load हो रही हैं…</p><div class="section-title" style="margin-top:14px"><h3>Photo Posting Groups</h3><button class="alt" id="savePhotoGroups">Save Selected Groups</button></div><div id="photoTargetGroups" class="muted">Groups load हो रहे हैं…</div><p class="muted" id="photoTargetGroupsMsg"></p><p class="err" id="clearShayariMsg"></p><p class="err" id="clearPhotosMsg"></p></section>
 
 <section class="glass glass-panel" id="website-import-section">
  <div class="section-title"><h2>Chrome Website Auto Import</h2><span class="muted">Public webpage text</span></div>
@@ -538,18 +554,18 @@ select option{background:#111b21!important;color:#f3f7ed!important}
  <p class="muted">FREE AUTO DISCOVER सार्वजनिक Google News RSS खोज से संभावित Shayari/Jokes पेज ढूँढता है; API Key या कार्ड नहीं चाहिए। खोज सीमित है और हर साइट/पोस्ट नहीं मिलेगी। फिर सार्वजनिक HTML पेज पढ़े जाते हैं; Login या restricted pages नहीं पढ़े जाते। केवल वही सामग्री सेव करें जिसके उपयोग की अनुमति हो।</p>
 </section>
 <section class="glass glass-panel" id="groups-section"><div class="section-title"><h2>Group Controls</h2><span class="muted">AntiLink · Welcome</span></div><div id="groups">Loading groups…</div></section>
-<section class="glass glass-panel" id="group-post-analytics">
- <div class="section-title"><h2>📊 My Group Posts</h2><button class="alt" id="refreshGroupPosts" type="button">↻ Refresh</button></div>
- <div class="live-counts"><div class="live-count-card"><strong id="groupPostTotal">—</strong><small class="muted">TOTAL POSTS</small></div><div class="live-count-card"><strong id="groupPostTracked">—</strong><small class="muted">GROUPS TRACKED</small></div></div>
- <p class="muted" id="groupPostNote">आपकी अपनी पोस्ट गिनी जाती हैं। पुराने रिकॉर्ड उपलब्ध न होने पर काउंट ट्रैकिंग शुरू होने के समय से होगा।</p>
- <div id="groupPostList" class="muted">Group post counts load हो रहे हैं…</div>
-</section>
 
 </div>
 <div>
 <div id="zero-section" class="member-tool"><div class="section-title"><h2>0 POST Members</h2><span class="muted">केवल आपके एडमिन ग्रुप</span></div><label class="muted" for="zeroGroupSelect">Select your admin group</label><select id="zeroGroupSelect" class="section-group-select" style="width:100%;margin:8px 0 12px"><option value="">Select WhatsApp Group</option></select><p class="muted">जिन सदस्यों का ट्रैकिंग शुरू होने के बाद कोई मैसेज रिकॉर्ड नहीं हुआ, केवल वही दिखेंगे। पुराने मैसेज उपलब्ध नहीं हैं। एक बार में अधिकतम 10 सदस्य चुनें।</p><label class="muted" for="zeroTemplate">वैकल्पिक चेतावनी संदेश</label><select id="zeroTemplate" class="section-group-select" style="width:100%;margin:8px 0 12px"><option value="reminder">1. विनम्र रिमाइंडर</option><option value="friendly">2. दोस्ताना संदेश</option><option value="important">3. महत्वपूर्ण सूचना</option><option value="intro">4. अपना परिचय दें</option><option value="final">5. अंतिम स्मरण</option></select><p class="muted">ग्रुप एडमिन और आपका अपना अकाउंट रिमूव नहीं किए जा सकते।</p><button id="loadZero" type="button" onclick="loadZero()">Load 0 POST Members</button><div class="row" style="justify-content:space-between;align-items:center;margin-top:10px"><label style="display:flex;align-items:center;gap:8px"><input id="zeroSelectAll" type="checkbox"> इस बैच के सभी चुनें (अधिकतम 10)</label><span id="zeroBatchInfo" class="muted"></span></div><div id="zeroList"></div><div class="row"><span id="zeroCount" class="muted">0 selected</span><div><button id="removeZero" class="alt">Remove Selected</button><button id="warnZero">Send Warning</button></div></div><p id="zeroMsg" class="err"></p></div><section class="glass glass-panel"><div class="section-title"><h2>Bot Overview</h2><span class="muted">Live panel</span></div><div style="font-size:13px;color:#d7dcfa">Group management progress</div><div class="progress-line"><span></span></div><div class="quick-list"><div class="quick-item"><i class="quick-dot"></i> AntiLink and Welcome controls</div><div class="quick-item"><i class="quick-dot"></i> 0 POST member tagging</div></div></section>
 
 <section class="glass glass-panel"><div class="section-title"><h2>System Notes</h2><span class="muted">Important</span></div><p class="muted">Activity tracking starts after this feature update. Members with no recorded message are not listed. Bot must be a group admin to remove members.</p></section>
+<section class="glass glass-panel" id="group-post-analytics">
+ <div class="section-title"><h2>📊 My Group Posts</h2><button class="alt" id="refreshGroupPosts" type="button">↻ Refresh</button></div>
+ <div class="live-counts"><div class="live-count-card"><strong id="groupPostTotal">—</strong><small class="muted">TOTAL POSTS</small></div><div class="live-count-card"><strong id="groupPostTracked">—</strong><small class="muted">GROUPS TRACKED</small></div></div>
+ <p class="muted" id="groupPostNote">आपकी अपनी पोस्ट गिनी जाती हैं। पुराने रिकॉर्ड उपलब्ध न होने पर काउंट ट्रैकिंग शुरू होने के समय से होगा।</p>
+ <div id="groupPostList" class="muted">Group post counts load हो रहे हैं…</div>
+</section>
 </div></div></main></div>
 <script>
 (function(){
@@ -656,7 +672,7 @@ function makeGroupAvatar(g){const avatar=document.createElement('span');avatar.c
 function makeGroupName(g){const name=document.createElement('span');name.className='group-name';name.textContent=g.name||g.id;name.title=g.name||g.id;return name}
 async function loadGroupPostStats(){const root=el('groupPostList');if(!root)return;root.textContent='पोस्ट काउंट लोड हो रहा है…';try{const data=await api('/api/group-post-stats');const groups=Array.isArray(data.groups)?data.groups:[];el('groupPostTotal').textContent=groups.reduce((sum,g)=>sum+(Number(g.count)||0),0);el('groupPostTracked').textContent=groups.length;root.innerHTML='';if(!groups.length){root.textContent='अभी कोई WhatsApp ग्रुप ट्रैक नहीं हुआ है। Bot connected होने पर काउंट शुरू होगा।';return;}groups.forEach(group=>{const card=document.createElement('div');card.className='group';card.style.display='flex';card.style.alignItems='center';card.style.justifyContent='space-between';card.style.gap='12px';const details=document.createElement('div');details.style.minWidth='0';const name=document.createElement('strong');name.className='group-name';name.textContent=group.name||group.id;const since=document.createElement('small');since.className='muted';since.textContent='Tracking since '+(group.trackingSince?new Date(group.trackingSince).toLocaleDateString():'—');details.append(name,since);const count=document.createElement('strong');count.textContent=(Number(group.count)||0)+' POSTS';count.style.fontSize='clamp(18px,4vw,25px)';count.style.whiteSpace='nowrap';count.style.color='var(--green)';card.append(details,count);root.append(card);});}catch(error){root.textContent='काउंट लोड नहीं हुआ: '+(error.message||error);}}
 el('refreshGroupPosts').onclick=loadGroupPostStats;
-async function load(){el('status').textContent='Connecting to dashboard API…';el('statStatus').textContent='Loading';try{let d=await api('/api/state');await loadGroupPostStats();el('mediaPublic').checked=!!d.mediaAccess?.publicEnabled;el('mediaOwner').checked=!!d.mediaAccess?.ownerEnabled;el('photoCaptionEnabled').checked=!!d.photoCaption?.enabled;el('photoCaptionMsg').textContent=d.photoCaption?.enabled?'Feature ON है।':'Feature OFF है।';el('shayariCount').textContent=d.photoCaption?.shayariCount??0;el('photoQueueCount').textContent=d.photoCaption?.photoQueueCount??0;el('mediaAccessMsg').textContent='Public और Owner access अलग-अलग नियंत्रित होते हैं।';el('status').textContent=d.connected?'🟢 Bot Connected':'🟠 Bot '+d.status;el('statGroups').textContent=d.groups.length;el('statStatus').textContent=d.connected?'Online':'Offline';el('groups').innerHTML='';const selectors=[el('zeroGroupSelect')];const previous=selectors.map(s=>s.value);selectors.forEach(s=>{s.innerHTML='<option value="">Select WhatsApp Group</option>'});if(!d.groups.length){el('groups').textContent='Groups will appear after the bot discovers them.';el('photoTargetGroups').textContent='Bot connected होने पर groups दिखेंगे।';return}const savedThankYouGroups=new Set(d.thankYou?.groupIds||[]);el('thankYouEnabled').checked=!!d.thankYou?.enabled;el('thankYouMsg').textContent=d.thankYou?.enabled?'Thank You Auto Reply ON है।':'Thank You Auto Reply OFF है।';el('thankYouGroups').innerHTML='';d.groups.forEach(g=>{const label=document.createElement('label');label.className='toggle';const cb=document.createElement('input');cb.type='checkbox';cb.value=g.id;cb.checked=savedThankYouGroups.has(g.id);label.append(cb,makeGroupName(g));el('thankYouGroups').append(label)});const savedPhotoGroups=new Set(d.photoCaption?.photoTargetGroupIds||[]);el('photoTargetGroups').innerHTML='';d.groups.forEach(g=>{const label=document.createElement('label');label.className='toggle';const cb=document.createElement('input');cb.type='checkbox';cb.value=g.id;cb.checked=savedPhotoGroups.has(g.id);label.append(cb,makeGroupName(g));el('photoTargetGroups').append(label)});const savedShayariGroups=new Set(d.shayariReply?.groupIds||[]);el('shayariReplyEnabled').checked=!!d.shayariReply?.enabled;el('shayariReplyGroups').innerHTML='';d.groups.forEach(g=>{const label=document.createElement('label');label.className='toggle';const cb=document.createElement('input');cb.type='checkbox';cb.value=g.id;cb.checked=savedShayariGroups.has(g.id);label.append(cb,makeGroupName(g));el('shayariReplyGroups').append(label)});el('shayariReplyMsg').textContent=(d.shayariReply?.enabled?'Master ON':'Master OFF')+' · '+savedShayariGroups.size+' ग्रुप चुने गए।';el('photoTargetGroupsMsg').textContent=savedPhotoGroups.size+' groups saved.';d.groups.forEach(g=>{selectors.forEach(s=>{if(s===el('zeroGroupSelect')&&!g.canManageMembers)return;let opt=document.createElement('option');opt.value=g.id;opt.textContent=g.name||g.id;s.append(opt)});let box=document.createElement('div');box.className='group';let title=document.createElement('div');title.className='group-title';title.append(makeGroupName(g));box.append(title);['antilink','welcome'].forEach(k=>{let label=document.createElement('label');label.className='toggle';let cb=document.createElement('input');cb.type='checkbox';cb.checked=!!g[k];cb.onchange=async()=>{cb.disabled=true;try{await api('/api/setting',{id:g.id,key:k,value:cb.checked})}catch(e){cb.checked=!cb.checked;premiumAlert(e.message)}cb.disabled=false};label.append(cb,document.createTextNode(k==='antilink'?'AntiLink':'Welcome'));box.append(label)});let welcomeEditor=document.createElement('div');welcomeEditor.className='welcome-editor';let welcomeLabel=document.createElement('label');welcomeLabel.textContent='इस ग्रुप का Welcome Message';let welcomeArea=document.createElement('textarea');welcomeArea.className='welcome-message-input';welcomeArea.rows=4;welcomeArea.maxLength=1500;welcomeArea.value=g.welcomeMessage||'🌸 स्वागत है {mention}! हमारे ग्रुप में आपका हार्दिक स्वागत है।\n\nकृपया ग्रुप के नियमों का पालन करें और सभी के साथ सम्मान से पेश आएँ।';welcomeArea.placeholder='अपना Welcome Message लिखें… {mention} को वहीं टैग किया जाएगा।';let welcomeHint=document.createElement('small');welcomeHint.textContent='{mention} जहाँ लिखेंगे, नए सदस्य को वहीं टैग किया जाएगा। नीचे PRADEEP KMT अपने आप आएगा।';let saveWelcome=document.createElement('button');saveWelcome.type='button';saveWelcome.className='alt';saveWelcome.textContent='Save Welcome Message';saveWelcome.onclick=async()=>{saveWelcome.disabled=true;try{await api('/api/welcome-message',{id:g.id,message:welcomeArea.value});saveWelcome.textContent='Saved ✓';setTimeout(()=>saveWelcome.textContent='Save Welcome Message',1800)}catch(e){premiumAlert('Welcome message save नहीं हुआ: '+e.message)}finally{saveWelcome.disabled=false}};welcomeEditor.append(welcomeLabel,welcomeArea,welcomeHint,saveWelcome);box.append(welcomeEditor);el('groups').append(box)});selectors.forEach((s,i)=>{if(previous[i]&&[...s.options].some(o=>o.value===previous[i]))s.value=previous[i]})}catch(e){el('status').textContent='Connection error: '+e.message;el('statStatus').textContent='Error';el('groups').textContent='Dashboard data load nahi hua. Refresh dabayein; agar issue rahe to Termux me npm start ka status check karein.';if(e.message==='Unauthorized')location.reload()}}
+async function load(){el('status').textContent='Connecting to dashboard API…';el('statStatus').textContent='Loading';try{let d=await api('/api/state');await loadGroupPostStats();el('mediaPublic').checked=!!d.mediaAccess?.publicEnabled;el('mediaOwner').checked=!!d.mediaAccess?.ownerEnabled;el('photoCaptionEnabled').checked=!!d.photoCaption?.enabled;el('photoPostingGap').value=String([3,6,9,12].includes(Number(d.photoCaption?.postingGapSeconds))?d.photoCaption.postingGapSeconds:3);el('photoPostingGapMsg').textContent='Selected gap: '+el('photoPostingGap').value+' seconds';el('photoCaptionMsg').textContent=d.photoCaption?.enabled?'Feature ON है।':'Feature OFF है।';el('shayariCount').textContent=d.photoCaption?.shayariCount??0;el('photoQueueCount').textContent=d.photoCaption?.photoQueueCount??0;el('mediaAccessMsg').textContent='Public और Owner access अलग-अलग नियंत्रित होते हैं।';el('status').textContent=d.connected?'🟢 Bot Connected':'🟠 Bot '+d.status;el('statGroups').textContent=d.groups.length;el('statStatus').textContent=d.connected?'Online':'Offline';el('groups').innerHTML='';const selectors=[el('zeroGroupSelect')];const previous=selectors.map(s=>s.value);selectors.forEach(s=>{s.innerHTML='<option value="">Select WhatsApp Group</option>'});if(!d.groups.length){el('groups').textContent='Groups will appear after the bot discovers them.';el('photoTargetGroups').textContent='Bot connected होने पर groups दिखेंगे।';return}const savedThankYouGroups=new Set(d.thankYou?.groupIds||[]);el('thankYouEnabled').checked=!!d.thankYou?.enabled;el('thankYouMsg').textContent=d.thankYou?.enabled?'Thank You Auto Reply ON है।':'Thank You Auto Reply OFF है।';el('thankYouGroups').innerHTML='';d.groups.forEach(g=>{const label=document.createElement('label');label.className='toggle';const cb=document.createElement('input');cb.type='checkbox';cb.value=g.id;cb.checked=savedThankYouGroups.has(g.id);label.append(cb,makeGroupName(g));el('thankYouGroups').append(label)});const savedPhotoGroups=new Set(d.photoCaption?.photoTargetGroupIds||[]);el('photoTargetGroups').innerHTML='';d.groups.forEach(g=>{const label=document.createElement('label');label.className='toggle';const cb=document.createElement('input');cb.type='checkbox';cb.value=g.id;cb.checked=savedPhotoGroups.has(g.id);label.append(cb,makeGroupName(g));el('photoTargetGroups').append(label)});const savedShayariGroups=new Set(d.shayariReply?.groupIds||[]);el('shayariReplyEnabled').checked=!!d.shayariReply?.enabled;el('shayariReplyGroups').innerHTML='';d.groups.forEach(g=>{const label=document.createElement('label');label.className='toggle';const cb=document.createElement('input');cb.type='checkbox';cb.value=g.id;cb.checked=savedShayariGroups.has(g.id);label.append(cb,makeGroupName(g));el('shayariReplyGroups').append(label)});el('shayariReplyMsg').textContent=(d.shayariReply?.enabled?'Master ON':'Master OFF')+' · '+savedShayariGroups.size+' ग्रुप चुने गए।';el('photoTargetGroupsMsg').textContent=savedPhotoGroups.size+' groups saved.';d.groups.forEach(g=>{selectors.forEach(s=>{if(s===el('zeroGroupSelect')&&!g.canManageMembers)return;let opt=document.createElement('option');opt.value=g.id;opt.textContent=g.name||g.id;s.append(opt)});let box=document.createElement('div');box.className='group';let title=document.createElement('div');title.className='group-title';title.append(makeGroupName(g));box.append(title);['antilink','welcome'].forEach(k=>{let label=document.createElement('label');label.className='toggle';let cb=document.createElement('input');cb.type='checkbox';cb.checked=!!g[k];cb.onchange=async()=>{cb.disabled=true;try{await api('/api/setting',{id:g.id,key:k,value:cb.checked})}catch(e){cb.checked=!cb.checked;premiumAlert(e.message)}cb.disabled=false};label.append(cb,document.createTextNode(k==='antilink'?'AntiLink':'Welcome'));box.append(label)});let welcomeEditor=document.createElement('div');welcomeEditor.className='welcome-editor';let welcomeLabel=document.createElement('label');welcomeLabel.textContent='इस ग्रुप का Welcome Message';let welcomeArea=document.createElement('textarea');welcomeArea.className='welcome-message-input';welcomeArea.rows=4;welcomeArea.maxLength=1500;welcomeArea.value=g.welcomeMessage||'🌸 स्वागत है {mention}! हमारे ग्रुप में आपका हार्दिक स्वागत है।\n\nकृपया ग्रुप के नियमों का पालन करें और सभी के साथ सम्मान से पेश आएँ।';welcomeArea.placeholder='अपना Welcome Message लिखें… {mention} को वहीं टैग किया जाएगा।';let welcomeHint=document.createElement('small');welcomeHint.textContent='{mention} जहाँ लिखेंगे, नए सदस्य को वहीं टैग किया जाएगा। नीचे PRADEEP KMT अपने आप आएगा।';let saveWelcome=document.createElement('button');saveWelcome.type='button';saveWelcome.className='alt';saveWelcome.textContent='Save Welcome Message';saveWelcome.onclick=async()=>{saveWelcome.disabled=true;try{await api('/api/welcome-message',{id:g.id,message:welcomeArea.value});saveWelcome.textContent='Saved ✓';setTimeout(()=>saveWelcome.textContent='Save Welcome Message',1800)}catch(e){premiumAlert('Welcome message save नहीं हुआ: '+e.message)}finally{saveWelcome.disabled=false}};welcomeEditor.append(welcomeLabel,welcomeArea,welcomeHint,saveWelcome);box.append(welcomeEditor);el('groups').append(box)});selectors.forEach((s,i)=>{if(previous[i]&&[...s.options].some(o=>o.value===previous[i]))s.value=previous[i]})}catch(e){el('status').textContent='Connection error: '+e.message;el('statStatus').textContent='Error';el('groups').textContent='Dashboard data load nahi hua. Refresh dabayein; agar issue rahe to Termux me npm start ka status check karein.';if(e.message==='Unauthorized')location.reload()}}
 let zeroMembers=[];
 let zeroSelectedIds=new Set();
 function zeroSelected(){return [...zeroSelectedIds]}
@@ -674,15 +690,18 @@ el('shayariReplyEnabled').onchange=async()=>{const cb=el('shayariReplyEnabled');
 el('saveShayariReplyGroups').onclick=async()=>{const btn=el('saveShayariReplyGroups');btn.disabled=true;el('shayariReplyMsg').textContent='Saving…';try{const groupIds=[...el('shayariReplyGroups').querySelectorAll('input[type=checkbox]:checked')].map(x=>x.value);const r=await api('/api/shayari-reply-settings',{enabled:el('shayariReplyEnabled').checked,groupIds});el('shayariReplyMsg').textContent=(el('shayariReplyEnabled').checked?'Master ON · ':'Master OFF · ')+r.count+' ग्रुप सेव हुए।';}catch(e){el('shayariReplyMsg').textContent='Save failed: '+e.message;}finally{btn.disabled=false}};
 el('photoCaptionEnabled').onchange=async()=>{const cb=el('photoCaptionEnabled');cb.disabled=true;try{await api('/api/photo-caption',{enabled:cb.checked});el('photoCaptionMsg').textContent=cb.checked?'Feature ON है।':'Feature OFF है।';}catch(e){cb.checked=!cb.checked;el('photoCaptionMsg').textContent='Save failed: '+e.message;}finally{cb.disabled=false}};
 el('savePhotoGroups').onclick=async()=>{const btn=el('savePhotoGroups');btn.disabled=true;el('photoTargetGroupsMsg').textContent='Saving selected groups…';try{const groupIds=[...el('photoTargetGroups').querySelectorAll('input[type=checkbox]:checked')].map(x=>x.value);const r=await api('/api/photo-target-groups',{groupIds});el('photoTargetGroupsMsg').textContent=r.count+' groups saved. अब फोटो केवल इन्हीं ग्रुपों में जाएँगी।';}catch(e){el('photoTargetGroupsMsg').textContent='Save failed: '+e.message;}finally{btn.disabled=false}};
+el('importDashboardShayariBtn').onclick=async()=>{const btn=el('importDashboardShayariBtn'),input=el('dashboardShayariText'),msg=el('dashboardShayariMsg');if(!input.value.trim()){msg.textContent='पहले Shayari paste करें।';return}btn.disabled=true;msg.textContent='Shayari जाँची जा रही हैं…';try{const r=await api('/api/import-shayari',{text:input.value});msg.textContent='पहचानी गईं: '+r.recognized+' · नई जोड़ी गईं: '+r.added+' · डुप्लीकेट: '+r.duplicates+' · कुल सेव: '+r.total+'। पूरी रिपोर्ट Self-chat में भेज दी गई है।';input.value='';await load()}catch(e){msg.textContent='Import नहीं हुआ: '+e.message}finally{btn.disabled=false}};
+el('clearDashboardShayariBtn').onclick=async()=>{const btn=el('clearDashboardShayariBtn'),msg=el('dashboardShayariMsg');if(!await premiumConfirm('केवल Dashboard से import की गई pending Shayari हटेंगी। Self-chat से import की गई Shayari सुरक्षित रहेंगी। जारी रखें?'))return;btn.disabled=true;msg.textContent='Clearing Dashboard imports…';try{const r=await api('/api/clear-dashboard-shayari',{confirm:true});msg.textContent=r.count+' Dashboard वाली Shayari हटाई गईं। Self-chat वाली सुरक्षित हैं।';await load()}catch(e){msg.textContent='Clear नहीं हुआ: '+e.message}finally{btn.disabled=false}};
 el('clearShayari').onclick=async()=>{const countText=el('shayariCount').textContent;if(!await premiumConfirm('क्या बॉट में सेव सभी शायरियाँ क्लियर करनी हैं? यह कार्रवाई वापस नहीं होगी।'))return;const btn=el('clearShayari');btn.disabled=true;el('clearShayariMsg').textContent='Clearing...';try{const r=await api('/api/clear-shayari',{confirm:true});el('shayariCount').textContent='0';el('clearShayariMsg').textContent=r.count+' शायरियाँ क्लियर हो गईं।';}catch(e){el('clearShayariMsg').textContent='Clear failed: '+e.message;}finally{btn.disabled=false}};
-el('postPhotosNow').onclick=async()=>{const btn=el('postPhotosNow');if(!await premiumConfirm('क्या कतार में मौजूद फोटो अभी डैशबोर्ड में चुने गए सभी ग्रुपों में भेजनी हैं?'))return;btn.disabled=true;el('postPhotosMsg').textContent='फोटो भेजने की प्रक्रिया शुरू हो रही है…';try{const r=await api('/api/post-photos',{});el('postPhotosMsg').textContent='POST PHOTOS अनुरोध भेज दिया गया। कतार में बाकी फोटो: '+(r.queued??'देखें')+'.';await load()}catch(e){el('postPhotosMsg').textContent='पोस्ट शुरू नहीं हुई: '+e.message;}finally{btn.disabled=false}};
+el('photoPostingGap').onchange=async()=>{const select=el('photoPostingGap');select.disabled=true;try{const r=await api('/api/photo-posting-gap',{gapSeconds:Number(select.value)});el('photoPostingGapMsg').textContent='Saved: '+r.gapSeconds+' seconds';}catch(e){el('photoPostingGapMsg').textContent='Save failed: '+e.message;}finally{select.disabled=false;}};
+el('postPhotosNow').onclick=async()=>{const btn=el('postPhotosNow');if(!await premiumConfirm('क्या कतार में मौजूद फोटो अभी डैशबोर्ड में चुने गए सभी ग्रुपों में भेजनी हैं?'))return;btn.disabled=true;el('postPhotosMsg').textContent='फोटो भेजने की प्रक्रिया शुरू हो रही है…';try{const r=await api('/api/post-photos',{gapSeconds:Number(el('photoPostingGap').value)});el('postPhotosMsg').textContent='POST PHOTOS अनुरोध भेज दिया गया। कतार में बाकी फोटो: '+(r.queued??'देखें')+'.';await load()}catch(e){el('postPhotosMsg').textContent='पोस्ट शुरू नहीं हुई: '+e.message;}finally{btn.disabled=false}};
 el('stopPhotos').onclick=async()=>{if(!await premiumConfirm('क्या फोटो पोस्टिंग रोकनी है? अभी भेजी जा रही फोटो पूरी हो सकती है, लेकिन अगली पोस्ट रोक दी जाएगी। बाकी फोटो कतार में सुरक्षित रहेंगी।'))return;const btn=el('stopPhotos');btn.disabled=true;el('postPhotosMsg').textContent='पोस्टिंग रोकने का अनुरोध भेजा जा रहा है…';try{const r=await api('/api/stop-photos',{});el('postPhotosMsg').textContent=r.active?'रोकने का अनुरोध मिल गया। चल रही फोटो के बाद पोस्टिंग रुक जाएगी।':'पोस्टिंग रोक दी गई। बाकी फोटो सुरक्षित हैं।';await refreshPhotoProgress()}catch(e){el('postPhotosMsg').textContent='Stop failed: '+e.message}finally{btn.disabled=false}};
 el('clearPhotos').onclick=async()=>{if(!await premiumConfirm('क्या कतार में मौजूद सभी फोटो हटानी हैं? ग्रुप में पहले भेजी गई फोटो नहीं हटेंगी।'))return;const btn=el('clearPhotos');btn.disabled=true;el('clearPhotosMsg').textContent='Clearing...';try{const r=await api('/api/clear-photos',{confirm:true});el('photoQueueCount').textContent='0';el('clearPhotosMsg').textContent=r.count+' कतार वाली फोटो क्लियर हो गईं।';}catch(e){el('clearPhotosMsg').textContent='Clear failed: '+e.message;}finally{btn.disabled=false}};
 el('refresh').onclick=load;el('updateRestart').onclick=async()=>{if(!await premiumConfirm('GitHub se latest update lekar bot restart karein? WhatsApp kuch pal ke liye disconnect hoga.'))return;const b=el('updateRestart');b.disabled=true;b.textContent='Updating…';try{const r=await api('/api/update-restart',{confirm:true});el('status').textContent='Update downloaded. Restart bot from Termux to apply it.';premiumAlert('GitHub update downloaded. Please restart the bot from Termux when ready.');b.disabled=false;b.textContent='⬆ Update & Restart';}catch(e){premiumAlert('Update failed: '+e.message);b.disabled=false;b.textContent='⬆ Update & Restart';}};if(el('loadInactive')&&typeof loadInactive==='function')el('loadInactive').onclick=loadInactive;el('loadZero').onclick=loadZero;el('zeroSelectAll').onchange=()=>{const batch=zeroMembers.filter(m=>m.canRemove).slice(0,10);if(el('zeroSelectAll').checked){batch.forEach(m=>zeroSelectedIds.add(m.id))}else{batch.forEach(m=>zeroSelectedIds.delete(m.id))}renderZero()};el('removeZero').onclick=async()=>{const ids=zeroSelected(),groupId=el('zeroGroupSelect').value,btn=el('removeZero');if(!groupId||!ids.length){el('zeroMsg').textContent='पहले ग्रुप और सदस्य चुनें।';return}if(!await premiumConfirm('क्या चुने गए '+ids.length+' zero-post सदस्य(यों) को इस WhatsApp ग्रुप से हटाना है? यह कार्रवाई वापस नहीं होगी।'))return;btn.disabled=true;btn.textContent='Removing…';el('zeroMsg').textContent='WhatsApp से removal result का इंतज़ार हो रहा है…';try{const r=await api('/api/remove-zero-post',{groupId,memberIds:ids});if(!r.count)throw Error('WhatsApp ने किसी सदस्य को हटाने की पुष्टि नहीं की।');zeroSelectedIds=new Set();el('zeroMsg').textContent=r.count+' सदस्यों को WhatsApp ने हटाने की पुष्टि की। अगला बैच लोड हो रहा है।';await loadZero()}catch(e){el('zeroMsg').textContent='Remove नहीं हुआ: '+e.message}finally{btn.disabled=false;btn.textContent='Remove Selected'}};async function showWarningConfirm(count){return new Promise(resolve=>{const old=document.getElementById('warningConfirmOverlay');if(old)old.remove();const overlay=document.createElement('div');overlay.id='warningConfirmOverlay';overlay.style.cssText='position:fixed;inset:0;z-index:1000000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.76);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)';const card=document.createElement('div');card.style.cssText='width:min(100%,390px);padding:22px;border-radius:20px;background:linear-gradient(150deg,#1b2a30,#0b1218);border:1px solid #b7ff4580;box-shadow:0 24px 70px #000b,0 0 28px #b7ff4522;color:#f4f7ee;text-align:left';const title=document.createElement('h3');title.textContent='Send Group Warning?';title.style.cssText='margin:0 0 10px;font-size:19px;color:#d7ff9a';const msg=document.createElement('p');msg.textContent='आप '+count+' चुने हुए सदस्यों को ग्रुप में @mention के साथ चेतावनी भेजने वाले हैं। भेजने से पहले ग्रुप और सदस्यों की पुष्टि कर लें।';msg.style.cssText='font-size:14px;line-height:1.6;color:#c0ccc0;margin:0 0 20px';const actions=document.createElement('div');actions.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px';const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel';cancel.style.cssText='min-height:46px;border-radius:11px;background:#26343b;color:#e9eee6;border:1px solid #ffffff30;font-weight:800';const ok=document.createElement('button');ok.type='button';ok.textContent='Send Warning';ok.style.cssText='min-height:46px;border-radius:11px;background:linear-gradient(110deg,#b7ff45,#83b72b);color:#10160a;border:1px solid #d7ff8b;font-weight:900';actions.append(cancel,ok);card.append(title,msg,actions);overlay.append(card);document.body.append(overlay);const finish=value=>{overlay.remove();resolve(value)};cancel.addEventListener('click',()=>finish(false));ok.addEventListener('click',()=>finish(true));overlay.addEventListener('click',e=>{if(e.target===overlay)finish(false)});});}
 el('warnZero').onclick=async()=>{const ids=zeroSelected(),groupId=el('zeroGroupSelect').value,btn=el('warnZero');if(!groupId||!ids.length){el('zeroMsg').textContent='पहले ग्रुप और सदस्य चुनें।';return}if(!await showWarningConfirm(ids.length))return;btn.disabled=true;btn.textContent='Sending…';el('zeroMsg').textContent='WhatsApp message भेजा जा रहा है…';try{const r=await api('/api/warn-zero',{groupId,memberIds:ids,templateKey:el('zeroTemplate').value});if(!r.count||!r.messageId)throw Error('WhatsApp ने message ID की पुष्टि नहीं की।');el('zeroMsg').textContent=r.count+' सदस्यों को warning message भेजा गया (ID: '+r.messageId+'). चयन बना रहेगा—अब चाहें तो Remove Selected दबाएँ।'}catch(e){el('zeroMsg').textContent='Warning नहीं भेजी गई: '+e.message}finally{btn.disabled=false;btn.textContent='Send Warning'}};
 
 document.querySelectorAll('.member-tab').forEach(tab=>tab.addEventListener('click',()=>{document.querySelectorAll('.member-tab').forEach(x=>x.classList.toggle('active',x===tab));document.querySelectorAll('.member-panel').forEach(panel=>panel.classList.toggle('hidden',panel.id!==tab.dataset.panel))}));
-(async()=>{try{await api('/api/state');show()}catch{}})();setInterval(()=>{if(!el('app').classList.contains('hidden'))load()},15000);
+(async()=>{try{await api('/api/state');show()}catch{}})();setInterval(()=>{if(!document.hidden&&!el('app').classList.contains('hidden'))load()},60000);
 </script>
 
 
@@ -725,7 +744,7 @@ document.querySelectorAll('.member-tab').forEach(tab=>tab.addEventListener('clic
         const response = await fetch("/api/post-photos", {
           method: "POST",
           headers: { "Content-Type": "application/json", "X-Panel-Request": "1" },
-          credentials: "same-origin", cache: "no-store", body: "{}"
+          credentials: "same-origin", cache: "no-store", body: JSON.stringify({ gapSeconds: Number(document.getElementById("photoPostingGap")?.value || 3) })
         });
         let result;
         try { result = await response.json(); }
@@ -766,7 +785,6 @@ document.querySelectorAll('.member-tab').forEach(tab=>tab.addEventListener('clic
 <a href="#photo-caption-section"><span>✎</span><small>Captions</small></a>
 <a href="#groups-section"><span>▥</span><small>Groups</small></a>
 <a href="#zero-section"><span>♧</span><small>Members</small></a>
-<a href="#group-post-analytics"><span>▤</span><small>My Posts</small></a>
 </nav>
 <style id="mobile-native-app-layout">
 /* Mobile-first app shell; desktop layout remains intact. */
@@ -989,6 +1007,19 @@ document.querySelectorAll('.member-tab').forEach(tab=>tab.addEventListener('clic
  .owner-banner{margin-top:2px!important}
 }
 </style>
+<style id="topbar-corner-quick-actions">
+.topbar-heading{position:relative;min-width:0}
+.topbar-title-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.topbar-title-row h1{min-width:0;margin:0}
+.topbar-quick-actions{display:flex;flex:0 0 auto;gap:7px;align-items:center}
+.topbar-quick-actions .quick-action{width:42px!important;height:42px!important;min-height:42px!important;padding:0!important;border-radius:13px!important;display:grid;place-items:center;font-size:20px!important;line-height:1;flex:0 0 42px}
+@media(max-width:720px){
+ .topbar-title-row{align-items:center;gap:7px;flex-wrap:nowrap}
+ .topbar-title-row h1{font-size:clamp(18px,5.15vw,22px)!important;line-height:1.12;letter-spacing:-.55px;flex:1 1 auto;min-width:0}
+ .topbar-quick-actions{gap:6px;padding-top:0;flex:0 0 auto}
+ .topbar-quick-actions .quick-action{width:42px!important;height:42px!important;min-height:42px!important;flex-basis:42px;border-radius:12px!important;font-size:19px!important}
+}
+</style>
 <style id="unified-on-off-neon-led">
 /* Real LED blink: brightness, opacity, size and halo all rise and fall together. */
 @keyframes neonLedBlinkRed{
@@ -1132,6 +1163,777 @@ document.querySelectorAll('.member-tab').forEach(tab=>tab.addEventListener('clic
 #app button:active,#app .alt:active{transform:scale(.975)}
 @media(hover:hover){#app .owner-banner:hover{animation-duration:2.8s}#app .owner-stat:hover{transform:translateY(-2px);transition:transform .2s ease}}
 @media(prefers-reduced-motion:reduce){#app .owner-banner,#app .owner-banner::after,#app .owner-emblem,#app .owner-emblem small,#app .owner-stat,#app .glass,#app .card,#app section.glass{animation:none!important}#app button,#app .alt{transition:none!important}}
+
+/* ===== BABY PINK GLASS THEME REFRESH ===== */
+:root{
+ color-scheme:dark;
+ --bg:#180d19;--panel:rgba(72,35,65,.70);--panel2:rgba(91,45,78,.62);
+ --line:rgba(255,190,220,.28);--text:#fff4fa;--muted:#e5bfd1;
+ --cyan:#ffc0dc;--violet:#e7a4d1;--green:#a9f0d0;
+ --shadow:0 18px 48px rgba(15,4,15,.38),inset 0 1px rgba(255,255,255,.16);
+}
+html{background:#180d19}
+body{
+ color:#fff4fa!important;
+ background:
+ radial-gradient(ellipse at 8% 5%,rgba(255,139,190,.34),transparent 34%),
+ radial-gradient(ellipse at 92% 12%,rgba(194,111,183,.30),transparent 36%),
+ radial-gradient(ellipse at 50% 100%,rgba(255,190,218,.18),transparent 42%),
+ linear-gradient(135deg,#1b101d,#32182d 52%,#1d1122)!important;
+}
+body:before,body:after{background:linear-gradient(90deg,transparent,#ffb4d5,#e7a4d1,#fff0f7,transparent)!important;filter:drop-shadow(0 0 10px #ff9fc9)!important;opacity:.48}
+.glass,.sidebar,.glass-panel,.stat,#zero-section,.member-tool,.owner-banner{
+ background:linear-gradient(145deg,rgba(105,55,91,.72),rgba(43,25,49,.76))!important;
+ border:1px solid rgba(255,193,220,.30)!important;
+ box-shadow:0 18px 42px rgba(8,3,12,.30),inset 0 1px rgba(255,255,255,.14),0 0 24px rgba(255,145,195,.08)!important;
+ backdrop-filter:blur(24px) saturate(155%)!important;
+ -webkit-backdrop-filter:blur(24px) saturate(155%)!important;
+}
+.profile-card,.sidebar-foot,.time-widget{background:rgba(255,210,231,.09)!important;border-color:rgba(255,196,222,.24)!important}
+.brand-mark,.profile-avatar{background:linear-gradient(135deg,#ff9fc8,#b86aa8)!important;border-color:#ffd6e8!important;box-shadow:0 0 22px rgba(255,145,195,.35)!important}
+.nav a{color:#f4dce9!important}
+.nav a:hover,.nav a.active{color:#fff!important;background:linear-gradient(100deg,rgba(255,139,190,.32),rgba(190,112,177,.30))!important;border-color:rgba(255,197,222,.42)!important;box-shadow:0 0 18px rgba(255,145,195,.15)!important}
+.nav-icon,.eyebrow{color:#ffc0dc!important}
+.topbar h1,.section-title h2,.section-title h3,.stat-value{color:#fff4fa!important}
+.sub,.profile-caption,.stat-label,.stat-note,.time-widget small{color:#e5bfd1!important}
+.time-widget strong{color:#ffd1e5!important}
+input,select,textarea,.login-input input{
+ color:#fff5fa!important;background:rgba(35,17,34,.72)!important;
+ border:1px solid rgba(255,190,220,.32)!important;border-radius:12px!important;
+}
+input::placeholder,textarea::placeholder{color:#d7a9c1!important}
+select option{background:#321b30!important;color:#fff4fa!important}
+input:focus,select:focus,textarea:focus{outline:none!important;border-color:#ffadd0!important;box-shadow:0 0 0 3px rgba(255,157,198,.16)!important}
+button,.top-actions button{
+ color:#35172d!important;background:linear-gradient(135deg,#ffd2e5,#f2a9ce)!important;
+ border:1px solid rgba(255,225,238,.62)!important;border-radius:12px!important;
+ box-shadow:0 7px 20px rgba(10,3,12,.22),inset 0 1px rgba(255,255,255,.55)!important;font-weight:800!important;
+}
+button.alt{color:#fff2f8!important;background:rgba(255,190,220,.12)!important;border:1px solid rgba(255,190,220,.30)!important}
+button:hover,.top-actions button:hover{filter:brightness(1.07) saturate(1.05)!important;transform:translateY(-1px)}
+button:disabled{opacity:.48!important;filter:grayscale(.3)!important}
+.toggle input[type=checkbox]:checked,.toggle input[type="checkbox"]:checked{background:linear-gradient(135deg,#ff9fc8,#d879b1)!important}
+.owner-banner:before,.owner-banner:after{border-color:rgba(255,190,220,.22)!important}
+@media(max-width:820px){
+ body{padding:10px!important}
+ .app-shell{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+ .sidebar{position:relative!important;top:auto!important;min-height:0!important}
+ .nav{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .topbar{align-items:flex-start!important;flex-wrap:wrap!important}
+}
+@media(prefers-reduced-motion:reduce){
+ body:before,body:after{animation:none!important}
+}
+
+
+/* ===== MATCHED OWNER-CARD / TRANSLUCENT BLACK GLASS PANELS ===== */
+#app .glass-panel,#app .member-tool,#app #zero-section,#app .stat,#app .live-count-card,#app .card,#app .download-card,#app .caption-card,#app .posting-card{
+ position:relative!important;isolation:isolate!important;overflow:hidden!important;
+ border:1px solid rgba(255,190,220,.34)!important;border-radius:26px!important;
+ background:linear-gradient(145deg,rgba(9,13,19,.91),rgba(13,13,20,.82))!important;
+ box-shadow:0 16px 38px rgba(10,3,12,.30),inset 0 1px rgba(255,255,255,.07),0 0 0 1px rgba(255,190,220,.07)!important;
+ backdrop-filter:blur(22px) saturate(135%)!important;-webkit-backdrop-filter:blur(22px) saturate(135%)!important;
+}
+#app .glass-panel:before,#app .member-tool:before,#app #zero-section:before{
+ content:""!important;position:absolute!important;inset:0!important;z-index:-1!important;pointer-events:none!important;border-radius:inherit!important;
+ background:linear-gradient(125deg,rgba(255,196,222,.075),transparent 36%,rgba(255,150,199,.035) 78%,transparent)!important;
+}
+#app .glass-panel:after,#app .member-tool:after,#app #zero-section:after{
+ content:""!important;position:absolute!important;inset:0!important;pointer-events:none!important;border-radius:inherit!important;border:1px solid rgba(255,255,255,.035)!important;
+}
+#app .glass-panel>* ,#app .member-tool>* ,#app #zero-section>*{position:relative;z-index:1}
+#app .glass-panel .section-title{padding-bottom:12px!important;margin-bottom:12px!important;border-bottom:1px solid rgba(255,190,220,.15)!important}
+#app .glass-panel .section-title h2,#app .glass-panel .section-title h3{color:#fff2f8!important}
+#app .glass-panel .muted,#app .member-tool .muted,#app #zero-section .muted{color:#d8bdcc!important}
+#app .glass-panel input:not([type=checkbox]),#app .glass-panel select,#app .glass-panel textarea,#app .member-tool input:not([type=checkbox]),#app .member-tool select,#app .member-tool textarea{
+ background:rgba(255,190,220,.055)!important;border:1px solid rgba(255,190,220,.22)!important;border-radius:13px!important;
+}
+#app .glass-panel .toggle,#app .member-tool .toggle{background:rgba(255,190,220,.045)!important;border:1px solid rgba(255,190,220,.13)!important;border-radius:14px!important;padding:9px 11px!important}
+#app .glass-panel button.alt,#app .member-tool button.alt{background:rgba(255,190,220,.10)!important;border:1px solid rgba(255,190,220,.28)!important}
+#app .owner-banner{border:1px solid rgba(255,190,220,.36)!important;border-radius:30px!important}
+#app .live-count-card{border-radius:18px!important}
+@media(max-width:820px){#app .glass-panel,#app .member-tool,#app #zero-section{border-radius:22px!important;padding:15px!important}}
+
+
+/* FINAL FIX: cards are translucent, not black-filled */
+#app .glass-panel,
+#app .member-tool,
+#app #zero-section,
+#app .stat,
+#app .live-count-card,
+#app .card,
+#app .download-card,
+#app .caption-card,
+#app .posting-card{
+  background:rgba(255,205,228,.075)!important;
+  background-color:rgba(255,205,228,.075)!important;
+  border:1px solid rgba(255,196,222,.38)!important;
+  box-shadow:0 14px 34px rgba(20,5,18,.12),inset 0 1px rgba(255,255,255,.16),0 0 22px rgba(255,155,199,.06)!important;
+  backdrop-filter:blur(26px) saturate(145%)!important;
+  -webkit-backdrop-filter:blur(26px) saturate(145%)!important;
+}
+#app .glass-panel:before,
+#app .member-tool:before,
+#app #zero-section:before{
+  background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,190,220,.035) 55%,rgba(255,255,255,.025))!important;
+  opacity:.7!important;
+}
+#app .glass-panel:after,
+#app .member-tool:after,
+#app #zero-section:after{
+  border-color:rgba(255,255,255,.08)!important;
+}
+
+
+/* COMPLETE CARD COVERAGE: nested groups, posting tools and dynamic group cards */
+#app .glass-panel .group,
+#app #groups > .group,
+#app .welcome-editor,
+#app .glass-panel .welcome-editor,
+#app .glass-panel .live-count-card,
+#app .glass-panel .live-count-actions + .group,
+#app .glass-panel .section-group,
+#app .glass-panel .tool-card,
+#app .glass-panel .feature-card{
+  background:rgba(255,190,220,.085)!important;
+  background-color:rgba(255,190,220,.085)!important;
+  border:1px solid rgba(255,196,222,.34)!important;
+  border-radius:22px!important;
+  box-shadow:0 10px 26px rgba(24,7,22,.10),inset 0 1px rgba(255,255,255,.13)!important;
+  backdrop-filter:blur(24px) saturate(145%)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(145%)!important;
+}
+#app .glass-panel .group h3,
+#app #groups > .group .group-title,
+#app .welcome-editor>label{color:#fff3f9!important}
+#app .welcome-editor textarea,
+#app .glass-panel .group input:not([type=checkbox]),
+#app .glass-panel .group select,
+#app .glass-panel .group textarea{
+  background:rgba(255,220,237,.10)!important;
+  border:1px solid rgba(255,205,228,.36)!important;
+  color:#fff7fb!important;
+  border-radius:16px!important;
+}
+#app .glass-panel .group .muted,
+#app .welcome-editor small{color:#f0d5e2!important}
+#app #groups > .group{margin:12px 0!important;padding:16px!important}
+
+
+/* LOGIN SCREEN: translucent pink glass to match dashboard cards */
+#login.login-scene{
+ background:
+ radial-gradient(ellipse at 12% 12%,rgba(255,153,199,.28),transparent 38%),
+ radial-gradient(ellipse at 88% 82%,rgba(215,133,192,.22),transparent 40%),
+ linear-gradient(135deg,rgba(42,18,40,.72),rgba(83,37,72,.58),rgba(42,18,40,.72))!important;
+}
+#login .login-card{
+ background:rgba(255,205,228,.085)!important;
+ background-color:rgba(255,205,228,.085)!important;
+ border:1px solid rgba(255,205,228,.42)!important;
+ border-radius:30px!important;
+ box-shadow:0 18px 46px rgba(20,5,18,.16),inset 0 1px rgba(255,255,255,.20),0 0 28px rgba(255,165,205,.10)!important;
+ backdrop-filter:blur(28px) saturate(150%)!important;
+ -webkit-backdrop-filter:blur(28px) saturate(150%)!important;
+}
+#login .login-form-wrap{
+ background:rgba(255,220,237,.075)!important;
+ border:1px solid rgba(255,205,228,.26)!important;
+ border-radius:22px!important;
+ backdrop-filter:blur(20px)!important;-webkit-backdrop-filter:blur(20px)!important;
+}
+#login .login-time{
+ background:rgba(255,220,237,.09)!important;
+ border:1px solid rgba(255,205,228,.25)!important;
+}
+#login .login-input input{
+ background:rgba(255,230,241,.10)!important;
+ border:1px solid rgba(255,205,228,.38)!important;
+ color:#fff7fb!important;border-radius:15px!important;
+}
+#login .login-input input::placeholder{color:#f0d4e2!important}
+#login .login-heading{color:#fff4fa!important;text-shadow:0 0 18px rgba(255,175,210,.25)!important}
+#login .login-subtitle,#login .login-private,#login .login-brand{color:#f1d8e5!important}
+#login .login-logo{border-color:rgba(255,220,237,.62)!important;box-shadow:0 0 24px rgba(255,145,195,.22)!important}
+#login form button{
+ background:linear-gradient(135deg,#ffd5e7,#f1a9cc)!important;
+ color:#35172d!important;border:1px solid rgba(255,240,247,.68)!important;
+ border-radius:16px!important;
+}
+
+
+/* Minimal compact password-only login */
+#login.login-scene{min-height:100svh!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:20px!important;background:radial-gradient(ellipse at 20% 15%,rgba(255,160,205,.22),transparent 42%),linear-gradient(135deg,rgba(52,24,48,.35),rgba(94,43,80,.24))!important}
+#login .login-card{width:min(100%,350px)!important;padding:22px!important;margin:auto!important;background:rgba(255,205,228,.10)!important;border:1px solid rgba(255,210,232,.42)!important;border-radius:22px!important;box-shadow:0 12px 32px rgba(20,5,18,.12),inset 0 1px rgba(255,255,255,.16)!important;backdrop-filter:blur(24px) saturate(145%)!important;-webkit-backdrop-filter:blur(24px) saturate(145%)!important}
+#login .simple-login{display:flex!important;flex-direction:column!important;gap:13px!important;margin:0!important}
+#login .simple-login input#pw{display:block!important;width:100%!important;min-height:52px!important;padding:0 16px!important;border-radius:13px!important;border:1px solid rgba(255,220,237,.48)!important;background:rgba(255,235,245,.13)!important;color:#fff!important;font-size:16px!important;outline:none!important;box-sizing:border-box!important}
+#login .simple-login input#pw::placeholder{color:rgba(255,245,250,.78)!important}
+#login .simple-login button{width:100%!important;min-height:50px!important;border-radius:13px!important;border:1px solid rgba(255,255,255,.55)!important;background:linear-gradient(135deg,#ffd7e9,#f2acd0)!important;color:#35172d!important;font-weight:800!important;font-size:16px!important}
+#login .simple-login .err{margin:0!important;text-align:center!important}
+
+
+/* Global rose-glass pass: cover header controls, owner panel and mobile navigation too */
+:root{--panel:rgba(255,202,226,.105)!important;--panel2:rgba(255,215,235,.075)!important;--line:rgba(255,218,237,.34)!important}
+#app .glass,#app .glass-panel,#app .glass-panel.glass,#app .stat,#app #zero-section,
+#app .sidebar,#app .sidebar-foot,#app .profile-card,#app .welcome-hero,
+#app .content-grid>div>section,#app .content-grid section{
+ background:linear-gradient(135deg,rgba(255,211,232,.13),rgba(255,191,222,.065))!important;
+ border:1px solid rgba(255,220,238,.38)!important;
+ box-shadow:0 12px 28px rgba(25,5,22,.12),inset 0 1px rgba(255,255,255,.22)!important;
+ backdrop-filter:blur(24px) saturate(150%)!important;
+ -webkit-backdrop-filter:blur(24px) saturate(150%)!important;
+}
+#app .top-actions .time-widget,#app .top-actions button,
+#app .time-widget,#app .time-logout,#app #refresh,#app #updateRestart,
+#app #status{
+ background:rgba(255,211,232,.13)!important;
+ color:#fff3fa!important;
+ border:1px solid rgba(255,222,239,.48)!important;
+ box-shadow:0 7px 20px rgba(25,5,22,.10),inset 0 1px rgba(255,255,255,.2)!important;
+ backdrop-filter:blur(22px) saturate(150%)!important;
+ -webkit-backdrop-filter:blur(22px) saturate(150%)!important;
+}
+#app .time-widget strong{color:#ffe3f0!important}
+#app .time-widget small{color:#f2d5e4!important}
+#app .time-live-dot{background:#8dffcf!important;box-shadow:0 0 10px #8dffcf!important}
+#app .owner-banner{
+ background:linear-gradient(125deg,rgba(255,210,233,.15),rgba(255,190,222,.075))!important;
+ border:1px solid rgba(255,220,238,.48)!important;
+ box-shadow:0 12px 28px rgba(25,5,22,.12),inset 0 1px rgba(255,255,255,.22)!important;
+ backdrop-filter:blur(26px) saturate(155%)!important;-webkit-backdrop-filter:blur(26px) saturate(155%)!important;
+}
+#app .owner-banner:before,#app .owner-banner:after{border-color:rgba(255,230,243,.18)!important;box-shadow:0 0 0 12px rgba(255,220,238,.035),0 0 0 26px rgba(255,220,238,.025)!important}
+#app .owner-emblem{
+ background:radial-gradient(circle,rgba(255,235,245,.22),rgba(255,205,230,.08) 72%)!important;
+ border:2px solid rgba(211,255,116,.9)!important;
+ color:#f4ffd5!important;box-shadow:0 0 0 6px rgba(211,255,116,.12),0 0 24px rgba(211,255,116,.28),inset 0 1px rgba(255,255,255,.22)!important;
+ backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important;
+}
+#app .owner-stat{background:rgba(255,211,232,.12)!important;border:1px solid rgba(255,220,238,.4)!important;box-shadow:inset 0 1px rgba(255,255,255,.18)!important;backdrop-filter:blur(20px)!important;-webkit-backdrop-filter:blur(20px)!important}
+#app .owner-stat span{color:#f3dce8!important}
+#app .owner-stat strong{color:#e5ffab!important}
+#app .owner-kicker{color:#ffe0ee!important}
+#app .owner-details h2 strong{color:#f6d4a0!important}
+#app .owner-phone,#app .owner-role{backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important}
+#app .nav a,#app .nav a.active,#app .nav a:hover{
+ background:rgba(255,211,232,.10)!important;
+ border:1px solid rgba(255,220,238,.3)!important;
+ box-shadow:inset 0 1px rgba(255,255,255,.16)!important;
+ backdrop-filter:blur(22px)!important;-webkit-backdrop-filter:blur(22px)!important;
+}
+#app .nav a.active{background:rgba(190,255,105,.13)!important;border-color:rgba(205,255,120,.58)!important;color:#efffd5!important}
+#app button.alt,#app button:not(.time-logout),#app .toggle,#app .group-chip,#app .pill{
+ backdrop-filter:blur(18px) saturate(145%);-webkit-backdrop-filter:blur(18px) saturate(145%);
+}
+@media(max-width:720px){
+ #app .sidebar{
+  position:fixed!important;z-index:999!important;left:12px!important;right:12px!important;bottom:12px!important;top:auto!important;
+  width:auto!important;min-height:0!important;padding:9px!important;margin:0!important;
+  border-radius:25px!important;background:rgba(35,19,39,.34)!important;
+  border:1px solid rgba(255,220,238,.55)!important;
+  box-shadow:0 12px 32px rgba(12,3,12,.22),inset 0 1px rgba(255,255,255,.25)!important;
+  backdrop-filter:blur(30px) saturate(165%)!important;-webkit-backdrop-filter:blur(30px) saturate(165%)!important;
+ }
+ #app .nav{display:flex!important;justify-content:space-around!important;gap:5px!important;overflow:visible!important;padding:0!important}
+ #app .nav a{flex:1 1 0!important;justify-content:center!important;flex-direction:column!important;gap:3px!important;
+  min-width:0!important;padding:9px 3px!important;border-radius:17px!important;font-size:10px!important}
+ #app .main{padding-bottom:94px!important}
+}
+
+
+/* Final mobile layout + full pink glass coverage */
+#app .live-count-card{
+ background:linear-gradient(135deg,rgba(255,218,237,.16),rgba(255,190,222,.075))!important;
+ border:1px solid rgba(255,222,239,.48)!important;
+ box-shadow:0 8px 22px rgba(25,5,22,.10),inset 0 1px rgba(255,255,255,.22)!important;
+ backdrop-filter:blur(24px) saturate(155%)!important;-webkit-backdrop-filter:blur(24px) saturate(155%)!important;
+}
+#app .live-count-card strong{color:#eaffad!important;text-shadow:0 0 12px rgba(210,255,130,.38)!important}
+#app .live-count-actions button.neon-action,
+#app button.neon-action:not(.alt){
+ background:linear-gradient(135deg,rgba(255,225,240,.22),rgba(255,190,220,.12))!important;
+ color:#fff4fa!important;border:1px solid rgba(255,225,240,.52)!important;
+ box-shadow:0 8px 20px rgba(25,5,22,.10),inset 0 1px rgba(255,255,255,.24)!important;
+ backdrop-filter:blur(22px) saturate(150%)!important;-webkit-backdrop-filter:blur(22px) saturate(150%)!important;
+}
+#app .live-count-actions button.neon-action.alt{
+ background:rgba(255,215,235,.12)!important;color:#fff4fa!important;border-color:rgba(255,225,240,.45)!important
+}
+#app .profile-card{
+ background:linear-gradient(135deg,rgba(255,218,237,.17),rgba(255,190,222,.08))!important;
+ border:1px solid rgba(255,222,239,.48)!important;
+ box-shadow:0 8px 22px rgba(25,5,22,.10),inset 0 1px rgba(255,255,255,.22)!important;
+ backdrop-filter:blur(24px) saturate(155%)!important;-webkit-backdrop-filter:blur(24px) saturate(155%)!important;
+}
+@media(max-width:720px){
+ #app .sidebar{
+  display:contents!important;position:static!important;inset:auto!important;width:auto!important;min-height:0!important;
+  padding:0!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;
+ }
+ #app .sidebar .profile-card{
+  display:flex!important;position:relative!important;order:-1!important;
+  margin:8px 12px 16px!important;padding:12px!important;border-radius:20px!important;
+ }
+ #app .sidebar .sidebar-foot{display:none!important}
+ #app .sidebar .nav{
+  display:flex!important;position:fixed!important;z-index:1000!important;
+  left:12px!important;right:12px!important;bottom:12px!important;top:auto!important;
+  width:auto!important;margin:0!important;padding:9px!important;gap:5px!important;
+  justify-content:space-around!important;align-items:stretch!important;
+  border-radius:25px!important;
+  background:rgba(255,218,237,.13)!important;
+  border:1px solid rgba(255,225,240,.58)!important;
+  box-shadow:0 12px 32px rgba(12,3,12,.20),inset 0 1px rgba(255,255,255,.26)!important;
+  backdrop-filter:blur(30px) saturate(170%)!important;-webkit-backdrop-filter:blur(30px) saturate(170%)!important;
+ }
+ #app .sidebar .nav a{
+  flex:1 1 0!important;min-width:0!important;display:flex!important;flex-direction:column!important;
+  justify-content:center!important;align-items:center!important;gap:3px!important;
+  padding:9px 2px!important;border-radius:16px!important;font-size:10px!important;
+  color:#fff0f7!important;background:rgba(255,220,238,.09)!important;
+  border:1px solid rgba(255,225,240,.22)!important;box-shadow:none!important;
+  backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important;
+ }
+ #app .sidebar .nav a.active{background:rgba(210,255,140,.14)!important;border-color:rgba(215,255,150,.55)!important;color:#f1ffd9!important}
+ #app .main{padding-bottom:110px!important}
+}
+
 </style>
+
+<style id="pink-glass-final-overrides">
+/* Consistent pink transparent glass: final overrides for every missed control */
+#app .owner-phone,#app .owner-role,#app .owner-stat,
+#app .profile-card,#app .profile-avatar,
+#app .live-count-card,#app .owner-banner{
+ background:rgba(255,218,237,.12)!important;
+ border-color:rgba(255,225,240,.48)!important;
+ box-shadow:0 8px 22px rgba(20,5,18,.10),inset 0 1px rgba(255,255,255,.22)!important;
+ backdrop-filter:blur(24px) saturate(160%)!important;
+ -webkit-backdrop-filter:blur(24px) saturate(160%)!important;
+}
+#app .owner-phone,#app .owner-role,#app .owner-stat{
+ background:rgba(255,218,237,.13)!important;color:#fff4fa!important;
+}
+#app .owner-avatar,#app .owner-emblem{background:rgba(255,218,237,.12)!important}
+#app #photoImportFiles{
+ width:100%!important;min-height:58px!important;padding:10px!important;
+ color:#fff4fa!important;background:rgba(255,220,238,.12)!important;
+ border:1px solid rgba(255,225,240,.58)!important;border-radius:18px!important;
+ box-shadow:inset 0 1px rgba(255,255,255,.20)!important;
+ backdrop-filter:blur(22px)!important;-webkit-backdrop-filter:blur(22px)!important;
+}
+#app #photoImportFiles::file-selector-button{
+ margin-right:12px!important;padding:10px 14px!important;border-radius:11px!important;
+ color:#fff4fa!important;font-weight:750!important;
+ background:rgba(255,225,240,.20)!important;
+ border:1px solid rgba(255,235,245,.52)!important;
+}
+#app #loadZero,#app #warnZero,#app #removeZero{
+ color:#fff4fa!important;background:rgba(255,218,237,.16)!important;
+ border:1px solid rgba(255,225,240,.58)!important;border-radius:16px!important;
+ box-shadow:0 7px 18px rgba(20,5,18,.10),inset 0 1px rgba(255,255,255,.22)!important;
+ backdrop-filter:blur(24px)!important;-webkit-backdrop-filter:blur(24px)!important;
+}
+#app button.neon-action,#app .live-count-actions button.neon-action,
+#app .top-actions button,#app .row button{
+ color:#fff4fa!important;background:rgba(255,218,237,.15)!important;
+ border:1px solid rgba(255,225,240,.58)!important;border-radius:16px!important;
+ box-shadow:0 7px 18px rgba(20,5,18,.10),inset 0 1px rgba(255,255,255,.22)!important;
+ backdrop-filter:blur(24px)!important;-webkit-backdrop-filter:blur(24px)!important;
+}
+#app .live-count-card{background:rgba(255,218,237,.12)!important}
+#mobile-app-dock{display:none}
+@media(max-width:720px){
+ #app .sidebar{
+  display:block!important;position:relative!important;top:auto!important;
+  margin:0 -12px 14px!important;padding:12px 14px 9px!important;
+  background:rgba(255,218,237,.10)!important;
+  border:1px solid rgba(255,225,240,.42)!important;border-radius:0 0 22px 22px!important;
+  box-shadow:0 8px 24px rgba(20,5,18,.10)!important;
+  backdrop-filter:blur(26px) saturate(160%)!important;-webkit-backdrop-filter:blur(26px) saturate(160%)!important;
+ }
+ #app .profile-card{display:flex!important;position:relative!important;margin:0!important;padding:5px 3px 12px!important;background:transparent!important;border:0!important;box-shadow:none!important}
+ #app .profile-avatar{background:rgba(255,218,237,.18)!important;border:1px solid rgba(255,225,240,.52)!important}
+ #mobile-app-dock{
+  display:grid!important;position:fixed!important;z-index:100000!important;
+  left:10px!important;right:10px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important;
+  padding:9px 7px!important;border-radius:25px!important;
+  background:rgba(255,218,237,.14)!important;
+  border:1px solid rgba(255,225,240,.62)!important;
+  box-shadow:0 12px 30px rgba(12,3,12,.18),inset 0 1px rgba(255,255,255,.25)!important;
+  backdrop-filter:blur(30px) saturate(175%)!important;-webkit-backdrop-filter:blur(30px) saturate(175%)!important;
+ }
+ #mobile-app-dock a{
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:3px!important;min-width:0!important;padding:8px 2px!important;border-radius:15px!important;
+  color:#fff0f7!important;background:rgba(255,225,240,.10)!important;
+  border:1px solid rgba(255,225,240,.24)!important;text-decoration:none!important;
+  backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important;
+ }
+ #mobile-app-dock a.dock-active{background:rgba(210,255,140,.15)!important;border-color:rgba(215,255,150,.55)!important;color:#f1ffd9!important}
+ #mobile-app-dock a span{font-size:20px!important;line-height:1.1!important}
+ #mobile-app-dock a small{font-size:10px!important;font-weight:700!important}
+ #app .main{padding-bottom:112px!important}
+}
+</style>
+
+
+<style id="mobile-nav-single-instance-fix">
+/* Keep the greeting/profile card at the top; use only the dedicated bottom dock for navigation. */
+@media(max-width:720px){
+  #app .sidebar .nav{display:none!important;position:static!important;inset:auto!important}
+  #app .sidebar{display:block!important}
+  #app .sidebar .profile-card{display:flex!important;margin:0!important}
+  #mobile-app-dock{display:grid!important}
+}
+</style>
+
+
+<style id="mobile-scroll-performance">
+/* Lightweight mobile rendering: preserve the glass look without expensive live blur/filters. */
+@media(max-width:720px){
+ html{scroll-behavior:auto!important;-webkit-overflow-scrolling:touch!important}
+ body,#app{overscroll-behavior-y:contain!important;touch-action:pan-y}
+ body:before,body:after{display:none!important;animation:none!important;filter:none!important}
+ #app *,#mobile-app-dock{
+  scroll-behavior:auto!important;
+ }
+ #app .glass,#app .card,#app section.glass,#app .glass-panel,
+ #app .member-tool,#app #zero-section,#app .owner-banner,
+ #app .sidebar,#mobile-app-dock{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+ }
+ #app .owner-banner,#app .owner-banner:before,#app .owner-banner:after,
+ #app .owner-emblem,#app .owner-emblem small,#app .owner-stat,
+ #app .glass,#app .card,#app section.glass{
+  animation:none!important;
+  filter:none!important;
+ }
+ #app .glass,#app .card,#app section.glass,#app .glass-panel,
+ #app .member-tool,#app #zero-section{
+  box-shadow:0 6px 18px rgba(8,3,12,.20),inset 0 1px rgba(255,255,255,.10)!important;
+ }
+ #mobile-app-dock{box-shadow:0 6px 18px rgba(8,3,12,.22),inset 0 1px rgba(255,255,255,.12)!important}
+ #app button,#app .alt{transition:background-color .12s ease,border-color .12s ease!important}
+}
+</style>
+
+
+<style id="profile-card-quick-actions-final">
+/* Place refresh/update beside the greeting inside the existing top profile card. */
+#app .sidebar .profile-card{display:flex!important;align-items:center!important;gap:12px!important;width:100%!important;min-width:0!important}
+#app .sidebar .profile-identity{flex:1 1 auto!important;min-width:0!important}
+#app .sidebar .profile-quick-actions{display:flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:flex-end!important;gap:9px!important;margin-left:auto!important}
+#app .sidebar .profile-quick-actions .quick-action{display:grid!important;place-items:center!important;width:52px!important;height:52px!important;min-width:52px!important;margin:0!important;padding:0!important;border-radius:16px!important;font-size:23px!important;font-weight:800!important;color:#fff4fa!important;background:rgba(255,218,237,.17)!important;border:1px solid rgba(255,225,240,.58)!important;box-shadow:0 7px 18px rgba(20,5,18,.10),inset 0 1px rgba(255,255,255,.22)!important}
+@media(max-width:720px){#app .sidebar .profile-card{margin:0 0 12px!important;padding:10px 12px!important;min-height:76px!important;border-radius:20px!important}#app .sidebar .profile-quick-actions .quick-action{width:54px!important;height:54px!important;min-width:54px!important;font-size:24px!important}}
+@media(max-width:380px){#app .sidebar .profile-card{gap:8px!important;padding:9px!important}#app .sidebar .profile-avatar{flex:0 0 42px!important;width:42px!important;height:42px!important}#app .sidebar .profile-quick-actions{gap:6px!important}#app .sidebar .profile-quick-actions .quick-action{width:46px!important;height:46px!important;min-width:46px!important}}
+</style>
+
+<style id="unified-welcome-card-final">
+#app .sidebar{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;gap:0!important}
+#app .sidebar .unified-welcome-card{display:block!important;width:100%!important;margin:0 0 18px!important;padding:18px!important;border-radius:26px!important;background:linear-gradient(135deg,rgba(255,218,237,.17),rgba(255,190,222,.085))!important;border:1px solid rgba(255,225,240,.52)!important;box-shadow:0 12px 28px rgba(20,5,18,.13),inset 0 1px rgba(255,255,255,.24)!important;backdrop-filter:blur(24px) saturate(155%)!important;-webkit-backdrop-filter:blur(24px) saturate(155%)!important}
+#app .unified-welcome-top{display:flex;align-items:center;gap:13px;min-width:0;padding-bottom:15px;border-bottom:1px solid rgba(255,225,240,.22)}
+#app .unified-pk-logo{flex:0 0 62px;width:62px;height:62px;border-radius:19px!important;font:800 25px Georgia,serif!important;color:#f5ffd9!important;background:rgba(255,218,237,.13)!important;border:1px solid rgba(220,255,145,.7)!important;box-shadow:0 0 18px rgba(210,255,130,.2)!important}
+#app .unified-welcome-top .profile-identity{flex:1 1 auto;min-width:0}
+#app .unified-welcome-top .profile-greeting{font-size:17px!important;color:#fff5fa!important}
+#app .unified-welcome-top .profile-caption{font-size:10px!important;letter-spacing:2px!important;color:#f0d5e3!important}
+#app .unified-owner-name{margin-top:8px;font-size:14px;font-weight:850;color:#fff4fa}
+#app .unified-owner-name strong{color:#f6d4a0}
+#app .unified-owner-phone{margin-top:5px;font-size:12px;font-weight:800;color:#fff4fa}
+#app .unified-welcome-top .profile-quick-actions{gap:8px!important}
+#app .unified-welcome-top .profile-quick-actions .quick-action{width:48px!important;height:48px!important;min-width:48px!important;font-size:23px!important}
+#app .unified-welcome-bottom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;padding-top:14px;align-items:center}
+#app .unified-eyebrow{font-size:9px;font-weight:850;letter-spacing:1.7px;color:#ffe0ee}
+#app .unified-goodday{margin-top:6px;font-size:clamp(16px,2vw,22px);font-weight:850;line-height:1.2;color:#fff6fb}
+#app .unified-subtitle{margin:6px 0 8px;font-size:11px;line-height:1.45;color:#f0d5e3}
+#app .unified-greeting-block #status{margin:0;background:rgba(255,218,237,.13)!important;border:1px solid rgba(255,225,240,.38)!important;color:#fff5fa!important}
+#app .unified-live-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;min-width:0}
+#app .unified-live-item{display:flex;align-items:center;gap:8px;min-width:0;padding:9px 10px;border-radius:14px;background:rgba(255,218,237,.12);border:1px solid rgba(255,225,240,.34);color:#fff4fa}
+#app .unified-live-item:first-child{grid-column:1/-1}
+#app .unified-live-item strong{display:block;font-size:14px;color:#efffae;font-variant-numeric:tabular-nums}
+#app .unified-live-item small,#app .unified-live-item>span:not(.time-live-dot){display:block;font-size:9px;color:#f0d5e3}
+#app .unified-live-item .time-logout{margin-left:auto;padding:7px 9px;font-size:10px;background:rgba(255,225,240,.16)!important;border:1px solid rgba(255,225,240,.35)!important}
+#app .unified-live-item.owner-stat{display:block!important}
+@media(max-width:720px){#app .sidebar{display:block!important;margin:0 0 12px!important;padding:0!important}#app .sidebar .unified-welcome-card{padding:14px!important;margin:0 0 14px!important}#app .unified-welcome-bottom{grid-template-columns:1fr;gap:10px}#app .unified-goodday{font-size:19px}#app .unified-live-grid{grid-template-columns:1fr 1fr}#app .unified-live-item:first-child{grid-column:1/-1}#app .unified-pk-logo{flex-basis:56px!important;width:56px!important;height:56px!important;font-size:22px!important}#app .unified-welcome-top .profile-quick-actions .quick-action{width:46px!important;height:46px!important;min-width:46px!important}}
+@media(max-width:380px){#app .unified-welcome-top{gap:8px}#app .unified-welcome-top .profile-quick-actions{gap:5px!important}#app .unified-welcome-top .profile-quick-actions .quick-action{width:40px!important;height:40px!important;min-width:40px!important;font-size:20px!important}}
+</style>
+
+<style id="compact-unified-welcome-card">
+/* Compact the combined owner + control-center card on phones. */
+#app .sidebar .unified-welcome-card{
+  padding:12px!important;
+  margin:0 0 14px!important;
+  border-radius:22px!important;
+}
+#app .unified-welcome-top{
+  gap:10px!important;
+  padding-bottom:10px!important;
+}
+#app .unified-pk-logo{
+  flex:0 0 50px!important;
+  width:50px!important;
+  height:50px!important;
+  font-size:21px!important;
+  border-radius:15px!important;
+}
+#app .unified-welcome-top .profile-greeting{font-size:15px!important;line-height:1.15!important}
+#app .unified-welcome-top .profile-caption{font-size:9px!important;letter-spacing:1.5px!important;margin-top:3px!important}
+#app .unified-owner-name{margin-top:5px!important;font-size:12px!important;line-height:1.2!important}
+#app .unified-owner-phone{margin-top:3px!important;font-size:11px!important;line-height:1.2!important}
+#app .unified-welcome-top .profile-quick-actions{gap:6px!important}
+#app .unified-welcome-top .profile-quick-actions .quick-action{
+  width:43px!important;height:43px!important;min-width:43px!important;
+  border-radius:13px!important;font-size:20px!important;
+}
+#app .unified-welcome-bottom{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  gap:10px!important;padding-top:10px!important;align-items:center!important;
+}
+#app .unified-eyebrow{font-size:8px!important;letter-spacing:1.2px!important}
+#app .unified-goodday{font-size:16px!important;line-height:1.18!important;margin-top:5px!important}
+#app .unified-subtitle{font-size:10px!important;line-height:1.35!important;margin:5px 0 7px!important}
+#app .unified-greeting-block #status{font-size:9px!important;padding:5px 8px!important;max-width:100%!important}
+#app .unified-live-grid{grid-template-columns:1fr 1fr!important;gap:6px!important}
+#app .unified-live-item{padding:7px 8px!important;gap:6px!important;border-radius:11px!important}
+#app .unified-live-item:first-child{grid-column:1/-1!important;min-height:58px!important}
+#app .unified-live-item strong{font-size:12px!important}
+#app .unified-live-item small,#app .unified-live-item>span:not(.time-live-dot){font-size:8px!important}
+#app .unified-live-item .time-logout{padding:6px 7px!important;font-size:9px!important}
+#app .unified-live-item.owner-stat{min-height:48px!important}
+@media(max-width:720px){
+  #app .sidebar .unified-welcome-card{padding:12px!important;margin-bottom:12px!important}
+  #app .unified-welcome-bottom{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:9px!important}
+  #app .unified-live-grid{grid-template-columns:1fr 1fr!important}
+  #app .unified-live-item:first-child{grid-column:1/-1!important}
+  #app .unified-pk-logo{flex-basis:48px!important;width:48px!important;height:48px!important;font-size:20px!important}
+  #app .unified-welcome-top .profile-quick-actions .quick-action{width:42px!important;height:42px!important;min-width:42px!important}
+}
+@media(max-width:380px){
+  #app .unified-welcome-top{gap:7px!important}
+  #app .unified-pk-logo{flex-basis:42px!important;width:42px!important;height:42px!important;font-size:18px!important}
+  #app .unified-welcome-top .profile-quick-actions{gap:4px!important}
+  #app .unified-welcome-top .profile-quick-actions .quick-action{width:36px!important;height:36px!important;min-width:36px!important;font-size:18px!important}
+  #app .unified-goodday{font-size:14px!important}
+  #app .unified-subtitle{font-size:9px!important}
+  #app .unified-live-item .time-logout{padding:5px 6px!important;font-size:8px!important}
+}
+</style>
+
+<style id="balanced-welcome-card-layout">
+/* Replace cramped side-by-side content with a clean, readable stack. */
+#app .sidebar .unified-welcome-card{
+  padding:13px!important;
+  border-radius:22px!important;
+  margin:0 0 14px!important;
+}
+#app .unified-welcome-top{
+  display:flex!important;
+  align-items:center!important;
+  gap:11px!important;
+  padding-bottom:11px!important;
+}
+#app .unified-pk-logo{
+  flex:0 0 48px!important;width:48px!important;height:48px!important;
+  border-radius:15px!important;font-size:21px!important;
+}
+#app .unified-welcome-top .profile-identity{flex:1 1 auto!important;min-width:0!important}
+#app .unified-welcome-top .profile-greeting{font-size:15px!important;line-height:1.2!important}
+#app .unified-welcome-top .profile-caption{font-size:9px!important;letter-spacing:1.5px!important;margin-top:3px!important}
+#app .unified-owner-name{font-size:12px!important;line-height:1.25!important;margin-top:5px!important}
+#app .unified-owner-phone{font-size:11px!important;line-height:1.2!important;margin-top:3px!important}
+#app .unified-welcome-top .profile-quick-actions{gap:6px!important;flex:0 0 auto!important}
+#app .unified-welcome-top .profile-quick-actions .quick-action{
+ width:40px!important;height:40px!important;min-width:40px!important;
+ border-radius:12px!important;font-size:19px!important;
+}
+#app .unified-welcome-bottom{
+ display:flex!important;flex-direction:column!important;gap:9px!important;
+ padding-top:10px!important;align-items:stretch!important;
+}
+#app .unified-greeting-block{
+ display:flex!important;flex-wrap:wrap!important;align-items:center!important;
+ column-gap:8px!important;row-gap:4px!important;min-width:0!important;
+}
+#app .unified-eyebrow{width:100%!important;font-size:8px!important;letter-spacing:1.5px!important}
+#app .unified-goodday{
+ margin:0!important;font-size:15px!important;line-height:1.25!important;
+ font-weight:800!important;white-space:normal!important;
+}
+#app .unified-subtitle{display:none!important}
+#app .unified-greeting-block #status{
+ display:inline-flex!important;align-items:center!important;
+ margin:0!important;padding:5px 9px!important;font-size:10px!important;
+ line-height:1.2!important;border-radius:20px!important;max-width:100%!important;
+}
+#app .unified-live-grid{
+ display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+ gap:7px!important;width:100%!important;min-width:0!important;
+}
+#app .unified-live-item{
+ display:flex!important;align-items:center!important;gap:8px!important;
+ min-width:0!important;min-height:48px!important;padding:8px 10px!important;
+ border-radius:13px!important;
+}
+#app .unified-live-item:first-child{
+ grid-column:1/-1!important;min-height:54px!important;
+}
+#app .unified-live-item:first-child>div{min-width:0!important}
+#app .unified-live-item strong{font-size:13px!important;line-height:1.2!important}
+#app .unified-live-item small{font-size:9px!important;line-height:1.25!important}
+#app .unified-live-item .time-logout{
+ margin-left:auto!important;flex:0 0 auto!important;
+ padding:7px 10px!important;font-size:10px!important;white-space:nowrap!important;
+}
+#app .unified-live-item.owner-stat{
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+ justify-content:center!important;min-height:48px!important;gap:3px!important;
+}
+#app .unified-live-item.owner-stat>span{font-size:9px!important;line-height:1.2!important}
+#app .unified-live-item.owner-stat strong{font-size:14px!important}
+@media(max-width:380px){
+ #app .sidebar .unified-welcome-card{padding:11px!important}
+ #app .unified-welcome-top{gap:8px!important}
+ #app .unified-pk-logo{flex-basis:42px!important;width:42px!important;height:42px!important;font-size:19px!important}
+ #app .unified-welcome-top .profile-quick-actions{gap:5px!important}
+ #app .unified-welcome-top .profile-quick-actions .quick-action{width:36px!important;height:36px!important;min-width:36px!important;font-size:17px!important}
+ #app .unified-owner-name{font-size:11px!important}
+ #app .unified-owner-phone{font-size:10px!important}
+ #app .unified-goodday{font-size:14px!important}
+ #app .unified-live-item .time-logout{padding:6px 8px!important;font-size:9px!important}
+}
+</style>
+
+<style id="owner-whatsapp-choice-style">
+#app .unified-owner-phone{display:inline-flex;align-items:center;width:max-content;max-width:100%;margin-top:6px;color:#fff4fa;text-decoration:none;font-size:12px;font-weight:800;cursor:pointer;border-bottom:1px dashed rgba(255,255,255,.55);padding-bottom:2px}
+#ownerWhatsAppChoice{width:min(320px,calc(100vw - 40px));border:1px solid rgba(255,255,255,.42);border-radius:18px;padding:18px;background:rgba(75,35,68,.96);color:#fff4fa;box-shadow:0 18px 50px rgba(0,0,0,.35);backdrop-filter:blur(18px)}
+#ownerWhatsAppChoice::backdrop{background:rgba(15,8,18,.55);backdrop-filter:blur(3px)}
+#ownerWhatsAppChoice h3{margin:0 0 6px;font-size:17px}
+#ownerWhatsAppChoice p{margin:0 0 14px;font-size:12px;opacity:.8}
+#ownerWhatsAppChoice .wa-choice-actions{display:grid;grid-template-columns:1fr;gap:9px}
+#ownerWhatsAppChoice button{border:1px solid rgba(255,255,255,.35);border-radius:12px;padding:12px;background:rgba(255,255,255,.13);color:#fff;font-weight:750;font-size:14px}
+#ownerWhatsAppChoice button:last-child{background:rgba(255,255,255,.08)}
+</style>
+<dialog id="ownerWhatsAppChoice" aria-labelledby="ownerWhatsAppTitle">
+ <h3 id="ownerWhatsAppTitle">Open WhatsApp</h3>
+ <p>Choose which app you want to use.</p>
+ <div class="wa-choice-actions">
+  <button type="button" data-wa-package="com.whatsapp">WhatsApp</button>
+  <button type="button" data-wa-package="com.whatsapp.w4b">WhatsApp Business</button>
+  <button type="button" id="closeOwnerWhatsAppChoice">Cancel</button>
+ </div>
+</dialog>
+<script>
+(function(){
+ const link=document.getElementById('ownerWhatsAppLink');
+ const dialog=document.getElementById('ownerWhatsAppChoice');
+ if(!link||!dialog)return;
+ link.addEventListener('click',function(event){event.preventDefault();if(typeof dialog.showModal==='function')dialog.showModal();else window.location.href='https://wa.me/380684046640';});
+ dialog.querySelectorAll('[data-wa-package]').forEach(function(button){
+  button.addEventListener('click',function(){
+   const pkg=button.getAttribute('data-wa-package');
+   const fallback=encodeURIComponent('https://wa.me/380684046640');
+   window.location.href='intent://send?phone=380684046640#Intent;scheme=whatsapp;package='+pkg+';S.browser_fallback_url='+fallback+';end';
+   dialog.close();
+  });
+ });
+ document.getElementById('closeOwnerWhatsAppChoice').addEventListener('click',function(){dialog.close();});
+ dialog.addEventListener('click',function(event){if(event.target===dialog)dialog.close();});
+})();
+</script>
+
+<style id="compact-inline-status-row">
+/* Keep clock and the three compact controls together in one horizontal row. */
+#app .unified-live-grid{
+ display:grid!important;
+ grid-template-columns:minmax(0,1.35fr) repeat(3,minmax(0,.82fr))!important;
+ grid-auto-flow:row!important;gap:7px!important;
+ width:100%!important;align-items:stretch!important;
+}
+#app .unified-live-grid>.unified-live-item{
+ grid-column:auto!important;grid-row:auto!important;box-sizing:border-box!important;
+ min-width:0!important;width:auto!important;height:68px!important;min-height:68px!important;
+ padding:7px 6px!important;border-radius:14px!important;overflow:hidden!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+}
+#app .unified-live-grid>.clock-stat{
+ display:grid!important;grid-template-columns:7px minmax(0,1fr)!important;
+ gap:6px!important;justify-content:initial!important;
+}
+#app .unified-live-grid>.clock-stat>div{min-width:0!important;width:auto!important;overflow:hidden!important}
+#app .unified-live-grid>.clock-stat strong{
+ display:block!important;font-size:12px!important;line-height:1.2!important;
+ white-space:nowrap!important;letter-spacing:-.2px!important;
+}
+#app .unified-live-grid>.clock-stat small{
+ display:block!important;font-size:8px!important;line-height:1.2!important;
+ margin-top:5px!important;white-space:normal!important;overflow-wrap:anywhere!important;
+}
+#app .unified-live-grid .time-live-dot{width:7px!important;height:7px!important;min-width:7px!important}
+#app .unified-live-grid>.logout-stat{padding:5px!important}
+#app .unified-live-grid>.logout-stat .time-logout{
+ box-sizing:border-box!important;width:100%!important;max-width:100%!important;
+ min-width:0!important;height:38px!important;margin:0!important;padding:4px 2px!important;
+ font-size:8px!important;line-height:1!important;white-space:nowrap!important;
+ border-radius:9px!important;overflow:hidden!important;
+}
+#app .unified-live-grid>.owner-stat{
+ flex-direction:column!important;align-items:flex-start!important;
+ justify-content:center!important;gap:6px!important;padding:7px 6px!important;
+}
+#app .unified-live-grid>.owner-stat>span{
+ display:block!important;font-size:7px!important;line-height:1.15!important;
+ white-space:normal!important;overflow-wrap:anywhere!important;
+}
+#app .unified-live-grid>.owner-stat>strong{
+ display:block!important;font-size:14px!important;line-height:1.1!important;
+ white-space:nowrap!important;max-width:100%!important;overflow:hidden!important;
+ text-overflow:ellipsis!important;
+}
+@media(max-width:390px){
+ #app .unified-live-grid{grid-template-columns:minmax(0,1.25fr) repeat(3,minmax(0,.8fr))!important;gap:4px!important}
+ #app .unified-live-grid>.unified-live-item{height:64px!important;min-height:64px!important;padding:5px 3px!important}
+ #app .unified-live-grid>.clock-stat{grid-template-columns:5px minmax(0,1fr)!important;gap:4px!important}
+ #app .unified-live-grid>.clock-stat strong{font-size:10px!important}
+ #app .unified-live-grid>.clock-stat small{font-size:7px!important;margin-top:4px!important}
+ #app .unified-live-grid .time-live-dot{width:5px!important;height:5px!important;min-width:5px!important}
+ #app .unified-live-grid>.owner-stat{gap:5px!important;padding:5px 3px!important}
+ #app .unified-live-grid>.owner-stat>span{font-size:6px!important}
+ #app .unified-live-grid>.owner-stat>strong{font-size:12px!important}
+ #app .unified-live-grid>.logout-stat .time-logout{font-size:7px!important}
+}
+</style>
+
+<style id="transparent-live-status-cards">
+/* Transparent clock-side controls: keep content and actions, remove card fills. */
+#app .unified-live-grid>.logout-stat,
+#app .unified-live-grid>.owner-stat{
+  background:transparent!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+#app .unified-live-grid>.logout-stat .time-logout{
+  background:transparent!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+  color:#fff4fa!important;
+}
+</style>
+
+
+<style id="deep-red-dashboard-background-only">
+/* Change only the page background; preserve the original pink glass cards, buttons and controls. */
+body {
+  background: radial-gradient(ellipse at 12% 0%, rgba(180, 20, 52, .28), transparent 38%),
+              linear-gradient(145deg, #17050b 0%, #3b0a18 52%, #210711 100%) !important;
+}
+@media (max-width: 720px) {
+  body { background-attachment: scroll !important; }
+}
+</style>
+
 </body>
 </html>
