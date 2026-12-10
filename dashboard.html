@@ -578,7 +578,7 @@ select option{background:#111b21!important;color:#f3f7ed!important}
    const response=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json','X-Panel-Request':'1'},credentials:'same-origin',body:JSON.stringify({password:pw.value,remember:!!document.getElementById('rememberMe')?.checked})});
    let data={};try{data=await response.json()}catch{}
    if(!response.ok)throw new Error(data.error||('Login request failed ('+response.status+')'));
-   const check=await fetch('/api/state',{credentials:'same-origin'});if(!check.ok)throw new Error('Login cookie save nahi hui. Browser settings me cookies allow karke dobara try karein.');
+   const check=await fetch('/api/state',{credentials:'same-origin',cache:'no-store'});let stateData={};try{stateData=await check.json()}catch{}if(check.status===401)throw new Error('Login session cookie browser tak nahi pahunchi. Page ko normal Chrome tab me kholkar dobara login karein.');if(!check.ok)throw new Error(stateData.error||('Dashboard server error ('+check.status+'). Termux me npm start ka log check karein.'));
    pw.value='';err.textContent='';
    document.getElementById('login').classList.add('hidden');
    document.getElementById('app').classList.remove('hidden');
