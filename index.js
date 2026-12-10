@@ -20,7 +20,6 @@ import { sendSoundSticker } from "./sound-sticker-fix.js";
 
 const execFileAsync = promisify(execFile);
 const mediaChoices = new Map();
-const dashboardAudioTracks = new Map();
 const mediaBusy = new Set();
 const pendingPhotoPosts = new Map();
 const photoPostTimers = new Map();
@@ -344,82 +343,6 @@ let cachedGroupsAt = 0;
 let groupsFetchInFlight = null;
 const GROUPS_CACHE_TTL_MS = 15 * 1000;
 
-
-async function searchDashboardAudio(query) {
-  const clean = String(query || "").trim().slice(0, 120);
-  if (!clean) throw new Error("गाने का नाम लिखें।");
-  const params = new URLSearchParams({
-    action: "query", format: "json", generator: "search",
-    gsrsearch: "filemime:audio/mpeg " + clean,
-    gsrnamespace: "6", gsrlimit: "30", prop: "imageinfo", iiprop: "url|extmetadata"
-  });
-  const response = await fetch("https://commons.wikimedia.org/w/api.php?" + params.toString(), {
-    headers: { "User-Agent": "PRADEEP-KMT-BOT/1.0 (licensed dashboard audio)" },
-    signal: AbortSignal.timeout(20000)
-  });
-  if (!response.ok) throw new Error("ऑडियो खोज सेवा उपलब्ध नहीं है।");
-  const data = await response.json();
-  const pages = Object.values(data.query?.pages || {}).sort((x, y) => (x.index || 0) - (y.index || 0));
-  const results = [];
-  for (const page of pages) {
-    const info = page.imageinfo?.[0], meta = info?.extmetadata || {};
-    if (!info?.url || !/\.mp3(?:$|\?)/i.test(info.url)) continue;
-    const license = decodeWebHtml(meta.LicenseShortName?.value || "");
-    if (!/public domain|cc0|cc by 4\.0|cc by 3\.0|cc by 2\.0/i.test(license) || /nc|nd|non.?commercial|no.?derivatives/i.test(license)) continue;
-    let mediaUrl;
-    try { mediaUrl = new URL(info.url); } catch { continue; }
-    if (mediaUrl.protocol !== "https:" || mediaUrl.hostname !== "upload.wikimedia.org") continue;
-    const id = crypto.randomBytes(12).toString("hex");
-    const title = String(page.title || "").replace(/^File:/i, "").replace(/\.mp3$/i, "").replace(/[_]+/g, " ").trim();
-    const creator = decodeWebHtml(meta.Artist?.value || meta.Credit?.value || "अज्ञात कलाकार").replace(/\s+/g, " ").slice(0, 120);
-    const track = { id, title: title.slice(0, 120) || "Untitled audio", creator, license, licenseUrl: String(meta.LicenseUrl?.value || ""), url: mediaUrl.href };
-    dashboardAudioTracks.set(id, track);
-    results.push({ id, title: track.title, creator: track.creator, license: track.license });
-    if (results.length >= 8) break;
-  }
-  if (!results.length) throw new Error("इस खोज में Public Domain या CC BY/CC0 लाइसेंस वाला MP3 नहीं मिला। दूसरा नाम खोजें।");
-  while (dashboardAudioTracks.size > 100) dashboardAudioTracks.delete(dashboardAudioTracks.keys().next().value);
-  return results;
-}
-
-async function sendDashboardAudio(trackId, groupIds) {
-  if (!activeSocket || connectionStatus !== "connected") throw new Error("बॉट WhatsApp से कनेक्ट नहीं है।");
-  if (typeof trackId !== "string" || !Array.isArray(groupIds) || groupIds.length < 1 || groupIds.length > 20 ||
-      groupIds.some(id => typeof id !== "string" || !id.endsWith("@g.us"))) {
-    throw new Error("एक गाना और 1 से 20 WhatsApp ग्रुप चुनें।");
-  }
-  const track = dashboardAudioTracks.get(trackId);
-  if (!track) throw new Error("गाने की खोज पुरानी हो गई है। दोबारा खोजें।");
-  const available = await getGroups({ forceRefresh: true });
-  const allowed = new Set((available || []).map(g => g.id));
-  if (groupIds.some(id => !allowed.has(id))) throw new Error("चुना गया कोई ग्रुप अब बॉट में उपलब्ध नहीं है।");
-  const parsed = new URL(track.url);
-  if (parsed.protocol !== "https:" || parsed.hostname !== "upload.wikimedia.org") throw new Error("ऑडियो स्रोत मान्य नहीं है।");
-  const response = await fetch(track.url, {
-    headers: { "User-Agent": "PRADEEP-KMT-BOT/1.0 (licensed dashboard audio)" },
-    signal: AbortSignal.timeout(45000)
-  });
-  if (!response.ok) throw new Error("MP3 डाउनलोड नहीं हो पाया।");
-  const audio = Buffer.from(await response.arrayBuffer());
-  if (!audio.length || audio.length > 20 * 1024 * 1024) throw new Error("MP3 खाली है या 20 MB से बड़ी है।");
-  const safeName = track.title.replace(/[^\p{L}\p{N} _-]/gu, "").trim().slice(0, 70) || "Licensed-Audio";
-  const watermark = "> ī.am 🦋⃝⃪꯭⃕⃔ 🇵‌ʀᴀ֟͜ᴅᴇᴇ֟͜ᴘ🩷⎯꯭᪳ᥫ᭡";
-  const caption = "🎵 " + track.title + "\n👤 " + track.creator + "\n📜 लाइसेंस: " + track.license +
-    (track.licenseUrl ? "\n🔗 " + track.licenseUrl : "") + "\n" + watermark;
-  const results = [];
-  for (let index = 0; index < groupIds.length; index++) {
-    const groupId = groupIds[index];
-    try {
-      await activeSocket.sendMessage(groupId, { text: caption });
-      await activeSocket.sendMessage(groupId, { audio, mimetype: "audio/mpeg", fileName: safeName + ".mp3" });
-      results.push({ groupId, ok: true });
-    } catch (error) {
-      results.push({ groupId, ok: false, error: String(error.message || error).slice(0, 160) });
-    }
-    if (index < groupIds.length - 1) await new Promise(resolve => setTimeout(resolve, 1500));
-  }
-  return { total: groupIds.length, sent: results.filter(x => x.ok).length, failed: results.filter(x => !x.ok).length, results };
-}
 
 async function getGroups({ forceRefresh = false } = {}) {
   if (!activeSocket || connectionStatus !== "connected") return cachedGroups || [];
@@ -2064,8 +1987,6 @@ try {
     importDashboardPhoto,
     clearImportedDashboardPhotos,
     getGroups,
-    searchDashboardAudio,
-    sendDashboardAudio,
     updateSetting,
     updateWelcomeMessage,
     getInactiveMembers,
