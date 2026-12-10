@@ -1713,7 +1713,9 @@ async function startBot(phone) {
       }
       return false;
     }
-    const ownerJid = remoteJids.find(id => ownJids.includes(id)) || ownJids[0];
+    // Always use the canonical phone JID as the storage key so dashboard imports
+    // and self-chat commands address the exact same photo queue (never the LID alias).
+    const ownerJid = jidNormalizedUser(sock.user?.id || remoteJids.find(id => ownJids.includes(id)) || ownJids[0]);
     const notifyJid = jid;
     const text=(incomingText||"").trim();
     const imageMessage=getImageMessage(msg.message);
@@ -1723,7 +1725,7 @@ async function startBot(phone) {
     globalSettings.savedPhotoCaptions ||= {shayari:[],jokes:[]};
     globalSettings.usedSavedPhotoCaptions ||= {shayari:[],jokes:[]};
     globalSettings.photoCaptionModeByOwner ||= {};
-    const photoPool=globalSettings.shayariPhotoPools[ownerKey] ||= [];
+    let photoPool=globalSettings.shayariPhotoPools[ownerKey] ||= [];
 
     if (/^WATERMARK\s*$/i.test(text)) {
       await sock.sendMessage(notifyJid, { text: "अपना watermark सेट करने के लिए इस format में भेजें:\nWATERMARK\nआपका watermark" });
@@ -2013,7 +2015,11 @@ async function startBot(phone) {
     // Expose the same owner-only queue sender to the authenticated dashboard.
     dashboardPhotoPostTrigger = async () => {
       if (connectionStatus !== "connected") throw new Error("WhatsApp bot is not connected.");
-      if (!photoPool.length) throw new Error("फोटो की कतार खाली है।");
+      // Re-read the canonical queue at click time; do not trust an old array
+      // reference captured before dashboard photo imports completed.
+      globalSettings.shayariPhotoPools ||= {};
+      photoPool = globalSettings.shayariPhotoPools[ownerKey] ||= [];
+      if (!photoPool.length) throw new Error("फोटो की कतार खाली है। Dashboard से आयात की गई फोटो की सूची और WhatsApp queue में अंतर है; पेज refresh करके फिर जाँचें।");
       if (pendingPhotoPosts.has(ownerKey)) throw new Error("फोटो पोस्ट पहले से चल रही है।");
       // Ignore legacy locally-saved cooldown timestamps from older versions.
       // WhatsApp's actual rate-limit response is still handled safely in postQueuedPhotos().
