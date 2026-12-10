@@ -1211,7 +1211,7 @@ async function startBot(phone) {
     return true;
   }
 
-async function handleMediaRequest(chatId, senderId, incomingText) {
+  async function handleMediaRequest(chatId, senderId, incomingText) {
     const key = chatId + "|" + senderId;
     if (await handleAudioCenter(chatId, senderId, incomingText)) return true;
     const pending = mediaChoices.get(key);
