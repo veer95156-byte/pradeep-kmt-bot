@@ -612,27 +612,25 @@ function recordOwnGroupPost(message, groupId) {
 function getGroupPostStats() {
   const store = getGroupPostTrackingStore();
   let changed = false;
+  const today = getIndiaDateKey();
+  for (const [id, entry] of Object.entries(store)) {
+    if (entry?.departureDate && entry.departureDate < today) { delete store[id]; changed = true; }
+  }
   for (const [id, groupSettings] of Object.entries(settings)) {
-    if (!id.endsWith("@g.us") || !groupSettings || typeof groupSettings !== "object") continue;
-    if (!store[id]) {
-      ensureGroupPostTracking(id, groupSettings.name || id);
-      changed = true;
-    } else if (groupSettings.name && store[id].name !== groupSettings.name) {
-      store[id].name = String(groupSettings.name).slice(0, 200);
-      changed = true;
-    }
+    if (!id.endsWith("@g.us") || !groupSettings || typeof groupSettings !== "object" || store[id]?.departureStatus) continue;
+    if (!store[id]) { ensureGroupPostTracking(id, groupSettings.name || id); changed = true; }
+    else if (groupSettings.name && store[id].name !== groupSettings.name) { store[id].name = String(groupSettings.name).slice(0, 200); changed = true; }
   }
   if (changed) saveSettings();
-  const today = getIndiaDateKey();
-  return Object.entries(store).filter(([id, entry]) => id.endsWith("@g.us") && entry && typeof entry === "object").map(([id, entry]) => ({
-    id, name: settings[id]?.name || entry.name || id,
-    count: Math.max(0, Number(entry.count) || 0),
-    todayCount: Math.max(0, Number(entry.dailyCounts?.[today]) || 0),
-    today,
-    joinedAt: Number(entry.joinedAt) || null,
-    trackingSince: Number(entry.trackingSince) || null,
-    lastPostAt: Number(entry.lastPostAt) || null
+  const groups = Object.entries(store).filter(([id, entry]) => id.endsWith("@g.us") && entry && typeof entry === "object" && !entry.departureStatus).map(([id, entry]) => ({
+    id, name: settings[id]?.name || entry.name || id, count: Math.max(0, Number(entry.count) || 0),
+    todayCount: Math.max(0, Number(entry.dailyCounts?.[today]) || 0), today,
+    joinedAt: Number(entry.joinedAt) || null, trackingSince: Number(entry.trackingSince) || null, lastPostAt: Number(entry.lastPostAt) || null
   })).sort((a,b)=>b.todayCount-a.todayCount||a.name.localeCompare(b.name));
+  const departed = Object.entries(store).filter(([id, entry]) => id.endsWith("@g.us") && entry?.departureStatus && entry.departureDate === today).map(([id, entry]) => ({
+    id, name: entry.name || settings[id]?.name || id, status: entry.departureStatus, date: entry.departureDate
+  }));
+  return { groups, departed };
 }
 async function getGroupAnalytics(groupId) {
   if (!activeSocket || connectionStatus !== "connected") throw new Error("Bot is not connected");
@@ -2158,6 +2156,22 @@ async function startBot(phone) {
   });
 
   sock.ev.on("group-participants.update", async ({ id, participants, action }) => {
+    if (id?.endsWith("@g.us") && (action === "leave" || action === "remove")) {
+      const ownIds = [sock.user?.id, sock.user?.jid].filter(Boolean).map(jidNormalizedUser);
+      const botDeparted = (Array.isArray(participants) ? participants : []).some(entry => {
+        const rawId = typeof entry === "string" ? entry : (entry?.id || entry?.jid || entry?.phoneNumber);
+        return rawId && ownIds.includes(jidNormalizedUser(rawId));
+      });
+      if (botDeparted) {
+        const entry = ensureGroupPostTracking(id, settings[id]?.name || getGroupPostTrackingStore()[id]?.name || id);
+        if (entry) {
+          entry.departureStatus = action === "leave" ? "LEFT" : "REMOVE";
+          entry.departureDate = getIndiaDateKey();
+          entry.departureAt = Date.now();
+          saveSettings(); cachedGroups = null; cachedGroupsAt = 0;
+        }
+      }
+    }
     if (action === "add" && id?.endsWith("@g.us")) {
       const ownIds = [sock.user?.id, sock.user?.jid].filter(Boolean).map(jidNormalizedUser);
       const botWasAdded = (Array.isArray(participants) ? participants : []).some(entry => {
