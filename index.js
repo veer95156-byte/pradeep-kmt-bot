@@ -1166,14 +1166,24 @@ async function startBot(phone) {
       // Keep only the latest dashboard link in the owner's self-chat.
       try {
         const ownerJid = sock.user?.id || sock.user?.lid;
-        let panelUrl = String(process.env.DASHBOARD_PUBLIC_URL || "").trim();
-        try {
-          const tunnelLogPath = path.join(process.cwd(), "cloudflared.log");
-          const tunnelLog = fs.readFileSync(tunnelLogPath, "utf8");
-          const tunnelUrls = tunnelLog.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/gi) || [];
-          if (tunnelUrls.length) panelUrl = tunnelUrls[tunnelUrls.length - 1];
-        } catch (tunnelLogError) {
-          console.warn("[Owner Menu] Could not read cloudflared.log:", tunnelLogError?.message || tunnelLogError);
+        // Prefer the explicitly configured current tunnel URL. Never let an old
+        // cloudflared.log entry overwrite a newer URL configured by the owner.
+        let panelUrl = String(process.env.DASHBOARD_URL || process.env.DASHBOARD_PUBLIC_URL || "").trim();
+        if (!panelUrl) {
+          try {
+            const savedUrlPath = path.join(process.cwd(), "dashboard-url.txt");
+            panelUrl = fs.readFileSync(savedUrlPath, "utf8").trim();
+          } catch {}
+        }
+        if (!panelUrl) {
+          try {
+            const tunnelLogPath = path.join(process.cwd(), "cloudflared.log");
+            const tunnelLog = fs.readFileSync(tunnelLogPath, "utf8");
+            const tunnelUrls = tunnelLog.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/gi) || [];
+            if (tunnelUrls.length) panelUrl = tunnelUrls[tunnelUrls.length - 1];
+          } catch (tunnelLogError) {
+            console.warn("[Owner Menu] Could not read cloudflared.log:", tunnelLogError?.message || tunnelLogError);
+          }
         }
         if (ownerJid && panelUrl.startsWith("https://")) {
           const menuJid = jidNormalizedUser(ownerJid);
