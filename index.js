@@ -1448,17 +1448,21 @@ async function startBot(phone) {
         }
         console.log("WhatsApp groups refreshed for dashboard photo destination selection:", Object.keys(groups).length);
       } catch (error) { console.error("Could not load group list:", error.message); }
-      // Show the owner's dropdown control menu after the bot is fully connected.
+      // Send one premium web control-panel link instead of repeatedly opening WhatsApp list menus.
       try {
         const ownerJid = sock.user?.id || sock.user?.lid;
-        if (ownerJid) {
+        const panelUrl = (process.env.DASHBOARD_PUBLIC_URL || "https://started-ear-actually-applicant.trycloudflare.com/").trim();
+        if (ownerJid && panelUrl.startsWith("https://")) {
           const menuJid = jidNormalizedUser(ownerJid);
-          console.log("[Owner Menu] Sending connection menu to self-chat:", menuJid);
-          const menuSent = await handlePhotoCaptionMessage({ key: { fromMe: true, remoteJid: menuJid }, message: {} }, menuJid, menuJid, "BOTMENU:HOME");
-          if (!menuSent) console.error("[Owner Menu] Menu handler skipped the connection menu. Check owner/self-chat JID matching.");
+          await sock.sendMessage(menuJid, {
+            text: "✨ PRADEEP KMT BOT — PREMIUM CONTROL PANEL\\n\\nसभी Dashboard controls एक ही जगह खोलें।\\n\\n🔐 Login करके Photo Posting, Groups, Auto Reply, Group Security, Members और बाकी settings manage करें।\\n\\n🌐 OPEN PREMIUM PANEL:\\n" + panelUrl + "\\n\\nनोट: यह लिंक तभी खुलेगा जब आपका HTTPS Tunnel चालू रहेगा।"
+          });
+          console.log("[Owner Menu] Premium web panel link sent to self-chat:", panelUrl);
+        } else {
+          console.error("[Owner Menu] Dashboard public URL missing or not HTTPS.");
         }
       } catch (menuError) {
-        console.error("[Owner Menu] Could not send connection menu:", menuError?.message || menuError);
+        console.error("[Owner Menu] Could not send premium panel link:", menuError?.message || menuError);
       }
     }
     if (connection === "connecting") connectionStatus = "connecting";
