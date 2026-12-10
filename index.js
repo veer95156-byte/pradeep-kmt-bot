@@ -134,7 +134,8 @@ function getPhotoCaptionSettings() {
   const pools = settings.__global.shayariPhotoPools || {};
   const photoQueueCount = Object.values(pools).reduce((total, list) => total + (Array.isArray(list) ? list.length : 0), 0);
   const photoTargetGroupIds = Array.isArray(settings.__global.photoTargetGroupIds) ? settings.__global.photoTargetGroupIds : [];
-  return { ...settings.__global.photoCaption, photoTargetGroupIds, shayariCount: (saved.shayari || []).length, jokesCount: (saved.jokes || []).length, photoQueueCount };
+  const postingGapSeconds = [3, 6, 9, 12].includes(Number(settings.__global.photoCaption.postingGapSeconds)) ? Number(settings.__global.photoCaption.postingGapSeconds) : 3;
+  return { ...settings.__global.photoCaption, postingGapSeconds, photoTargetGroupIds, shayariCount: (saved.shayari || []).length, jokesCount: (saved.jokes || []).length, photoQueueCount };
 }
 
 function getImportSettings() { settings.__global ??= {}; settings.__global.webImport ??= { sources: [], running: false, totalImported: 0, lastStatus: "idle" }; return settings.__global.webImport; }
@@ -274,6 +275,7 @@ function clearWebsiteImportHistory(){const state=getImportSettings();for(const s
 function stopWebsiteImport(){const state=getImportSettings();state.running=false;saveSettings();if(webImportTimer){clearInterval(webImportTimer);webImportTimer=null;}return getImportSnapshot();}
 
 function updatePhotoCaptionEnabled(value) { if (typeof value !== "boolean") throw new Error("Invalid photo caption setting"); settings.__global ??= {}; settings.__global.photoCaption ??= {}; settings.__global.photoCaption.enabled = value; saveSettings(); }
+function updatePhotoPostingGap(value) { const seconds = Number(value); if (![3, 6, 9, 12].includes(seconds)) throw new Error("Posting gap must be 3, 6, 9, or 12 seconds"); settings.__global ??= {}; settings.__global.photoCaption ??= {}; settings.__global.photoCaption.postingGapSeconds = seconds; saveSettings(); return seconds; }
 function updatePhotoTargetGroups(ids) {
   if (!Array.isArray(ids) || ids.length > 200 || ids.some(id => typeof id !== "string" || !id.endsWith("@g.us"))) throw new Error("Invalid group selection");
   settings.__global ??= {};
@@ -1641,8 +1643,9 @@ async function startBot(phone) {
             for (const [groupId, targetGroup] of selectedGroups) {
               if (photoPostStopRequests.has(ownerKey)) break postingLoop;
               if (delivered.has(groupId)) continue;
-              // Keep a modest 3-second gap between group sends to avoid rapid-fire posting.
-              if (sentCount > 0) await new Promise(resolve => setTimeout(resolve, 3000));
+              // Read the saved dashboard gap before every next delivery so it can be changed while posting is active.
+              const liveGapSeconds = [3, 6, 9, 12].includes(Number(settings.__global?.photoCaption?.postingGapSeconds)) ? Number(settings.__global.photoCaption.postingGapSeconds) : 3;
+              if (sentCount > 0) await new Promise(resolve => setTimeout(resolve, liveGapSeconds * 1000));
               if (photoPostStopRequests.has(ownerKey)) break postingLoop;
               console.log("[Photo Posting] Sending normalized JPEG:", { filename: item.filename, bytes: imageBuffer.length, group: targetGroup.subject || groupId });
               const sendResult = await sock.sendMessage(groupId, { image: imageBuffer, mimetype: "image/jpeg", caption: item.caption });
@@ -2052,6 +2055,7 @@ try {
       return dashboardPhotoPostStopTrigger();
     },
     updatePhotoCaptionEnabled,
+    updatePhotoPostingGap,
     updatePhotoTargetGroups,
     clearSavedShayari,
     clearQueuedPhotos,
