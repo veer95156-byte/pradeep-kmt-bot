@@ -574,15 +574,21 @@ function getGroupPostTrackingStore() {
   settings.__global.groupPostStats ??= {};
   return settings.__global.groupPostStats;
 }
+function getIndiaDateKey(timestamp = Date.now()) {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date(timestamp));
+  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  return values.year + "-" + values.month + "-" + values.day;
+}
 function ensureGroupPostTracking(groupId, name) {
   if (typeof groupId !== "string" || !groupId.endsWith("@g.us")) return null;
   const store = getGroupPostTrackingStore();
   if (!store[groupId] || typeof store[groupId] !== "object") {
     const now = Date.now();
-    store[groupId] = { count: 0, joinedAt: now, trackingSince: now, seenIds: [] };
+    store[groupId] = { count: 0, dailyCounts: {}, joinedAt: now, trackingSince: now, seenIds: [] };
   }
   const entry = store[groupId];
   entry.count = Math.max(0, Number(entry.count) || 0);
+  entry.dailyCounts = entry.dailyCounts && typeof entry.dailyCounts === "object" ? entry.dailyCounts : {};
   entry.seenIds = Array.isArray(entry.seenIds) ? entry.seenIds : [];
   if (name) entry.name = String(name).slice(0, 200);
   return entry;
@@ -591,17 +597,21 @@ function recordOwnGroupPost(message, groupId) {
   if (!message?.key?.fromMe || !message?.key?.id || !groupId?.endsWith("@g.us")) return false;
   const entry = ensureGroupPostTracking(groupId, settings[groupId]?.name || groupId);
   if (!entry || entry.seenIds.includes(message.key.id)) return false;
+  const postedAt = Number(message.messageTimestamp) ? Number(message.messageTimestamp) * 1000 : Date.now();
+  const dayKey = getIndiaDateKey(postedAt);
   entry.count += 1;
-  entry.lastPostAt = Number(message.messageTimestamp) ? Number(message.messageTimestamp) * 1000 : Date.now();
+  entry.dailyCounts[dayKey] = Math.max(0, Number(entry.dailyCounts[dayKey]) || 0) + 1;
+  entry.lastPostAt = postedAt;
   entry.seenIds.push(message.key.id);
   if (entry.seenIds.length > 10000) entry.seenIds.splice(0, entry.seenIds.length - 8000);
+  const cutoffKey = getIndiaDateKey(Date.now() - 60 * 86400000);
+  for (const key of Object.keys(entry.dailyCounts)) if (key < cutoffKey) delete entry.dailyCounts[key];
   saveSettings();
   return true;
 }
 function getGroupPostStats() {
   const store = getGroupPostTrackingStore();
   let changed = false;
-  // Build the dashboard list from locally saved group settings; never call WhatsApp here.
   for (const [id, groupSettings] of Object.entries(settings)) {
     if (!id.endsWith("@g.us") || !groupSettings || typeof groupSettings !== "object") continue;
     if (!store[id]) {
@@ -613,13 +623,16 @@ function getGroupPostStats() {
     }
   }
   if (changed) saveSettings();
+  const today = getIndiaDateKey();
   return Object.entries(store).filter(([id, entry]) => id.endsWith("@g.us") && entry && typeof entry === "object").map(([id, entry]) => ({
     id, name: settings[id]?.name || entry.name || id,
     count: Math.max(0, Number(entry.count) || 0),
+    todayCount: Math.max(0, Number(entry.dailyCounts?.[today]) || 0),
+    today,
     joinedAt: Number(entry.joinedAt) || null,
     trackingSince: Number(entry.trackingSince) || null,
     lastPostAt: Number(entry.lastPostAt) || null
-  })).sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name));
+  })).sort((a,b)=>b.todayCount-a.todayCount||a.name.localeCompare(b.name));
 }
 async function getGroupAnalytics(groupId) {
   if (!activeSocket || connectionStatus !== "connected") throw new Error("Bot is not connected");
