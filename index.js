@@ -609,7 +609,7 @@ function recordOwnGroupPost(message, groupId) {
   saveSettings();
   return true;
 }
-function getGroupPostStats() {
+function getGroupPostStats(activeGroupIds = null) {
   const store = getGroupPostTrackingStore();
   const today = getIndiaDateKey();
   let changed = false;
@@ -617,7 +617,8 @@ function getGroupPostStats() {
     if (entry?.departureDate && entry.departureDate < today) { delete store[id]; changed = true; }
   }
   if (changed) saveSettings();
-  const groups = Object.entries(store).filter(([id, entry]) => id.endsWith("@g.us") && entry && typeof entry === "object" && !entry.departureStatus).map(([id, entry]) => ({
+  const activeSet = activeGroupIds ? new Set(activeGroupIds) : null;
+  const groups = Object.entries(store).filter(([id, entry]) => id.endsWith("@g.us") && entry && typeof entry === "object" && !entry.departureStatus && (!activeSet || activeSet.has(id))).map(([id, entry]) => ({
     id, name: entry.name || settings[id]?.name || id,
     count: Math.max(0, Number(entry.count) || 0),
     todayCount: Math.max(0, Number(entry.dailyCounts?.[today]) || 0), today,
