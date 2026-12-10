@@ -1923,7 +1923,12 @@ async function startBot(phone) {
           delete globalSettings.photoDeliveryProgress[item.filename];
           const index = photoPool.indexOf(item.filename);
           if (index !== -1) photoPool.splice(index, 1);
-          // Persist the reduced photo queue and the consumed caption together.
+          // Remove successfully delivered photos from the dashboard's imported/live counter too.
+          // Keep failed or partially delivered photos in both the queue and counter for retry.
+          if (Array.isArray(globalSettings.dashboardImportedPhotos)) {
+            globalSettings.dashboardImportedPhotos = globalSettings.dashboardImportedPhotos.filter(filename => filename !== item.filename);
+          }
+          // Persist the reduced photo queue, live counter, and consumed caption together.
           saveSettings();
           if (fs.existsSync(item.filePath)) fs.unlinkSync(item.filePath);
         }
