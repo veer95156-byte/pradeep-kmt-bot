@@ -554,14 +554,12 @@ select option{background:#111b21!important;color:#f3f7ed!important}
  <p class="muted">FREE AUTO DISCOVER सार्वजनिक Google News RSS खोज से संभावित Shayari/Jokes पेज ढूँढता है; API Key या कार्ड नहीं चाहिए। खोज सीमित है और हर साइट/पोस्ट नहीं मिलेगी। फिर सार्वजनिक HTML पेज पढ़े जाते हैं; Login या restricted pages नहीं पढ़े जाते। केवल वही सामग्री सेव करें जिसके उपयोग की अनुमति हो।</p>
 </section>
 <section class="glass glass-panel" id="hindi-song-section">
- <div class="section-title"><h2>Hindi Song Auto Sender</h2><span class="muted">80s · 90s · New</span></div>
- <p class="muted">एक बार में 5 अलग-अलग गानों के official video/music search links चुने हुए WhatsApp groups में भेजें। Self Chat में नहीं भेजे जाएँगे। पहले भेजे गए गाने दोबारा नहीं भेजेंगे।</p>
- <label class="muted" for="hindiSongCategory">Song category</label>
- <select id="hindiSongCategory" class="section-group-select" style="width:100%;margin:8px 0 12px"><option value="80s">80s Hindi Songs</option><option value="90s">90s Hindi Songs</option><option value="new">New Hindi Songs</option></select>
+ <div class="section-title"><h2>Licensed Hindi Song Auto Sender</h2><span class="muted">MP3 · CC BY 4.0</span></div>
+ <p class="muted">बॉट अनुमति-प्राप्त हिंदी/उर्दू गाने डाउनलोड करके सीधे MP3 ऑडियो के रूप में चुने हुए WhatsApp groups में भेजेगा। लिंक नहीं भेजे जाएँगे। कलाकार का श्रेय और लाइसेंस कैप्शन में रहेगा।</p>
  <div class="section-title"><h3>Select target groups</h3><button class="alt" id="saveHindiSongGroups">Save Groups</button></div>
  <div id="hindiSongGroups" class="muted">Groups load होने पर यहाँ दिखेंगे।</div>
- <div class="live-count-actions"><button class="neon-action" id="sendHindiSongsBtn">SEND 5 SONGS</button></div>
- <p class="muted" id="hindiSongStatus">अभी कोई गाना नहीं भेजा गया।</p><p class="err" id="hindiSongError"></p>
+ <div class="live-count-actions"><button class="neon-action" id="sendHindiSongsBtn">DOWNLOAD &amp; SEND 5 MP3</button></div>
+ <p class="muted" id="hindiSongStatus">अभी कोई ऑडियो नहीं भेजा गया।</p><p class="err" id="hindiSongError"></p>
 </section>
 <section class="glass glass-panel" id="groups-section"><div class="section-title"><h2>Group Controls</h2><span class="muted">AntiLink · Welcome</span></div><div id="groups">Loading groups…</div></section>
 
@@ -1945,6 +1943,6 @@ body {
 
 <script>
 // Start the dashboard directly; API access still requires the private WhatsApp link session.
-const saveHindiSongGroups=el('saveHindiSongGroups');if(saveHindiSongGroups)saveHindiSongGroups.onclick=async()=>{const ids=[...document.querySelectorAll('.hindi-song-group-check:checked')].map(x=>x.value);saveHindiSongGroups.disabled=true;try{await api('/api/hindi-song-groups',{groupIds:ids});el('hindiSongStatus').textContent=ids.length+' groups saved.';el('hindiSongError').textContent='';}catch(e){el('hindiSongError').textContent=e.message;}finally{saveHindiSongGroups.disabled=false;}};const sendHindiSongsBtn=el('sendHindiSongsBtn');if(sendHindiSongsBtn)sendHindiSongsBtn.onclick=async()=>{const ids=[...document.querySelectorAll('.hindi-song-group-check:checked')].map(x=>x.value);if(!ids.length){el('hindiSongError').textContent='पहले target groups चुनें।';return;}sendHindiSongsBtn.disabled=true;sendHindiSongsBtn.textContent='SENDING…';el('hindiSongError').textContent='';try{const r=await api('/api/hindi-song-send',{category:el('hindiSongCategory').value,groupIds:ids});el('hindiSongStatus').textContent=r.songs.length+' unique song links · '+r.sentGroups+' groups में भेजे गए · '+r.remaining+' नए links बाकी।';}catch(e){el('hindiSongError').textContent=e.message;}finally{sendHindiSongsBtn.disabled=false;sendHindiSongsBtn.textContent='SEND 5 SONGS';}};
+const saveHindiSongGroups=el('saveHindiSongGroups');if(saveHindiSongGroups)saveHindiSongGroups.onclick=async()=>{const ids=[...document.querySelectorAll('.hindi-song-group-check:checked')].map(x=>x.value);saveHindiSongGroups.disabled=true;try{await api('/api/hindi-song-groups',{groupIds:ids});el('hindiSongStatus').textContent=ids.length+' groups saved.';el('hindiSongError').textContent='';}catch(e){el('hindiSongError').textContent=e.message;}finally{saveHindiSongGroups.disabled=false;}};const sendHindiSongsBtn=el('sendHindiSongsBtn');if(sendHindiSongsBtn)sendHindiSongsBtn.onclick=async()=>{const ids=[...document.querySelectorAll('.hindi-song-group-check:checked')].map(x=>x.value);if(!ids.length){el('hindiSongError').textContent='पहले target groups चुनें।';return;}sendHindiSongsBtn.disabled=true;sendHindiSongsBtn.textContent='SENDING…';el('hindiSongError').textContent='';try{const r=await api('/api/hindi-song-send',{category:'licensed',groupIds:ids});el('hindiSongStatus').textContent=r.songs.length+' MP3 ऑडियो · '+r.sentGroups+' groups में भेजे गए · '+r.remaining+' गाने बाकी।';}catch(e){el('hindiSongError').textContent=e.message;}finally{sendHindiSongsBtn.disabled=false;sendHindiSongsBtn.textContent='SEND 5 SONGS';}};
 show();
 </script>
