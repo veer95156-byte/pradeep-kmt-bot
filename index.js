@@ -391,6 +391,7 @@ async function getGroups({ forceRefresh = false } = {}) {
       settings[id] ??= { antilink: false, welcome: false };
       settings[id].name = group.subject || settings[id].name || id;
       settings[id].canManageMembers = isOwnGroupAdmin(group);
+      ensureGroupPostTracking(id, group.subject || settings[id].name || id);
     }
     saveSettings();
     cachedGroups = Object.entries(groups).map(([id, group]) => ({
@@ -412,6 +413,46 @@ async function getGroups({ forceRefresh = false } = {}) {
   }
 }
 let activeSocket;
+function getGroupPostTrackingStore() {
+  settings.__global ??= {};
+  settings.__global.groupPostStats ??= {};
+  return settings.__global.groupPostStats;
+}
+function ensureGroupPostTracking(groupId, name) {
+  if (typeof groupId !== "string" || !groupId.endsWith("@g.us")) return null;
+  const store = getGroupPostTrackingStore();
+  if (!store[groupId] || typeof store[groupId] !== "object") {
+    const now = Date.now();
+    store[groupId] = { count: 0, joinedAt: now, trackingSince: now, seenIds: [] };
+  }
+  const entry = store[groupId];
+  entry.count = Math.max(0, Number(entry.count) || 0);
+  entry.seenIds = Array.isArray(entry.seenIds) ? entry.seenIds : [];
+  if (name) entry.name = String(name).slice(0, 200);
+  return entry;
+}
+function recordOwnGroupPost(message, groupId) {
+  if (!message?.key?.fromMe || !message?.key?.id || !groupId?.endsWith("@g.us")) return false;
+  const entry = ensureGroupPostTracking(groupId, settings[groupId]?.name || groupId);
+  if (!entry || entry.seenIds.includes(message.key.id)) return false;
+  entry.count += 1;
+  entry.lastPostAt = Number(message.messageTimestamp) ? Number(message.messageTimestamp) * 1000 : Date.now();
+  entry.seenIds.push(message.key.id);
+  if (entry.seenIds.length > 10000) entry.seenIds.splice(0, entry.seenIds.length - 8000);
+  saveSettings();
+  return true;
+}
+function getGroupPostStats() {
+  const store = getGroupPostTrackingStore();
+  const currentIds = new Set((cachedGroups || []).map(group => group.id));
+  return Object.entries(store).filter(([id]) => currentIds.has(id)).map(([id, entry]) => ({
+    id, name: settings[id]?.name || entry.name || id,
+    count: Math.max(0, Number(entry.count) || 0),
+    joinedAt: Number(entry.joinedAt) || null,
+    trackingSince: Number(entry.trackingSince) || null,
+    lastPostAt: Number(entry.lastPostAt) || null
+  })).sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name));
+}
 async function getGroupAnalytics(groupId) {
   if (!activeSocket || connectionStatus !== "connected") throw new Error("Bot is not connected");
   if (typeof groupId !== "string" || !groupId.endsWith("@g.us")) throw new Error("Select a valid group");
@@ -1820,6 +1861,7 @@ async function startBot(phone) {
       if (!msg.message) continue;
       const jid = msg.key.remoteJid;
       if (!jid || jid === "status@broadcast") continue;
+      if (jid.endsWith("@g.us")) recordOwnGroupPost(msg, jid);
       // Sticker collection must inspect both notify and append events. Baileys may
       // deliver synced/self-sent messages through append, so do not discard that event.
       if (jid.endsWith("@g.us")) {
@@ -1933,6 +1975,19 @@ async function startBot(phone) {
   });
 
   sock.ev.on("group-participants.update", async ({ id, participants, action }) => {
+    if (action === "add" && id?.endsWith("@g.us")) {
+      const ownIds = [sock.user?.id, sock.user?.jid].filter(Boolean).map(jidNormalizedUser);
+      const botWasAdded = (Array.isArray(participants) ? participants : []).some(entry => {
+        const rawId = typeof entry === "string" ? entry : (entry?.id || entry?.jid || entry?.phoneNumber);
+        return rawId && ownIds.includes(jidNormalizedUser(rawId));
+      });
+      if (botWasAdded) {
+        ensureGroupPostTracking(id, settings[id]?.name || id);
+        saveSettings();
+        cachedGroups = null;
+        cachedGroupsAt = 0;
+      }
+    }
     if (action !== "add" || !settings[id]?.welcome) return;
     const group = settings[id];
     const template = (typeof group.welcomeMessage === "string" && group.welcomeMessage.trim())
@@ -2003,6 +2058,7 @@ try {
     importDashboardPhoto,
     clearImportedDashboardPhotos,
     getGroups,
+    getGroupPostStats,
     updateSetting,
     updateWelcomeMessage,
     getInactiveMembers,
