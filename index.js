@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { startDashboard } from "./dashboard.js";
+import { sendList as sendWhatsAppDropdown } from "baileys-buttons";
 import makeWASocket, {
   DisconnectReason,
   useMultiFileAuthState,
@@ -827,7 +828,8 @@ function messageText(message) {
   let m = message;
   while (m?.ephemeralMessage?.message) m = m.ephemeralMessage.message;
   while (m?.viewOnceMessage?.message) m = m.viewOnceMessage.message;
-  return (m?.conversation || m?.extendedTextMessage?.text ||
+  return (m?.listResponseMessage?.singleSelectReply?.selectedRowId ||
+    m?.conversation || m?.extendedTextMessage?.text ||
     m?.imageMessage?.caption || m?.videoMessage?.caption || "").trim();
 }
 function isAdmin(participant) {
@@ -1446,6 +1448,13 @@ async function startBot(phone) {
         }
         console.log("WhatsApp groups refreshed for dashboard photo destination selection:", Object.keys(groups).length);
       } catch (error) { console.error("Could not load group list:", error.message); }
+      // Show the owner's dropdown control menu after the bot is fully connected.
+      try {
+        const ownerJid = sock.user?.id || sock.user?.lid;
+        if (ownerJid) await handlePhotoCaptionMessage({ key: { fromMe: true }, message: {} }, ownerJid, ownerJid, "BOTMENU:HOME");
+      } catch (menuError) {
+        console.error("[Owner Menu] Could not send connection menu:", menuError?.message || menuError);
+      }
     }
     if (connection === "connecting") connectionStatus = "connecting";
     if (connection === "close") {
@@ -1779,6 +1788,97 @@ async function startBot(phone) {
     globalSettings.usedSavedPhotoCaptions ||= {shayari:[],jokes:[]};
     globalSettings.photoCaptionModeByOwner ||= {};
     let photoPool=globalSettings.shayariPhotoPools[ownerKey] ||= [];
+
+    // Owner-only WhatsApp dropdown menu. Every row is handled locally in this self-chat.
+    async function sendOwnerMenu(page = "home") {
+      const menus = {
+        home: {
+          text: "🤖 BOT CONTROL MENU\nनीचे विकल्प चुनें।",
+          buttonText: "OPEN MENU",
+          title: "BOT CONTROL",
+          rows: [
+            { id: "BOTMENU:POSTING", title: "📸 Photo Posting", description: "Start / Stop पोस्टिंग" },
+            { id: "BOTMENU:SHAYARI", title: "✍️ Shayari Settings", description: "B / I / Q और Caption Mode" },
+            { id: "BOTMENU:WATERMARK", title: "💧 Watermark", description: "Watermark बदलें" },
+            { id: "BOTMENU:STATUS", title: "📊 Live Status", description: "Bot और Photo Queue स्थिति" }
+          ]
+        },
+        posting: {
+          text: "📸 PHOTO POSTING\nकौन-सा काम करना है?",
+          buttonText: "POSTING OPTIONS",
+          title: "PHOTO POSTING",
+          rows: [
+            { id: "BOTMENU:START", title: "▶️ Start Posting", description: "Queued photos भेजें" },
+            { id: "BOTMENU:STOP", title: "⏹️ Stop Posting", description: "अगली पोस्ट रोकें" },
+            { id: "BOTMENU:HOME", title: "⬅️ Main Menu", description: "मुख्य मेन्यू पर लौटें" }
+          ]
+        },
+        shayari: {
+          text: "✍️ SHAYARI SETTINGS\nFormat या caption mode चुनें।",
+          buttonText: "SHAYARI OPTIONS",
+          title: "SHAYARI SETTINGS",
+          rows: [
+            { id: "BOTMENU:FORMAT_B", title: "B — Bold", description: "पूरी शायरी Bold" },
+            { id: "BOTMENU:FORMAT_I", title: "I — Italic", description: "शायरी Italic" },
+            { id: "BOTMENU:FORMAT_Q", title: "Q — Quote", description: "Quote format" },
+            { id: "BOTMENU:MODE_SHAYARI", title: "🌙 Shayari Mode", description: "Photo caption में शायरी" },
+            { id: "BOTMENU:MODE_JOKES", title: "😄 Jokes Mode", description: "Photo caption में jokes" },
+            { id: "BOTMENU:HOME", title: "⬅️ Main Menu", description: "मुख्य मेन्यू पर लौटें" }
+          ]
+        }
+      };
+      const menu = menus[page] || menus.home;
+      await sendWhatsAppDropdown(sock, notifyJid, {
+        text: menu.text,
+        title: menu.title,
+        buttonText: menu.buttonText,
+        footer: "PRADEEP KMT BOT",
+        ai: false,
+        sections: [{ title: menu.title, rows: menu.rows }]
+      });
+    }
+    if (text.startsWith("BOTMENU:")) {
+      const action = text.slice("BOTMENU:".length).trim().toUpperCase();
+      try {
+        if (action === "HOME") await sendOwnerMenu("home");
+        else if (action === "POSTING") await sendOwnerMenu("posting");
+        else if (action === "SHAYARI") await sendOwnerMenu("shayari");
+        else if (action === "START") {
+          if (typeof dashboardPhotoPostTrigger !== "function") throw new Error("Photo Posting controls अभी तैयार नहीं हैं। थोड़ी देर बाद फिर चुनें।");
+          const result = await dashboardPhotoPostTrigger();
+          await sock.sendMessage(notifyJid, { text: "✅ पोस्टिंग शुरू करने का अनुरोध मिल गया। कतार में फोटो: " + (result?.queued ?? photoPool.length) });
+        } else if (action === "STOP") {
+          if (typeof dashboardPhotoPostStopTrigger !== "function") throw new Error("Photo Posting controls अभी तैयार नहीं हैं।");
+          await dashboardPhotoPostStopTrigger();
+          await sock.sendMessage(notifyJid, { text: "⏹️ पोस्टिंग रोकने का अनुरोध भेज दिया गया।" });
+        } else if (action.startsWith("FORMAT_")) {
+          const selectedFormat = ({ FORMAT_B: "bold", FORMAT_I: "italic", FORMAT_Q: "quote" })[action];
+          if (!selectedFormat) throw new Error("अमान्य format विकल्प।");
+          globalSettings.shayariFormatByOwner ||= {};
+          globalSettings.shayariFormatByOwner[ownerKey] = selectedFormat;
+          saveSettings();
+          await sock.sendMessage(notifyJid, { text: "✅ Shayari format अपडेट: " + selectedFormat.toUpperCase() });
+          await sendOwnerMenu("shayari");
+        } else if (action === "MODE_SHAYARI" || action === "MODE_JOKES") {
+          const kind = action === "MODE_JOKES" ? "jokes" : "shayari";
+          globalSettings.photoCaptionModeByOwner[ownerKey] = kind;
+          saveSettings();
+          await sock.sendMessage(notifyJid, { text: "✅ Photo caption mode: " + kind.toUpperCase() });
+          await sendOwnerMenu("shayari");
+        } else if (action === "WATERMARK") {
+          await sock.sendMessage(notifyJid, { text: "💧 Watermark बदलने के लिए यह भेजें:\nWATERMARK\nआपका नया watermark" });
+        } else if (action === "STATUS") {
+          const status = getPhotoPostingProgress();
+          await sock.sendMessage(notifyJid, { text: "📊 BOT STATUS\nConnection: " + connectionStatus + "\nPosting: " + status.status + "\nQueue में फोटो: " + photoPool.length + "\nProgress: " + status.sent + "/" + status.total + "\n" + (status.message || "") });
+          await sendOwnerMenu("home");
+        } else {
+          await sendOwnerMenu("home");
+        }
+      } catch (menuError) {
+        await sock.sendMessage(notifyJid, { text: "❌ Menu action पूरी नहीं हुई: " + (menuError?.message || menuError) });
+      }
+      return true;
+    }
 
     // One-letter self-chat commands select the format for future photo shayari.
     const formatCommands = { B: "bold", I: "italic", Q: "quote" };
