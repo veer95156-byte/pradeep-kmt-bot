@@ -2113,13 +2113,15 @@ async function startBot(phone) {
         if (await makeSelfChatSoundSticker(msg,jid)) continue;
         const imported = await importPersonalChatSticker(msg,jid);
         if (imported) console.log("[Sticker Library] Imported sticker from owner self-chat.");
+        const selfText = messageText(msg.message);
+        const selfSender = msg.key.participant || (msg.key.fromMe ? sock.user?.id : jid);
+        if (await handlePhotoCaptionMessage(msg, jid, selfSender, selfText)) continue;
         if (type === "append") continue;
       }
       const text = messageText(msg.message);
       const sender = msg.key.participant || (msg.key.fromMe ? sock.user?.id : jid);
       if (!jid.endsWith("@g.us")) {
         if (await importPersonalChatSticker(msg,jid)) continue;
-        if (await handlePhotoCaptionMessage(msg, jid, sender, text)) continue;
         const mediaAccess = getMediaAccess();
         const mediaAllowed = mediaAccess.publicEnabled || (msg.key.fromMe && mediaAccess.ownerEnabled);
         if (text && mediaAllowed && await handleMediaRequest(jid,sender,text)) continue;
