@@ -1270,6 +1270,65 @@ async function startBot(phone) {
     const caption=unwrapCaptionMessage(msg.message);
     const detected=classifyShayariCaption(caption);
     if(!detected)return false;
+    // If a member replies to one of the owner's tracked posts with a shayari photo,
+    // answer in-thread with a random photo and shayari from the owner's self-chat library.
+    let wrappedMessage = msg.message;
+    for (let i = 0; i < 8; i++) {
+      if (wrappedMessage?.ephemeralMessage?.message) { wrappedMessage = wrappedMessage.ephemeralMessage.message; continue; }
+      if (wrappedMessage?.viewOnceMessage?.message) { wrappedMessage = wrappedMessage.viewOnceMessage.message; continue; }
+      if (wrappedMessage?.viewOnceMessageV2?.message) { wrappedMessage = wrappedMessage.viewOnceMessageV2.message; continue; }
+      break;
+    }
+    const replyContext = wrappedMessage?.imageMessage?.contextInfo
+      || wrappedMessage?.videoMessage?.contextInfo
+      || wrappedMessage?.extendedTextMessage?.contextInfo
+      || wrappedMessage?.documentMessage?.contextInfo;
+    const quotedPostId = String(replyContext?.stanzaId || "");
+    const ownPostIds = getGroupPostTrackingStore()?.[groupId]?.seenIds || [];
+    if (quotedPostId && ownPostIds.includes(quotedPostId)) {
+      const g = settings.__global ||= {};
+      g.shayariPhotoReplySeen ||= {};
+      const messageId = String(msg?.key?.id || "");
+      const seen = g.shayariPhotoReplySeen[groupId] ||= [];
+      if (!messageId || seen.includes(messageId)) return false;
+      const lastSent = Number(g.shayariPhotoReplyLastSentAt?.[groupId]) || 0;
+      if (Date.now() - lastSent < 8000) return false;
+      const ownerKey = jidNormalizedUser(sock.user?.id || "");
+      const photos = (g.shayariPhotoPools?.[ownerKey] || []).filter(name => typeof name === "string" && fs.existsSync(path.join("./shayari_photos", name)));
+      const captions = (g.savedPhotoCaptions?.shayari || []).filter(line => typeof line === "string" && line.trim());
+      if (!photos.length || !captions.length) {
+        console.warn("[Shayari Photo Reply] Owner library is empty.", { groupId, photos: photos.length, captions: captions.length });
+        return false;
+      }
+      const filename = photos[crypto.randomInt(photos.length)];
+      const originalCaption = captions[crypto.randomInt(captions.length)];
+      const filePath = path.join("./shayari_photos", filename);
+      try {
+        const imageBuffer = fs.readFileSync(filePath);
+        const format = g.shayariFormatByOwner?.[ownerKey] || "italic";
+        const formattedCaption = originalCaption.split(/\r?\n/).map(line => {
+          const clean = line.trim().replace(/^>+\s*/, "").replace(/\*/g, "").replace(/^_+|_+$/g, "").trim();
+          if (!clean) return "";
+          if (format === "bold") return "*" + clean + "*";
+          const highlighted = smartHighlightShayariLine(clean);
+          if (format === "quote") return "> " + highlighted;
+          return "_" + highlighted + "_";
+        }).join("\n") + "\n\n\n" + getWatermarkText();
+        const lower = filename.toLowerCase();
+        const mime = lower.endsWith(".png") ? "image/png" : lower.endsWith(".webp") ? "image/webp" : "image/jpeg";
+        await sock.sendMessage(groupId, { image: imageBuffer, mimetype: mime, caption: formattedCaption }, { quoted: msg });
+        seen.push(messageId);
+        if (seen.length > 500) seen.splice(0, seen.length - 400);
+        g.shayariPhotoReplyLastSentAt ||= {};
+        g.shayariPhotoReplyLastSentAt[groupId] = Date.now();
+        saveSettings();
+        console.log("[Shayari Photo Reply] Sent in reply to owner's post.", { groupId, quotedPostId, messageId, filename });
+        return true;
+      } catch (error) {
+        console.error("[Shayari Photo Reply] Failed:", error.message);
+        return false;
+      }
+    }
     const g=settings.__global ||= {};
     g.shayariReplyHistory ||= {};
     g.shayariReplySeenMessages ||= {};
