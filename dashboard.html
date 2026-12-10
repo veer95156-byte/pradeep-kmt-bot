@@ -1831,5 +1831,60 @@ button:disabled{opacity:.48!important;filter:grayscale(.3)!important}
  dialog.addEventListener('click',function(event){if(event.target===dialog)dialog.close();});
 })();
 </script>
+
+<style id="compact-three-status-cards">
+/* Keep time/logout, connected groups and bot status together in one balanced row. */
+#app .unified-live-grid{
+ display:grid!important;
+ grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr) minmax(0,.85fr)!important;
+ gap:7px!important;
+ width:100%!important;
+ align-items:stretch!important;
+}
+#app .unified-live-grid>.unified-live-item{
+ grid-column:auto!important;
+ min-width:0!important;
+ min-height:66px!important;
+ height:100%!important;
+ padding:8px 9px!important;
+ border-radius:13px!important;
+ display:flex!important;
+ align-items:center!important;
+ gap:7px!important;
+}
+#app .unified-live-grid>.unified-live-item:first-child{
+ min-height:66px!important;
+ justify-content:space-between!important;
+}
+#app .unified-live-grid>.unified-live-item:first-child>div{min-width:0!important;flex:1 1 auto!important}
+#app .unified-live-grid>.unified-live-item:first-child strong{font-size:clamp(10px,2.2vw,13px)!important;white-space:nowrap!important}
+#app .unified-live-grid>.unified-live-item:first-child small{font-size:8px!important;line-height:1.2!important}
+#app .unified-live-grid>.unified-live-item .time-live-dot{flex:0 0 7px!important}
+#app .unified-live-grid>.unified-live-item .time-logout{
+ flex:0 0 auto!important;margin:0!important;padding:7px 8px!important;
+ font-size:9px!important;white-space:nowrap!important;border-radius:10px!important;
+}
+#app .unified-live-grid>.unified-live-item.owner-stat{
+ display:flex!important;flex-direction:column!important;
+ align-items:flex-start!important;justify-content:center!important;
+ gap:4px!important;min-height:66px!important;
+}
+#app .unified-live-grid>.unified-live-item.owner-stat>span{font-size:9px!important;line-height:1.2!important}
+#app .unified-live-grid>.unified-live-item.owner-stat>strong{font-size:17px!important;line-height:1.1!important}
+@media(max-width:420px){
+ #app .unified-live-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr) minmax(0,.8fr)!important;gap:5px!important}
+ #app .unified-live-grid>.unified-live-item{padding:7px 6px!important;gap:5px!important;min-height:62px!important}
+ #app .unified-live-grid>.unified-live-item:first-child{min-height:62px!important}
+ #app .unified-live-grid>.unified-live-item:first-child strong{font-size:10px!important}
+ #app .unified-live-grid>.unified-live-item:first-child small{font-size:7px!important}
+ #app .unified-live-grid>.unified-live-item .time-logout{padding:6px 5px!important;font-size:8px!important}
+ #app .unified-live-grid>.unified-live-item.owner-stat>span{font-size:8px!important}
+ #app .unified-live-grid>.unified-live-item.owner-stat>strong{font-size:15px!important}
+}
+@media(max-width:340px){
+ #app .unified-live-grid{grid-template-columns:1fr 1fr!important}
+ #app .unified-live-grid>.unified-live-item:first-child{grid-column:1/-1!important}
+}
+</style>
 </body>
 </html>
