@@ -1744,20 +1744,18 @@ async function startBot(phone) {
             new Promise((_, reject) => { groupFetchTimer = setTimeout(() => reject(new Error("WhatsApp से ग्रुप सूची 20 सेकंड में नहीं मिली। कनेक्शन जाँचकर दोबारा कोशिश करें।")), 20000); })
           ]);
         } finally { if (groupFetchTimer) clearTimeout(groupFetchTimer); }
-        const selectedIds = [...new Set(Array.isArray(globalSettings.photoTargetGroupIds) ? globalSettings.photoTargetGroupIds : [])];
+        let selectedIds = [...new Set(Array.isArray(globalSettings.photoTargetGroupIds) ? globalSettings.photoTargetGroupIds : [])];
         if (!selectedIds.length) {
           await sock.sendMessage(notifyJid, { text: "Dashboard में Photo Posting Groups चुनकर Save करें। अभी कोई ग्रुप चुना नहीं गया है; फोटो कतार में सुरक्षित हैं।" });
           return;
         }
-        // Never silently drop a dashboard-selected group. If even one selected
-        // group is unavailable to this WhatsApp session, stop before sending.
-        const missingGroupIds = selectedIds.filter(id => !groups[id]);
-        if (missingGroupIds.length) {
-          console.error("Selected photo destination(s) unavailable:", missingGroupIds);
-          await sock.sendMessage(notifyJid, { text: "❌ डैशबोर्ड में चुने गए सभी ग्रुप इस WhatsApp अकाउंट में उपलब्ध नहीं हैं। कोई फोटो नहीं भेजी गई। बॉट को हर चुने हुए ग्रुप में जोड़ें, फिर डैशबोर्ड में चयन दोबारा Save करें। अनुपलब्ध ग्रुप ID: " + missingGroupIds.join(", ") + "। फोटो कतार में सुरक्षित हैं।" });
+        const availableGroupIds = new Set(Object.keys(groups));
+        selectedIds = selectedIds.filter(id => availableGroupIds.has(id));
+        if (!selectedIds.length) {
+          await sock.sendMessage(notifyJid, { text: "चुने गए ग्रुप इस WhatsApp अकाउंट में उपलब्ध नहीं हैं। फोटो कतार में सुरक्षित हैं।" });
           return;
         }
-        const selectedGroups = selectedIds.map(id => [id, groups[id]]);
+        let selectedGroups = selectedIds.map(id => [id, groups[id]]);
         const destinationNames = selectedGroups.map(([id, group]) => group.subject || id);
         photoPostingProgress.message = "ग्रुप मिल गए हैं; फोटो फाइलें तैयार की जा रही हैं…";
         console.log("[Photo Posting] Selected groups:", destinationNames);
@@ -1795,7 +1793,7 @@ async function startBot(phone) {
           return { filename, filePath, mime, caption, originalCaption: chosen[i] };
         });
         globalSettings.photoDeliveryProgress ||= {};
-        const totalDeliveries = prepared.length * selectedGroups.length;
+        let totalDeliveries = prepared.length * selectedGroups.length;
         const initialGroupCounts = selectedGroups.map(([id, group]) => ({ id, name: group.subject || id, sent: prepared.reduce((n, item) => n + ((globalSettings.photoDeliveryProgress[item.filename] || []).includes(id) ? 1 : 0), 0), total: prepared.length }));
         const alreadySent = initialGroupCounts.reduce((n, group) => n + group.sent, 0);
         photoPostingProgress = { status: "sending", startedAt: progressStartedAt, finishedAt: null, total: totalDeliveries, sent: alreadySent, remaining: Math.max(0, totalDeliveries - alreadySent), elapsedMs: Date.now() - progressStartedAt, etaMs: null, groups: initialGroupCounts, message: "तैयारी पूरी; फोटो चुने हुए ग्रुपों में भेजी जा रही हैं…" };
@@ -1803,10 +1801,22 @@ async function startBot(phone) {
         console.log("STRICT dashboard photo destinations:", selectedGroups.map(([id, group]) => ({ id, name: group.subject || id })));
         postingLoop: for (const item of prepared) {
           if (photoPostStopRequests.has(ownerKey)) break postingLoop;
+          // Read the latest saved group selection while the current posting run is active.
+          // Newly selected groups receive the remaining queued photos without restarting.
+          const latestSelectedIds = [...new Set(Array.isArray(globalSettings.photoTargetGroupIds) ? globalSettings.photoTargetGroupIds : [])];
+          const liveGroups = await sock.groupFetchAllParticipating();
+          selectedGroups = latestSelectedIds.filter(id => liveGroups[id]).map(id => [id, liveGroups[id]]);
+          for (const [id, group] of selectedGroups) {
+            if (!photoPostingProgress.groups.some(entry => entry.id === id)) {
+              photoPostingProgress.groups.push({ id, name: group.subject || id, sent: 0, total: prepared.length });
+            }
+          }
           const delivered = new Set(globalSettings.photoDeliveryProgress[item.filename] || []);
           // Convert each source photo once, then reuse the JPEG for all selected groups.
           // Previously ffmpeg ran once per group, adding avoidable delay for 5+ groups.
           const convertedPath = item.filePath + ".wa-preview.jpg";
+          totalDeliveries = Math.max(totalDeliveries, photoPostingProgress.sent + Math.max(0, prepared.length - prepared.indexOf(item)) * selectedGroups.length);
+          photoPostingProgress.total = Math.max(photoPostingProgress.total, totalDeliveries);
           try {
             await execFileAsync("ffmpeg", [
               "-y", "-i", item.filePath,
