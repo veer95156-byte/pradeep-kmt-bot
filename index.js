@@ -611,19 +611,15 @@ function recordOwnGroupPost(message, groupId) {
 }
 function getGroupPostStats() {
   const store = getGroupPostTrackingStore();
-  let changed = false;
   const today = getIndiaDateKey();
+  let changed = false;
   for (const [id, entry] of Object.entries(store)) {
     if (entry?.departureDate && entry.departureDate < today) { delete store[id]; changed = true; }
   }
-  for (const [id, groupSettings] of Object.entries(settings)) {
-    if (!id.endsWith("@g.us") || !groupSettings || typeof groupSettings !== "object" || store[id]?.departureStatus) continue;
-    if (!store[id]) { ensureGroupPostTracking(id, groupSettings.name || id); changed = true; }
-    else if (groupSettings.name && store[id].name !== groupSettings.name) { store[id].name = String(groupSettings.name).slice(0, 200); changed = true; }
-  }
   if (changed) saveSettings();
   const groups = Object.entries(store).filter(([id, entry]) => id.endsWith("@g.us") && entry && typeof entry === "object" && !entry.departureStatus).map(([id, entry]) => ({
-    id, name: settings[id]?.name || entry.name || id, count: Math.max(0, Number(entry.count) || 0),
+    id, name: entry.name || settings[id]?.name || id,
+    count: Math.max(0, Number(entry.count) || 0),
     todayCount: Math.max(0, Number(entry.dailyCounts?.[today]) || 0), today,
     joinedAt: Number(entry.joinedAt) || null, trackingSince: Number(entry.trackingSince) || null, lastPostAt: Number(entry.lastPostAt) || null
   })).sort((a,b)=>b.todayCount-a.todayCount||a.name.localeCompare(b.name));
@@ -2156,6 +2152,48 @@ async function startBot(phone) {
   });
 
   sock.ev.on("group-participants.update", async ({ id, participants, action }) => {
+    if (id?.endsWith("@g.us") && (action === "leave" || action === "remove")) {
+      const ownRaw = [sock.user?.id, sock.user?.jid, sock.user?.lid].filter(Boolean);
+      const ownIds = new Set(ownRaw.map(value => jidNormalizedUser(value)));
+      for (const own of [...ownIds]) {
+        try {
+          if (own.endsWith("@s.whatsapp.net")) {
+            const lid = await sock.signalRepository?.lidMapping?.getLIDForPN?.(own);
+            if (lid) ownIds.add(jidNormalizedUser(lid));
+          } else if (own.endsWith("@lid")) {
+            const pn = await sock.signalRepository?.lidMapping?.getPNForLID?.(own);
+            if (pn) ownIds.add(jidNormalizedUser(pn));
+          }
+        } catch {}
+      }
+      let botDeparted = false;
+      for (const item of (Array.isArray(participants) ? participants : [])) {
+        const raw = typeof item === "string" ? item : (item?.id || item?.jid || item?.phoneNumber || item?.lid);
+        if (!raw) continue;
+        const participantId = jidNormalizedUser(raw);
+        if (ownIds.has(participantId)) { botDeparted = true; break; }
+        try {
+          if (participantId.endsWith("@lid")) {
+            const pn = await sock.signalRepository?.lidMapping?.getPNForLID?.(participantId);
+            if (pn && ownIds.has(jidNormalizedUser(pn))) { botDeparted = true; break; }
+          } else if (participantId.endsWith("@s.whatsapp.net")) {
+            const lid = await sock.signalRepository?.lidMapping?.getLIDForPN?.(participantId);
+            if (lid && ownIds.has(jidNormalizedUser(lid))) { botDeparted = true; break; }
+          }
+        } catch {}
+      }
+      if (botDeparted) {
+        const store = getGroupPostTrackingStore();
+        const entry = store[id] || ensureGroupPostTracking(id, settings[id]?.name || id);
+        if (entry) {
+          entry.departureStatus = action === "leave" ? "LEFT" : "REMOVE";
+          entry.departureDate = getIndiaDateKey();
+          entry.departureAt = Date.now();
+          entry.name = settings[id]?.name || entry.name || id;
+          saveSettings(); cachedGroups = null; cachedGroupsAt = 0;
+        }
+      }
+    }
     if (id?.endsWith("@g.us") && (action === "leave" || action === "remove")) {
       const ownIds = [sock.user?.id, sock.user?.jid].filter(Boolean).map(jidNormalizedUser);
       const botDeparted = (Array.isArray(participants) ? participants : []).some(entry => {
