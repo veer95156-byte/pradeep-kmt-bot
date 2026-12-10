@@ -156,6 +156,53 @@ function saveSettings() {
 
 // Module-level dashboard action: startDashboard is created outside startBot(),
 // so its callback must resolve this function from the module scope.
+
+const HINDI_SONG_CATALOG = {
+  "80s": [["Ek Do Teen","Tezaab · 1988"],["My Name Is Lakhan","Ram Lakhan · 1989"],["Papa Kehte Hain","Qayamat Se Qayamat Tak · 1988"],["Akele Hain To Kya Gham Hai","Qayamat Se Qayamat Tak · 1988"],["Mere Haathon Mein","Chandni · 1989"],["Chandni O Meri Chandni","Chandni · 1989"],["Tirchi Topiwale","Tridev · 1989"],["Oye Oye","Tridev · 1989"],["Hawa Hawai","Mr India · 1987"],["I Am A Disco Dancer","Disco Dancer · 1982"]],
+  "90s": [["Pehla Nasha","Jo Jeeta Wohi Sikandar · 1992"],["Chura Ke Dil Mera","Main Khiladi Tu Anari · 1994"],["Tip Tip Barsa Pani","Mohra · 1994"],["Tu Cheez Badi Hai Mast Mast","Mohra · 1994"],["Didi Tera Devar Deewana","Hum Aapke Hain Koun · 1994"],["Tujhe Dekha To","Dilwale Dulhania Le Jayenge · 1995"],["Ho Gaya Hai Tujhko","Dilwale Dulhania Le Jayenge · 1995"],["Kuch Kuch Hota Hai","Kuch Kuch Hota Hai · 1998"],["Chaiyya Chaiyya","Dil Se · 1998"],["Dil To Pagal Hai","Dil To Pagal Hai · 1997"]],
+  "new": [["Shararat","Dhurandhar · 2026"],["Gehra Hua","Dhurandhar · 2026"],["Jaiye Sajana","2026"],["Sheesha","2026"],["KALYANI (Remix)","2026"],["Thummak Thummak","Vvaan · 2026"],["Bhabhi Tabaahi","Nayyi Navelli · 2026"],["Rangiyara","Haiwaan · 2026"],["Khwaab Dekhoon","Ek Din · 2026"],["Thehro Dekhenge Hum Kab Tak","Governor · 2026"]]
+};
+function getHindiSongSettings() {
+  settings.__global ||= {};
+  settings.__global.hindiSongSender ||= { used: { "80s": [], "90s": [], new: [] }, groupIds: [] };
+  const state = settings.__global.hindiSongSender;
+  state.used ||= { "80s": [], "90s": [], new: [] };
+  state.groupIds = Array.isArray(state.groupIds) ? state.groupIds.filter(id => typeof id === "string" && id.endsWith("@g.us")) : [];
+  return { groupIds: [...state.groupIds], used: Object.fromEntries(["80s","90s","new"].map(k => [k, Array.isArray(state.used[k]) ? state.used[k] : []])) };
+}
+function updateHindiSongGroups(groupIds) {
+  if (!Array.isArray(groupIds) || groupIds.length > 100 || groupIds.some(id => typeof id !== "string" || !id.endsWith("@g.us"))) throw new Error("Invalid group selection");
+  settings.__global ||= {};
+  settings.__global.hindiSongSender ||= { used: { "80s": [], "90s": [], new: [] }, groupIds: [] };
+  settings.__global.hindiSongSender.groupIds = [...new Set(groupIds)];
+  saveSettings();
+  return getHindiSongSettings();
+}
+async function sendHindiSongs(category, groupIds) {
+  if (!activeSocket || connectionStatus !== "connected") throw new Error("WhatsApp bot connected नहीं है।");
+  if (!Object.prototype.hasOwnProperty.call(HINDI_SONG_CATALOG, category)) throw new Error("Invalid song category");
+  if (!Array.isArray(groupIds) || groupIds.length < 1 || groupIds.length > 50 || groupIds.some(id => typeof id !== "string" || !id.endsWith("@g.us"))) throw new Error("कम-से-कम एक और अधिकतम 50 ग्रुप चुनें।");
+  const currentGroups = await getGroups();
+  const allowed = new Set(currentGroups.map(g => g.id));
+  const targets = [...new Set(groupIds)].filter(id => allowed.has(id));
+  if (!targets.length || targets.length !== new Set(groupIds).size) throw new Error("कुछ चुने हुए ग्रुप अब उपलब्ध नहीं हैं। ग्रुप सूची refresh करें।");
+  const global = settings.__global.hindiSongSender;
+  const used = new Set(global.used[category] || []);
+  const available = HINDI_SONG_CATALOG[category].filter(([title]) => !used.has(title));
+  if (available.length < 5) throw new Error("इस कैटेगरी में केवल " + available.length + " नए लिंक बचे हैं। दोहराव रोकने के लिए अभी 5 नहीं भेजे जा सकते।");
+  const batch = available.slice(0, 5);
+  let sent = 0;
+  for (const groupId of targets) {
+    const lines = batch.map(([title,album],index) => (index+1)+". 🎵 "+title+" — "+album+"\nhttps://www.youtube.com/results?search_query="+encodeURIComponent(title+" "+album+" official song"));
+    await activeSocket.sendMessage(groupId, { text: "🎶 HINDI SONGS · "+({ "80s":"80s CLASSICS", "90s":"90s CLASSICS", new:"NEW HINDI SONGS" }[category])+"\n\n"+lines.join("\n\n")+"\n\n▶️ Official music/video search links" });
+    sent++;
+    await new Promise(resolve => setTimeout(resolve, 1200));
+  }
+  global.used[category] = [...(global.used[category] || []), ...batch.map(([title]) => title)];
+  saveSettings();
+  return { sentGroups: sent, songs: batch.map(([title]) => title), remaining: HINDI_SONG_CATALOG[category].length - global.used[category].length };
+}
+
 function clearShayariAutoComments() {
   settings.__global ||= {};
   const current = settings.__global.shayariAutoComments;
@@ -2779,6 +2826,9 @@ try {
     updateShayariReplySettings,
     getStickerSettings,
     updateStickerSettings,
+    getHindiSongSettings,
+    updateHindiSongGroups,
+    sendHindiSongs,
     triggerPhotoPost: async () => {
       if (typeof dashboardPhotoPostTrigger !== "function") throw new Error("पहले बॉट को WhatsApp से कनेक्ट करें और Self-chat में Photo Caption Assistant चालू रखें।");
       return dashboardPhotoPostTrigger();
