@@ -1795,67 +1795,136 @@ async function startBot(phone) {
     let photoPool=globalSettings.shayariPhotoPools[ownerKey] ||= [];
 
     // Owner-only WhatsApp dropdown menu. Every row is handled locally in this self-chat.
-    async function sendOwnerMenu(page = "home") {
+    async function sendOwnerMenu(page = "home", extra = "") {
+      const groups = page === "groups" || page === "group"
+        ? await getGroups({ forceRefresh: true })
+        : [];
+      const groupRows = groups.slice(0, 8).map((group, index) => ({
+        id: "BOTMENU:GROUP:" + Buffer.from(group.id).toString("base64url"),
+        title: (group.name || "Group " + (index + 1)).slice(0, 24),
+        description: "Group controls खोलें"
+      }));
+      const thankYou = getThankYouSettings();
+      const shayariReply = getShayariReplySettings();
+      const media = getMediaAccess();
+      const caption = getPhotoCaptionSettings();
       const menus = {
         home: {
-          text: "🤖 BOT CONTROL MENU\nनीचे विकल्प चुनें।",
-          buttonText: "OPEN MENU",
-          title: "BOT CONTROL",
+          text: "🤖 BOT CONTROL MENU\\nसभी सुविधाएँ श्रेणी के अनुसार चुनें।",
+          buttonText: "OPEN MENU", title: "BOT CONTROL",
           rows: [
-            { id: "BOTMENU:POSTING", title: "📸 Photo Posting", description: "Start / Stop पोस्टिंग" },
-            { id: "BOTMENU:SHAYARI", title: "✍️ Shayari Settings", description: "B / I / Q और Caption Mode" },
+            { id: "BOTMENU:POSTING", title: "📸 Photo Posting", description: "Start / Stop / Queue / Gap" },
+            { id: "BOTMENU:SHAYARI", title: "✍️ Shayari & Captions", description: "Format, mode, import, clear" },
+            { id: "BOTMENU:AUTOMATION", title: "⚙️ Auto Reply", description: "Thank You और Shayari reply" },
+            { id: "BOTMENU:GROUPS", title: "👥 Group Management", description: "AntiLink और Welcome" },
+            { id: "BOTMENU:STICKERS", title: "🎭 Sticker Settings", description: "Collection / Reply / Sound" },
+            { id: "BOTMENU:MEDIA", title: "⬇️ Media Access", description: "Audio / Video download access" },
             { id: "BOTMENU:WATERMARK", title: "💧 Watermark", description: "Watermark बदलें" },
             { id: "BOTMENU:STATUS", title: "📊 Live Status", description: "Bot और Photo Queue स्थिति" }
           ]
         },
         posting: {
-          text: "📸 PHOTO POSTING\nकौन-सा काम करना है?",
-          buttonText: "POSTING OPTIONS",
-          title: "PHOTO POSTING",
+          text: "📸 PHOTO POSTING\\nकंट्रोल चुनें।",
+          buttonText: "POSTING OPTIONS", title: "PHOTO POSTING",
           rows: [
             { id: "BOTMENU:START", title: "▶️ Start Posting", description: "Queued photos भेजें" },
             { id: "BOTMENU:STOP", title: "⏹️ Stop Posting", description: "अगली पोस्ट रोकें" },
+            { id: "BOTMENU:CAPTION_TOGGLE", title: "📝 Photo Caption ON/OFF", description: "अभी: " + (caption.enabled ? "ON" : "OFF") },
+            { id: "BOTMENU:GAP_3", title: "⏱️ Gap 3 sec", description: "Posting interval सेट करें" },
+            { id: "BOTMENU:GAP_6", title: "⏱️ Gap 6 sec", description: "Posting interval सेट करें" },
+            { id: "BOTMENU:GAP_9", title: "⏱️ Gap 9 sec", description: "Posting interval सेट करें" },
+            { id: "BOTMENU:GAP_12", title: "⏱️ Gap 12 sec", description: "Posting interval सेट करें" },
+            { id: "BOTMENU:CLEAR_QUEUE", title: "🗑️ Clear Photo Queue", description: "सभी queued photos हटाएँ" },
             { id: "BOTMENU:HOME", title: "⬅️ Main Menu", description: "मुख्य मेन्यू पर लौटें" }
           ]
         },
         shayari: {
-          text: "✍️ SHAYARI SETTINGS\nFormat या caption mode चुनें।",
-          buttonText: "SHAYARI OPTIONS",
-          title: "SHAYARI SETTINGS",
+          text: "✍️ SHAYARI & CAPTIONS\\nFormat और caption mode चुनें।",
+          buttonText: "SHAYARI OPTIONS", title: "SHAYARI SETTINGS",
           rows: [
             { id: "BOTMENU:FORMAT_B", title: "B — Bold", description: "पूरी शायरी Bold" },
             { id: "BOTMENU:FORMAT_I", title: "I — Italic", description: "शायरी Italic" },
             { id: "BOTMENU:FORMAT_Q", title: "Q — Quote", description: "Quote format" },
             { id: "BOTMENU:MODE_SHAYARI", title: "🌙 Shayari Mode", description: "Photo caption में शायरी" },
             { id: "BOTMENU:MODE_JOKES", title: "😄 Jokes Mode", description: "Photo caption में jokes" },
+            { id: "BOTMENU:IMPORT_SHAYARI", title: "📥 Import Shayari", description: "अगले संदेश में शायरी पेस्ट करें" },
+            { id: "BOTMENU:CLEAR_SHAYARI", title: "🗑️ Clear Saved Shayari", description: "सहेजी शायरी हटाएँ" },
             { id: "BOTMENU:HOME", title: "⬅️ Main Menu", description: "मुख्य मेन्यू पर लौटें" }
           ]
+        },
+        automation: {
+          text: "⚙️ AUTO REPLY SETTINGS\\nवर्तमान स्थिति के अनुसार ON/OFF करें।",
+          buttonText: "AUTO REPLY", title: "AUTOMATION",
+          rows: [
+            { id: "BOTMENU:THANKYOU_TOGGLE", title: "🙏 Thank You Auto Reply", description: "अभी: " + (thankYou.enabled ? "ON" : "OFF") },
+            { id: "BOTMENU:SHAYARI_REPLY_TOGGLE", title: "✍️ Shayari Auto Reply", description: "अभी: " + (shayariReply.enabled ? "ON" : "OFF") },
+            { id: "BOTMENU:HOME", title: "⬅️ Main Menu", description: "मुख्य मेन्यू पर लौटें" }
+          ]
+        },
+        groups: {
+          text: "👥 GROUP MANAGEMENT\\nकिस समूह की सेटिंग बदलनी है?",
+          buttonText: "SELECT GROUP", title: "GROUPS",
+          rows: [...groupRows, { id: "BOTMENU:HOME", title: "⬅️ Main Menu", description: "मुख्य मेन्यू पर लौटें" }]
+        },
+        stickers: {
+          text: "🎭 STICKER SETTINGS\\nSticker collection और reply की मौजूदा स्थिति।",
+          buttonText: "STICKER OPTIONS", title: "STICKERS",
+          rows: [
+            { id: "BOTMENU:STICKER_INFO", title: "📚 Collection Status", description: "Saved sticker count देखें" },
+            { id: "BOTMENU:HOME", title: "⬅️ Main Menu", description: "मुख्य मेन्यू पर लौटें" }
+          ]
+        },
+        media: {
+          text: "⬇️ MEDIA DOWNLOAD ACCESS\\nवर्तमान access toggle करें।",
+          buttonText: "MEDIA OPTIONS", title: "MEDIA ACCESS",
+          rows: [
+            { id: "BOTMENU:MEDIA_OWNER", title: "👤 Owner Download", description: "अभी: " + (media.ownerEnabled ? "ON" : "OFF") },
+            { id: "BOTMENU:MEDIA_PUBLIC", title: "🌐 Public Download", description: "अभी: " + (media.publicEnabled ? "ON" : "OFF") },
+            { id: "BOTMENU:HOME", title: "⬅️ Main Menu", description: "मुख्य मेन्यू पर लौटें" }
+          ]
+        },
+        group: {
+          text: "👥 " + extra + "\\nGroup security options चुनें।",
+          buttonText: "GROUP OPTIONS", title: "GROUP SETTINGS",
+          rows: (() => {
+            const id = Buffer.from(extra).toString("base64url");
+            const group = settings[extra] || {};
+            return [
+              { id: "BOTMENU:TOGGLE:antilink:" + id, title: "🔗 AntiLink " + (group.antilink ? "ON" : "OFF"), description: "इस समूह में links control करें" },
+              { id: "BOTMENU:TOGGLE:welcome:" + id, title: "👋 Welcome " + (group.welcome ? "ON" : "OFF"), description: "नए सदस्य का स्वागत" },
+              { id: "BOTMENU:GROUPS", title: "⬅️ Group List", description: "दूसरा समूह चुनें" },
+              { id: "BOTMENU:HOME", title: "🏠 Main Menu", description: "मुख्य मेन्यू" }
+            ];
+          })()
         }
       };
       const menu = menus[page] || menus.home;
       await sendWhatsAppDropdown(sock, notifyJid, {
-        text: menu.text,
-        title: menu.title,
-        buttonText: menu.buttonText,
-        footer: "PRADEEP KMT BOT",
-        ai: false,
+        text: menu.text, title: menu.title, buttonText: menu.buttonText,
+        footer: "PRADEEP KMT BOT", ai: false,
         sections: [{ title: menu.title, rows: menu.rows }]
       });
     }
     if (text.startsWith("BOTMENU:")) {
-      const action = text.slice("BOTMENU:".length).trim().toUpperCase();
+      const action = text.slice("BOTMENU:".length).trim();
       try {
         if (action === "HOME") await sendOwnerMenu("home");
         else if (action === "POSTING") await sendOwnerMenu("posting");
         else if (action === "SHAYARI") await sendOwnerMenu("shayari");
+        else if (action === "AUTOMATION") await sendOwnerMenu("automation");
+        else if (action === "GROUPS") await sendOwnerMenu("groups");
+        else if (action === "STICKERS") await sendOwnerMenu("stickers");
+        else if (action === "MEDIA") await sendOwnerMenu("media");
         else if (action === "START") {
-          if (typeof dashboardPhotoPostTrigger !== "function") throw new Error("Photo Posting controls अभी तैयार नहीं हैं। थोड़ी देर बाद फिर चुनें।");
+          if (typeof dashboardPhotoPostTrigger !== "function") throw new Error("Photo Posting controls अभी तैयार नहीं हैं।");
           const result = await dashboardPhotoPostTrigger();
-          await sock.sendMessage(notifyJid, { text: "✅ पोस्टिंग शुरू करने का अनुरोध मिल गया। कतार में फोटो: " + (result?.queued ?? photoPool.length) });
+          await sock.sendMessage(notifyJid, { text: "✅ पोस्टिंग शुरू। कतार में फोटो: " + (result?.queued ?? photoPool.length) });
+          await sendOwnerMenu("posting");
         } else if (action === "STOP") {
           if (typeof dashboardPhotoPostStopTrigger !== "function") throw new Error("Photo Posting controls अभी तैयार नहीं हैं।");
           await dashboardPhotoPostStopTrigger();
           await sock.sendMessage(notifyJid, { text: "⏹️ पोस्टिंग रोकने का अनुरोध भेज दिया गया।" });
+          await sendOwnerMenu("posting");
         } else if (action.startsWith("FORMAT_")) {
           const selectedFormat = ({ FORMAT_B: "bold", FORMAT_I: "italic", FORMAT_Q: "quote" })[action];
           if (!selectedFormat) throw new Error("अमान्य format विकल्प।");
@@ -1870,11 +1939,64 @@ async function startBot(phone) {
           saveSettings();
           await sock.sendMessage(notifyJid, { text: "✅ Photo caption mode: " + kind.toUpperCase() });
           await sendOwnerMenu("shayari");
+        } else if (action === "CAPTION_TOGGLE") {
+          const next = !getPhotoCaptionSettings().enabled;
+          updatePhotoCaptionEnabled(next);
+          await sock.sendMessage(notifyJid, { text: "📝 Photo Caption " + (next ? "ON" : "OFF") });
+          await sendOwnerMenu("posting");
+        } else if (action.startsWith("GAP_")) {
+          const seconds = Number(action.slice(4));
+          const gap = updatePhotoPostingGap(seconds);
+          await sock.sendMessage(notifyJid, { text: "⏱️ Posting gap " + gap + " seconds सेट हो गया।" });
+          await sendOwnerMenu("posting");
+        } else if (action === "CLEAR_QUEUE") {
+          await sock.sendMessage(notifyJid, { text: "⚠️ Queue साफ़ करने के लिए फिर से CLEAR QUEUE लिखें।" });
+        } else if (action === "IMPORT_SHAYARI") {
+          globalSettings.pendingMenuInput = { ownerKey, type: "shayari" };
+          await sock.sendMessage(notifyJid, { text: "📥 अब अगला संदेश में अपनी शायरी पेस्ट करें। कई शायरियाँ अलग-अलग लाइन/नंबर से भेज सकते हैं।" });
+        } else if (action === "CLEAR_SHAYARI") {
+          await sock.sendMessage(notifyJid, { text: "⚠️ Saved Shayari हटाने के लिए CLEAR SHAYARI लिखें।" });
+        } else if (action === "THANKYOU_TOGGLE") {
+          const current = getThankYouSettings();
+          updateThankYouSettings(!current.enabled, current.groupIds);
+          await sock.sendMessage(notifyJid, { text: "🙏 Thank You Auto Reply " + (!current.enabled ? "ON" : "OFF") + "। पहले से चुने गए groups सुरक्षित हैं।" });
+          await sendOwnerMenu("automation");
+        } else if (action === "SHAYARI_REPLY_TOGGLE") {
+          const current = getShayariReplySettings();
+          updateShayariReplySettings(!current.enabled, current.groupIds);
+          await sock.sendMessage(notifyJid, { text: "✍️ Shayari Auto Reply " + (!current.enabled ? "ON" : "OFF") + "। पहले से चुने गए groups सुरक्षित हैं।" });
+          await sendOwnerMenu("automation");
+        } else if (action === "MEDIA_OWNER" || action === "MEDIA_PUBLIC") {
+          const key = action === "MEDIA_OWNER" ? "ownerEnabled" : "publicEnabled";
+          const next = !getMediaAccess()[key];
+          updateMediaAccess(key, next);
+          await sock.sendMessage(notifyJid, { text: "⬇️ " + (key === "ownerEnabled" ? "Owner" : "Public") + " media access " + (next ? "ON" : "OFF") });
+          await sendOwnerMenu("media");
+        } else if (action === "STICKER_INFO") {
+          const st = getStickerSettings();
+          await sock.sendMessage(notifyJid, { text: "🎭 Sticker Library: " + st.libraryCount + "\\nCollection groups: " + st.collectionGroupIds.length + "\\nReply: " + (st.replyEnabled ? "ON" : "OFF") + "\\nReply groups: " + st.replyGroupIds.length + "\\nSound groups: " + st.soundStickerGroupIds.length });
+          await sendOwnerMenu("stickers");
+        } else if (action.startsWith("GROUP:")) {
+          const groupId = Buffer.from(action.slice(6), "base64url").toString("utf8");
+          const available = await getGroups();
+          const group = available.find(item => item.id === groupId);
+          if (!group) throw new Error("यह समूह अब उपलब्ध नहीं है। Group list refresh करें।");
+          await sendOwnerMenu("group", groupId);
+        } else if (action.startsWith("TOGGLE:")) {
+          const parts = action.split(":");
+          const key = parts[1];
+          const groupId = Buffer.from(parts.slice(2).join(":"), "base64url").toString("utf8");
+          if (!["antilink", "welcome"].includes(key) || !groupId.endsWith("@g.us")) throw new Error("Invalid group setting.");
+          const next = !(settings[groupId]?.[key] === true);
+          updateSetting(groupId, key, next);
+          const group = (await getGroups()).find(item => item.id === groupId);
+          await sock.sendMessage(notifyJid, { text: "✅ " + key.toUpperCase() + " " + (next ? "ON" : "OFF") + " — " + (group?.name || "Group") });
+          await sendOwnerMenu("group", groupId);
         } else if (action === "WATERMARK") {
-          await sock.sendMessage(notifyJid, { text: "💧 Watermark बदलने के लिए यह भेजें:\nWATERMARK\nआपका नया watermark" });
+          await sock.sendMessage(notifyJid, { text: "💧 Watermark बदलने के लिए यह भेजें:\\nWATERMARK\\nआपका नया watermark" });
         } else if (action === "STATUS") {
           const status = getPhotoPostingProgress();
-          await sock.sendMessage(notifyJid, { text: "📊 BOT STATUS\nConnection: " + connectionStatus + "\nPosting: " + status.status + "\nQueue में फोटो: " + photoPool.length + "\nProgress: " + status.sent + "/" + status.total + "\n" + (status.message || "") });
+          await sock.sendMessage(notifyJid, { text: "📊 BOT STATUS\\nConnection: " + connectionStatus + "\\nPosting: " + status.status + "\\nQueue में फोटो: " + photoPool.length + "\\nProgress: " + status.sent + "/" + status.total + "\\n" + (status.message || "") });
           await sendOwnerMenu("home");
         } else {
           await sendOwnerMenu("home");
