@@ -515,8 +515,8 @@ select option{background:#111b21!important;color:#f3f7ed!important}
 }
 </style>
 </head><body>
-<section id="login" class="login-scene"><div class="login-card"><form id="form" class="simple-login"><input id="pw" type="password" placeholder="Enter Password" aria-label="Password" required autocomplete="current-password"><button type="submit">Login</button><p id="err" class="err"></p></form></div></section>
-<div id="app" class="app-shell hidden">
+<!-- Password login screen removed. Open the private dashboard link sent to WhatsApp Self Chat. -->
+<div id="app" class="app-shell">
 <aside class="sidebar glass"><div class="profile-card unified-welcome-card">
  <div class="unified-welcome-top">
   <div class="profile-avatar unified-pk-logo">PK</div>
@@ -568,25 +568,7 @@ select option{background:#111b21!important;color:#f3f7ed!important}
   <div id="groupPostDeparted" style="margin-top:14px"></div>
 </section>
 </div></div></main></div>
-<script>
-(function(){
- const form=document.getElementById('form'), pw=document.getElementById('pw'), err=document.getElementById('err');
- if(!form||!pw||!err)return;
- form.addEventListener('submit',async function(e){
-  e.preventDefault();err.textContent='Logging in...';err.style.color='#fff';
-  try{
-   const response=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json','X-Panel-Request':'1'},credentials:'same-origin',body:JSON.stringify({password:pw.value,remember:!!document.getElementById('rememberMe')?.checked})});
-   let data={};try{data=await response.json()}catch{}
-   if(!response.ok)throw new Error(data.error||('Login request failed ('+response.status+')'));
-   const check=await fetch('/api/state',{credentials:'same-origin',cache:'no-store'});let stateData={};try{stateData=await check.json()}catch{}if(check.status===401)throw new Error('Login session cookie browser tak nahi pahunchi. Page ko normal Chrome tab me kholkar dobara login karein.');if(!check.ok)throw new Error(stateData.error||('Dashboard server error ('+check.status+'). Termux me npm start ka log check karein.'));
-   pw.value='';err.textContent='';
-   document.getElementById('login').classList.add('hidden');
-   document.getElementById('app').classList.remove('hidden');
-   if(typeof load==='function')load();
-  }catch(error){err.textContent=error.message||'Login failed. Please try again.';err.style.color='#ffd1d1'}
- });
-})();
-</script>
+
 <script>
 const el=id=>document.getElementById(id);let members=[];
 async function api(url,data){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),60000);try{let r=await fetch(url,{method:data?'POST':'GET',headers:data?{'Content-Type':'application/json','X-Panel-Request':'1'}:{},body:data?JSON.stringify(data):undefined,credentials:'same-origin',signal:controller.signal,cache:'no-store'});let j;try{j=await r.json()}catch{throw Error('Server returned an invalid response ('+r.status+')')}if(!r.ok)throw Error(j.error||'Request failed ('+r.status+')');return j}catch(e){if(e.name==='AbortError')throw Error('Dashboard API timeout: server se 60 seconds me response nahi aaya');throw e}finally{clearTimeout(timer)}}
@@ -672,7 +654,7 @@ el('startWebsiteImport').onclick=async()=>{const btn=el('startWebsiteImport');bt
 el('stopWebsiteImport').onclick=async()=>{const btn=el('stopWebsiteImport');btn.disabled=true;try{const result=await api('/api/web-import-stop',{});renderWebsiteImport(result);el('websiteImportMsg').textContent='Auto import stopped.'}catch(e){el('websiteImportMsg').textContent=e.message}finally{btn.disabled=false}};
 el('clearWebsiteImportHistory').onclick=async()=>{if(!await premiumConfirm('Import history reset करें? इससे वेबसाइट की पुरानी शायरी/जोक्स दोबारा import हो सकेंगे।'))return;const btn=el('clearWebsiteImportHistory');btn.disabled=true;try{const result=await api('/api/web-import-clear',{});renderWebsiteImport(result);el('websiteImportMsg').textContent='Import history cleared. अब START AUTO IMPORT दबाएँ; पुराना content दोबारा जाँचा जाएगा।'}catch(e){el('websiteImportMsg').textContent=e.message}finally{btn.disabled=false}};
 
-function show(){el('login').classList.add('hidden');el('app').classList.remove('hidden');load();connectLiveCounters();loadWebsiteImport();startGroupAutoRefresh()}
+function show(){el('app').classList.remove('hidden');load();connectLiveCounters();loadWebsiteImport();startGroupAutoRefresh()}
 let groupAutoRefreshTimer=null;function startGroupAutoRefresh(){if(groupAutoRefreshTimer)clearInterval(groupAutoRefreshTimer);groupAutoRefreshTimer=setInterval(()=>{if(!document.hidden&& !el('app').classList.contains('hidden'))load()},60000)}document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!el('app').classList.contains('hidden'))load()});
 function makeGroupAvatar(g){const avatar=document.createElement('span');avatar.className='group-dp';avatar.textContent=Array.from((g.name||g.id||'G').trim())[0]?.toUpperCase()||'G';avatar.setAttribute('aria-hidden','true');return avatar}
 function makeGroupName(g){const name=document.createElement('span');name.className='group-name';name.textContent=g.name||g.id;name.title=g.name||g.id;return name}
@@ -1949,3 +1931,8 @@ body {
 
 </body>
 </html>
+
+<script>
+// Start the dashboard directly; API access still requires the private WhatsApp link session.
+show();
+</script>
