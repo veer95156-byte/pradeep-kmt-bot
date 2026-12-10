@@ -157,54 +157,100 @@ function saveSettings() {
 // Module-level dashboard action: startDashboard is created outside startBot(),
 // so its callback must resolve this function from the module scope.
 
-const HINDI_SONG_CATALOG = {
-  "80s": [["Ek Do Teen","Tezaab · 1988"],["My Name Is Lakhan","Ram Lakhan · 1989"],["Papa Kehte Hain","Qayamat Se Qayamat Tak · 1988"],["Akele Hain To Kya Gham Hai","Qayamat Se Qayamat Tak · 1988"],["Mere Haathon Mein","Chandni · 1989"],["Chandni O Meri Chandni","Chandni · 1989"],["Tirchi Topiwale","Tridev · 1989"],["Oye Oye","Tridev · 1989"],["Hawa Hawai","Mr India · 1987"],["I Am A Disco Dancer","Disco Dancer · 1982"]],
-  "90s": [["Pehla Nasha","Jo Jeeta Wohi Sikandar · 1992"],["Chura Ke Dil Mera","Main Khiladi Tu Anari · 1994"],["Tip Tip Barsa Pani","Mohra · 1994"],["Tu Cheez Badi Hai Mast Mast","Mohra · 1994"],["Didi Tera Devar Deewana","Hum Aapke Hain Koun · 1994"],["Tujhe Dekha To","Dilwale Dulhania Le Jayenge · 1995"],["Ho Gaya Hai Tujhko","Dilwale Dulhania Le Jayenge · 1995"],["Kuch Kuch Hota Hai","Kuch Kuch Hota Hai · 1998"],["Chaiyya Chaiyya","Dil Se · 1998"],["Dil To Pagal Hai","Dil To Pagal Hai · 1997"]],
-  "new": [["Shararat","Dhurandhar · 2026"],["Gehra Hua","Dhurandhar · 2026"],["Jaiye Sajana","2026"],["Sheesha","2026"],["KALYANI (Remix)","2026"],["Thummak Thummak","Vvaan · 2026"],["Bhabhi Tabaahi","Nayyi Navelli · 2026"],["Rangiyara","Haiwaan · 2026"],["Khwaab Dekhoon","Ek Din · 2026"],["Thehro Dekhenge Hum Kab Tak","Governor · 2026"]]
-};
+const LICENSED_HINDI_MUSIC_PAGE = "https://abhishekchaudhary.com/ncs";
+const LICENSED_HINDI_MUSIC_HOST = "abhishekchaudhary.com";
 function getHindiSongSettings() {
   settings.__global ||= {};
-  settings.__global.hindiSongSender ||= { used: { "80s": [], "90s": [], new: [] }, groupIds: [] };
+  settings.__global.hindiSongSender ||= { used: [], groupIds: [] };
   const state = settings.__global.hindiSongSender;
-  state.used ||= { "80s": [], "90s": [], new: [] };
+  state.used = Array.isArray(state.used) ? state.used : [];
   state.groupIds = Array.isArray(state.groupIds) ? state.groupIds.filter(id => typeof id === "string" && id.endsWith("@g.us")) : [];
-  return { groupIds: [...state.groupIds], used: Object.fromEntries(["80s","90s","new"].map(k => [k, Array.isArray(state.used[k]) ? state.used[k] : []])) };
+  return { groupIds: [...state.groupIds], usedCount: state.used.length, catalog: "Licensed Hindi/Urdu MP3" };
 }
 function updateHindiSongGroups(groupIds) {
   if (!Array.isArray(groupIds) || groupIds.length > 100 || groupIds.some(id => typeof id !== "string" || !id.endsWith("@g.us"))) throw new Error("Invalid group selection");
   settings.__global ||= {};
-  settings.__global.hindiSongSender ||= { used: { "80s": [], "90s": [], new: [] }, groupIds: [] };
+  settings.__global.hindiSongSender ||= { used: [], groupIds: [] };
   settings.__global.hindiSongSender.groupIds = [...new Set(groupIds)];
   saveSettings();
   return getHindiSongSettings();
 }
+async function getLicensedHindiCatalog() {
+  const response = await fetch(LICENSED_HINDI_MUSIC_PAGE, {
+    headers: { "User-Agent": "Mozilla/5.0 PRADEEP-KMT-BOT licensed-audio catalog", "Accept": "text/html" },
+    signal: AbortSignal.timeout(20000)
+  });
+  if (!response.ok) throw new Error("Licensed music catalog unavailable (HTTP " + response.status + ").");
+  const html = await response.text();
+  if (html.length > 3000000 || !/Creative Commons Attribution 4\.0|CC BY 4\.0/i.test(html)) throw new Error("Catalog license could not be verified; no audio was downloaded.");
+  const found = [];
+  const seen = new Set();
+  for (const match of html.matchAll(/href=["']([^"'<>]+\.mp3(?:\?[^"']*)?)["']/gi)) {
+    let url;
+    try { url = new URL(match[1], LICENSED_HINDI_MUSIC_PAGE); } catch { continue; }
+    if (url.protocol !== "https:" || url.hostname !== LICENSED_HINDI_MUSIC_HOST || !url.pathname.startsWith("/media/audio/") || seen.has(url.href)) continue;
+    seen.add(url.href);
+    const slug = decodeURIComponent(path.basename(url.pathname, ".mp3"));
+    const title = slug.replace(/[-_]+/g, " ").replace(/\b(v\d+)\b/gi, (_, v) => v.toUpperCase()).replace(/\s+/g, " ").trim();
+    found.push({ title, url: url.href, slug });
+  }
+  if (found.length < 5) throw new Error("Catalog में अभी 5 सत्यापित MP3 नहीं मिले।");
+  return found;
+}
+async function downloadLicensedHindiTrack(track) {
+  const dir = path.join(process.cwd(), "licensed_music_cache");
+  await fs.promises.mkdir(dir, { recursive: true });
+  const file = path.join(dir, track.slug + ".mp3");
+  try {
+    const stat = await fs.promises.stat(file);
+    if (stat.size > 1024 && stat.size <= 20971520) return await fs.promises.readFile(file);
+  } catch {}
+  const response = await fetch(track.url, { headers: { "User-Agent": "Mozilla/5.0 PRADEEP-KMT-BOT audio download" }, signal: AbortSignal.timeout(45000) });
+  if (!response.ok) throw new Error("MP3 download failed for " + track.title + " (HTTP " + response.status + ").");
+  const type = response.headers.get("content-type") || "";
+  const buffer = Buffer.from(await response.arrayBuffer());
+  if ((!type.includes("audio") && !/\.mp3(?:\?|$)/i.test(track.url)) || buffer.length < 1024 || buffer.length > 20971520) throw new Error("Downloaded file failed audio validation: " + track.title);
+  await fs.promises.writeFile(file, buffer);
+  return buffer;
+}
 async function sendHindiSongs(category, groupIds) {
   if (!activeSocket || connectionStatus !== "connected") throw new Error("WhatsApp bot connected नहीं है।");
-  if (!Object.prototype.hasOwnProperty.call(HINDI_SONG_CATALOG, category)) throw new Error("Invalid song category");
+  if (category !== "licensed") throw new Error("केवल अनुमति-प्राप्त Licensed Hindi Songs कैटलॉग उपलब्ध है।");
   if (!Array.isArray(groupIds) || groupIds.length < 1 || groupIds.length > 50 || groupIds.some(id => typeof id !== "string" || !id.endsWith("@g.us"))) throw new Error("कम-से-कम एक और अधिकतम 50 ग्रुप चुनें।");
   const currentGroups = await getGroups();
   const allowed = new Set(currentGroups.map(g => g.id));
-  const targets = [...new Set(groupIds)].filter(id => allowed.has(id));
-  if (!targets.length || targets.length !== new Set(groupIds).size) throw new Error("कुछ चुने हुए ग्रुप अब उपलब्ध नहीं हैं। ग्रुप सूची refresh करें।");
+  const targets = [...new Set(groupIds)];
+  if (!targets.length || targets.some(id => !allowed.has(id))) throw new Error("कुछ चुने हुए ग्रुप अब उपलब्ध नहीं हैं। ग्रुप सूची refresh करें।");
+  settings.__global ||= {};
+  settings.__global.hindiSongSender ||= { used: [], groupIds: [] };
   const global = settings.__global.hindiSongSender;
-  const used = new Set(global.used[category] || []);
-  const available = HINDI_SONG_CATALOG[category].filter(([title]) => !used.has(title));
-  if (available.length < 5) throw new Error("इस कैटेगरी में केवल " + available.length + " नए लिंक बचे हैं। दोहराव रोकने के लिए अभी 5 नहीं भेजे जा सकते।");
+  global.used = Array.isArray(global.used) ? global.used : [];
+  const catalog = await getLicensedHindiCatalog();
+  const used = new Set(global.used);
+  const available = catalog.filter(track => !used.has(track.url));
+  if (available.length < 5) throw new Error("इस लाइसेंस प्राप्त कैटलॉग में अभी केवल " + available.length + " नए गाने बचे हैं।");
   const batch = available.slice(0, 5);
-  let sent = 0;
+  const files = [];
+  for (const track of batch) files.push({ track, buffer: await downloadLicensedHindiTrack(track) });
+  let sentGroups = 0;
   for (const groupId of targets) {
-    const lines = batch.map(([title,album],index) => (index+1)+". 🎵 "+title+" — "+album+"\nhttps://www.youtube.com/results?search_query="+encodeURIComponent(title+" "+album+" official song"));
-    await activeSocket.sendMessage(groupId, { text: "🎶 HINDI SONGS · "+({ "80s":"80s CLASSICS", "90s":"90s CLASSICS", new:"NEW HINDI SONGS" }[category])+"\n\n"+lines.join("\n\n")+"\n\n▶️ Official music/video search links" });
-    sent++;
-    if (sent === 1) {
-      // Reserve the batch after the first confirmed delivery so a partial
-      // multi-group failure cannot cause the same songs to be sent twice.
-      global.used[category] = [...(global.used[category] || []), ...batch.map(([title]) => title)];
+    for (const { track, buffer } of files) {
+      await activeSocket.sendMessage(groupId, {
+        audio: buffer,
+        mimetype: "audio/mpeg",
+        ptt: false,
+        fileName: track.slug + ".mp3",
+        caption: "🎵 " + track.title + "\nSong: " + track.title + " by Abhishek Chaudhary\nSource: " + LICENSED_HINDI_MUSIC_PAGE + "\nLicense: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+      });
+      await new Promise(resolve => setTimeout(resolve, 1300));
+    }
+    sentGroups++;
+    if (sentGroups === 1) {
+      global.used.push(...batch.map(track => track.url));
       saveSettings();
     }
-    await new Promise(resolve => setTimeout(resolve, 1200));
   }
-  return { sentGroups: sent, songs: batch.map(([title]) => title), remaining: HINDI_SONG_CATALOG[category].length - global.used[category].length };
+  return { sentGroups, songs: batch.map(track => track.title), remaining: Math.max(0, catalog.length - global.used.length), format: "MP3 audio" };
 }
 
 function clearShayariAutoComments() {
