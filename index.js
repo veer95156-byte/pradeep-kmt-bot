@@ -2196,8 +2196,8 @@ if (getImportSettings().running) startWebsiteImport();
 try {
   await startDashboard({
     getStatus: () => ({ connected: connectionStatus === "connected", status: connectionStatus }),
-    getWhatsAppProfileName: () => sock?.user?.name || sock?.user?.verifiedName || "",
-    updateWhatsAppProfileName: async (name) => { if (!sock || connectionStatus !== "connected") throw new Error("WhatsApp connected नहीं है।"); await sock.updateProfileName(name); if (sock.user) sock.user.name = name; return name; },
+    getWhatsAppProfileName: () => state?.creds?.me?.name || sock?.user?.name || sock?.user?.verifiedName || "",
+    updateWhatsAppProfileName: async (name) => { if (!sock || connectionStatus !== "connected") throw new Error("WhatsApp connected नहीं है।"); await sock.updateProfileName(name); if (state?.creds?.me) state.creds.me.name = name; if (sock.user) sock.user.name = name; await saveCreds(); return name; },
     getSettings: () => settings,
     getMediaAccess,
     updateMediaAccess,
