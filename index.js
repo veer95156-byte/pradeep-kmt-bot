@@ -316,68 +316,94 @@ function clearSavedShayari() {
 async function importDashboardShayari(rawText) {
   if (typeof rawText !== "string" || !rawText.trim()) throw new Error("पहले Shayari paste करें।");
   if (rawText.length > 7000) throw new Error("एक बार में अधिकतम 7000 characters import करें।");
-  const cleanLine = line => line.trim()
-    .replace(/^\s*(?:[-_=*.·•🌿🌸🍃🌺🌷]+\s*){3,}$/u, "")
-    .replace(/^\s*(?:\*{1,2}|#{1,3})\s*(?:SHAYARI|शायरी)\s*\d*\s*(?:\*{1,2})?\s*[🌙💌📩✨💖❤️🌹]*\s*$/iu, "")
-    .replace(/^\s*(?:SHAYARI|शायरी)\s*\d+\s*[🌙💌📩✨💖❤️🌹]*\s*$/iu, "")
-    .replace(/^\s*\[?SHAYARI_(?:START|END)\]?\s*$/i, "");
-  const lines = rawText.replace(/\r/g, "").split("\n").map(cleanLine);
-  const blocks = [];
-  let current = [];
-  const flush = () => { const value = current.join("\n").trim(); if (value) blocks.push(value); current = []; };
-  for (const line of lines) {
-    if (!line) { if (current.length) flush(); continue; }
-    if (/^\s*(?:\d{1,4}[.)、:-]|[0-9️⃣]+\s*[-.)、:]|#\s*\d+)\s*/u.test(line)) {
-      flush();
-      const content = line.replace(/^\s*(?:\d{1,4}[.)、:-]|[0-9️⃣]+\s*[-.)、:]|#\s*\d+)\s*/, "").trim();
-      if (content) current.push(content);
+  const lines = rawText.replace(/\r/g, "").split("\n");
+  const entries = [];
+  let current = [], currentNumber = null;
+  const flush = () => {
+    const value = current.join("\n").trim().replace(/^\s*[*_~]+|[*_~]+\s*$/g, "").trim();
+    if (value) entries.push({ number: currentNumber, text: value });
+    current = []; currentNumber = null;
+  };
+  const isDivider = line => /^(?:[-_=*.·•🌿🌸🍃🌺🌷]+\s*){3,}$/u.test(line.trim());
+  const headingNumber = line => {
+    const clean = line.trim().replace(/^[*#\s]+|[*#\s]+$/g, "");
+    const m = clean.match(/^(?:SHAYARI|शायरी)\s*#?\s*(\d+)\s*[🌙💌📩✨💖❤️🌹]*$/iu);
+    return m ? Number(m[1]) : null;
+  };
+  const numberedLine = line => {
+    const m = line.trim().match(/^(?:#\s*)?(\d{1,4})\s*[.)、:-]\s*(.*)$/u);
+    return m ? { number: Number(m[1]), text: m[2].trim() } : null;
+  };
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line || isDivider(line)) { if (!line && current.length) flush(); continue; }
+    if (/^\[?SHAYARI_(?:START|END)\]?$/i.test(line)) continue;
+    const heading = headingNumber(line);
+    if (heading !== null) { flush(); currentNumber = heading; continue; }
+    const numbered = numberedLine(line);
+    if (numbered) {
+      flush(); currentNumber = numbered.number;
+      if (numbered.text) current.push(numbered.text);
       continue;
     }
-    if (/^\s*(?:[-_=*.·•🌿🌸🍃🌺🌷]+\s*){3,}$/u.test(line) || /^\s*(?:\*{1,2}|#{1,3})?\s*(?:SHAYARI|शायरी)\s*\d*/iu.test(line)) continue;
-    current.push(line);
+    current.push(rawLine.trim());
   }
   flush();
-  const candidates = blocks.map(x => x.replace(/^\s*[*_~]+|[*_~]+\s*$/g, "").trim()).filter(x => {
-    const words = x.split(/\s+/).filter(Boolean);
-    return words.length >= 4 && /[\p{L}\p{N}]/u.test(x);
+  const candidates = entries.filter(entry => {
+    const words = entry.text.split(/\s+/).filter(Boolean);
+    return words.length >= 4 && /[\p{L}\p{N}]/u.test(entry.text);
   });
   if (!candidates.length) throw new Error("कोई Shayari पहचान में नहीं आई। हर Shayari को अलग paragraph या number से अलग करें।");
+  const numbered = candidates.map(x => x.number).filter(Number.isInteger);
+  const numberCounts = new Map();
+  for (const n of numbered) numberCounts.set(n, (numberCounts.get(n) || 0) + 1);
+  const uniqueNumbers = [...numberCounts.keys()].sort((a,b)=>a-b);
+  const missingNumbers = [];
+  if (uniqueNumbers.length) for (let n=uniqueNumbers[0]; n<=uniqueNumbers[uniqueNumbers.length-1]; n++) if (!numberCounts.has(n)) missingNumbers.push(n);
+  const duplicateNumbers = [...numberCounts.entries()].filter(([,count])=>count>1).map(([n])=>n);
+  const seriesText = uniqueNumbers.length ? "सीरीज़: " + uniqueNumbers[0] + " से " + uniqueNumbers[uniqueNumbers.length-1] : "सीरीज़: नंबर नहीं मिले";
+  const missingText = missingNumbers.length ? missingNumbers.join(", ") : "कोई नहीं";
+  const duplicateText = duplicateNumbers.length ? duplicateNumbers.join(", ") : "कोई नहीं";
   settings.__global ??= {};
   settings.__global.savedPhotoCaptions ??= { shayari: [], jokes: [] };
   const list = settings.__global.savedPhotoCaptions.shayari;
   const normalize = value => String(value).toLocaleLowerCase("hi").replace(/[\p{P}\p{S}\s]+/gu, "");
-  const known = new Set(list.map(normalize));
-  let added = 0, duplicates = 0;
-  for (const item of candidates) {
-    const key = normalize(item);
-    if (!key || known.has(key)) { duplicates++; continue; }
-    list.push(item);
-    known.add(key);
-    added++;
+  const hasEmoji = value => /[\p{Extended_Pictographic}\uFE0F]/u.test(value);
+  const known = new Map(list.map((value,index)=>[normalize(value),index]));
+  let added = 0, duplicates = 0, emojiUpdated = 0;
+  for (const entry of candidates) {
+    const item = entry.text, key = normalize(item);
+    if (!key) continue;
+    if (known.has(key)) {
+      duplicates++;
+      const index = known.get(key);
+      if (hasEmoji(item) && !hasEmoji(list[index])) { list[index] = item; emojiUpdated++; }
+      continue;
+    }
+    list.push(item); known.set(key,list.length-1); added++;
   }
   saveSettings();
-  const result = { recognized: candidates.length, added, duplicates, total: list.length };
-  // Keep the previous workflow: send the import report to the connected account's own WhatsApp chat.
+  const result = { recognized:candidates.length, numberedHeadings:numbered.length, series:seriesText, missingNumbers:missingText, duplicateNumbers:duplicateText, added, emojiUpdated, duplicates, total:list.length };
   try {
     const socket = activeSocket;
     const ownerJid = socket?.user?.id ? jidNormalizedUser(socket.user.id) : "";
     if (socket && ownerJid) {
       await socket.sendMessage(ownerJid, { text:
-        "✅ SHAYARI इम्पोर्ट पूरा।\\n" +
-        "पहचानी गई रचनाएँ: " + result.recognized + "\\n" +
-        "नई जोड़ी गईं: " + result.added + "\\n" +
-        "डुप्लीकेट रचनाएँ: " + result.duplicates + "\\n" +
-        "कुल सेव रचनाएँ: " + result.total
+        "✅ SHAYARI इम्पोर्ट पूरा।\n" +
+        "पहचानी गई रचनाएँ: " + result.recognized.toString().padStart(3,"0") + "\n" +
+        "नंबर वाली हेडिंग: " + result.numberedHeadings.toString().padStart(3,"0") + "\n" +
+        result.series + "\n" +
+        "छूटे नंबर: " + result.missingNumbers + "\n" +
+        "दोहराए नंबर: " + result.duplicateNumbers + "\n" +
+        "नई जोड़ी गईं: " + result.added.toString().padStart(3,"0") + "\n" +
+        "इमोजी सहित अपडेट हुईं: " + result.emojiUpdated + "\n" +
+        "डुप्लीकेट रचनाएँ: " + result.duplicates + "\n" +
+        "कुल सेव: " + result.total.toString().padStart(3,"0")
       });
-    } else {
-      console.warn("[Shayari Import] WhatsApp socket is not connected; dashboard import saved without self-chat notification.");
-    }
-  } catch (error) {
-    console.error("[Shayari Import] Self-chat notification failed:", error.message);
-  }
+    } else console.warn("[Shayari Import] WhatsApp socket is not connected; import saved without self-chat notification.");
+  } catch (error) { console.error("[Shayari Import] Self-chat notification failed:", error.message); }
   return result;
 }
-
 function importDashboardPhoto(data) {
   if (!data || typeof data.base64 !== "string" || data.base64.length > 14 * 1024 * 1024) throw new Error("एक फोटो 10 MB से छोटी होनी चाहिए।");
   const mime = String(data.mime || "").toLowerCase();
