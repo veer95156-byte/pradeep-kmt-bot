@@ -2071,8 +2071,13 @@ async function startBot(phone) {
         const destinationNames = selectedGroups.map(([id, group]) => group.subject || id);
         photoPostingProgress.message = "ग्रुप मिल गए हैं; फोटो फाइलें तैयार की जा रही हैं…";
         console.log("[Photo Posting] Selected groups:", destinationNames);
-        // Build the batch before reading prepared.length for live progress.
-        const batch = photoPool.slice(0, pairCount);
+        // Randomize the entire photo queue so posting never follows import/number order.
+        // Queue entries are still consumed only after every selected group accepts delivery.
+        const batch = photoPool.slice();
+        for (let i = batch.length - 1; i > 0; i--) {
+          const j = crypto.randomInt(i + 1);
+          [batch[i], batch[j]] = [batch[j], batch[i]];
+        }
         // Randomly draw from the FULL saved collection, not the first imported batch or numeric order.
         // Each saved caption is used once per shuffled cycle; if the photo queue is longer,
         // start another shuffled cycle and avoid repeating the previous cycle's last caption first.
