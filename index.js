@@ -1726,7 +1726,7 @@ async function startBot(phone) {
         photoPostingProgress.total = pairCount;
         photoPostingProgress.remaining = pairCount;
         photoPostingProgress.message = "फोटो की कतार मिल गई है; WhatsApp ग्रुप लोड हो रहे हैं…";
-        console.log("[Photo Posting] Queue ready:", { ownerKey, photos: pairCount, captions: available.length });
+        console.log("[Photo Posting] Queue ready:", { ownerKey, photos: pairCount, captions: captions.length });
         // Avoid leaving the tracker stuck forever if WhatsApp group metadata does not respond.
         let groupFetchTimer;
         let groups;
