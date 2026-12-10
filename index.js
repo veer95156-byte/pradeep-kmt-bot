@@ -1244,8 +1244,12 @@ async function startBot(phone) {
     const choices=pool.filter(line=>!recentComments.includes(line));
     const replyPool=choices.length?choices:pool;
     const reply=replyPool[crypto.randomInt(replyPool.length)];
+    const replyOwnerKey=jidNormalizedUser(sock.user?.id||"");
+    const activeReplyFormat=settings.__global?.shayariFormatByOwner?.[replyOwnerKey]||"italic";
+    const cleanReply=String(reply).replace(/^>+\\s*/,"").trim();
+    const formattedReply=activeReplyFormat==="bold"?"*"+cleanReply+"*":activeReplyFormat==="quote"?"> "+cleanReply:"_"+cleanReply+"_";
     try {
-      await sock.sendMessage(groupId,{text:reply},{quoted:msg});
+      await sock.sendMessage(groupId,{text:formattedReply},{quoted:msg});
       seen.push(messageId);if(seen.length>500)seen.splice(0,seen.length-400);
       history.push(reply);if(history.length>100)history.splice(0,history.length-80);
       g.shayariReplyLastSentAt[groupId]=now;
