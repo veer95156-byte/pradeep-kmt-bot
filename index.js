@@ -1859,7 +1859,7 @@ async function startBot(phone) {
           {id:"BOTMENU:MEDIA_PUBLIC",title:"🌐 PUBLIC DOWNLOAD",description:"Toggle public access"},
           {id:"BOTMENU:HOME",title:"⬅️ MAIN MENU",description:"मुख्य मेन्यू"}
         ]},
-        picker:{text:"🎯 "+({photo:"PHOTO POSTING GROUPS",thankyou:"THANK YOU REPLY GROUPS",shayari:"SHAYARI REPLY GROUPS"}[extra]||"GROUP SELECTOR")+"\nचुनने के लिए group पर tap करें। चुने हुए groups पर ✓ दिखेगा।",title:"GROUP SELECTOR",buttonText:"SELECT GROUP",rows:(()=>{
+        picker:{text:"🎯 "+({photo:"PHOTO POSTING GROUPS",thankyou:"THANK YOU REPLY GROUPS",shayari:"SHAYARI REPLY GROUPS"}[extra]||"GROUP SELECTOR")+"\nएक बार में एक group चुनें और नीचे Send दबाएँ। सूची फिर आएगी; पहले चुने हुए groups ✓ बने रहेंगे। जितने चाहें groups चुन सकते हैं।",title:"GROUP SELECTOR",buttonText:"SELECT GROUP",rows:(()=>{
           const page=Number(globalSettings.menuGroupPage||0);
           const startAt=page*7;
           const selected=extra==="photo"?caption.photoTargetGroupIds:extra==="thankyou"?thankYou.groupIds:shayariReply.groupIds;
