@@ -1649,5 +1649,67 @@ button:disabled{opacity:.48!important;filter:grayscale(.3)!important}
 @media(max-width:720px){#app .sidebar{display:block!important;margin:0 0 12px!important;padding:0!important}#app .sidebar .unified-welcome-card{padding:14px!important;margin:0 0 14px!important}#app .unified-welcome-bottom{grid-template-columns:1fr;gap:10px}#app .unified-goodday{font-size:19px}#app .unified-live-grid{grid-template-columns:1fr 1fr}#app .unified-live-item:first-child{grid-column:1/-1}#app .unified-pk-logo{flex-basis:56px!important;width:56px!important;height:56px!important;font-size:22px!important}#app .unified-welcome-top .profile-quick-actions .quick-action{width:46px!important;height:46px!important;min-width:46px!important}}
 @media(max-width:380px){#app .unified-welcome-top{gap:8px}#app .unified-welcome-top .profile-quick-actions{gap:5px!important}#app .unified-welcome-top .profile-quick-actions .quick-action{width:40px!important;height:40px!important;min-width:40px!important;font-size:20px!important}}
 </style>
+
+<style id="compact-unified-welcome-card">
+/* Compact the combined owner + control-center card on phones. */
+#app .sidebar .unified-welcome-card{
+  padding:12px!important;
+  margin:0 0 14px!important;
+  border-radius:22px!important;
+}
+#app .unified-welcome-top{
+  gap:10px!important;
+  padding-bottom:10px!important;
+}
+#app .unified-pk-logo{
+  flex:0 0 50px!important;
+  width:50px!important;
+  height:50px!important;
+  font-size:21px!important;
+  border-radius:15px!important;
+}
+#app .unified-welcome-top .profile-greeting{font-size:15px!important;line-height:1.15!important}
+#app .unified-welcome-top .profile-caption{font-size:9px!important;letter-spacing:1.5px!important;margin-top:3px!important}
+#app .unified-owner-name{margin-top:5px!important;font-size:12px!important;line-height:1.2!important}
+#app .unified-owner-phone{margin-top:3px!important;font-size:11px!important;line-height:1.2!important}
+#app .unified-owner-role{margin-top:4px!important;padding:4px 7px!important;font-size:8px!important}
+#app .unified-welcome-top .profile-quick-actions{gap:6px!important}
+#app .unified-welcome-top .profile-quick-actions .quick-action{
+  width:43px!important;height:43px!important;min-width:43px!important;
+  border-radius:13px!important;font-size:20px!important;
+}
+#app .unified-welcome-bottom{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  gap:10px!important;padding-top:10px!important;align-items:center!important;
+}
+#app .unified-eyebrow{font-size:8px!important;letter-spacing:1.2px!important}
+#app .unified-goodday{font-size:16px!important;line-height:1.18!important;margin-top:5px!important}
+#app .unified-subtitle{font-size:10px!important;line-height:1.35!important;margin:5px 0 7px!important}
+#app .unified-greeting-block #status{font-size:9px!important;padding:5px 8px!important;max-width:100%!important}
+#app .unified-live-grid{grid-template-columns:1fr 1fr!important;gap:6px!important}
+#app .unified-live-item{padding:7px 8px!important;gap:6px!important;border-radius:11px!important}
+#app .unified-live-item:first-child{grid-column:1/-1!important;min-height:58px!important}
+#app .unified-live-item strong{font-size:12px!important}
+#app .unified-live-item small,#app .unified-live-item>span:not(.time-live-dot){font-size:8px!important}
+#app .unified-live-item .time-logout{padding:6px 7px!important;font-size:9px!important}
+#app .unified-live-item.owner-stat{min-height:48px!important}
+@media(max-width:720px){
+  #app .sidebar .unified-welcome-card{padding:12px!important;margin-bottom:12px!important}
+  #app .unified-welcome-bottom{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:9px!important}
+  #app .unified-live-grid{grid-template-columns:1fr 1fr!important}
+  #app .unified-live-item:first-child{grid-column:1/-1!important}
+  #app .unified-pk-logo{flex-basis:48px!important;width:48px!important;height:48px!important;font-size:20px!important}
+  #app .unified-welcome-top .profile-quick-actions .quick-action{width:42px!important;height:42px!important;min-width:42px!important}
+}
+@media(max-width:380px){
+  #app .unified-welcome-top{gap:7px!important}
+  #app .unified-pk-logo{flex-basis:42px!important;width:42px!important;height:42px!important;font-size:18px!important}
+  #app .unified-welcome-top .profile-quick-actions{gap:4px!important}
+  #app .unified-welcome-top .profile-quick-actions .quick-action{width:36px!important;height:36px!important;min-width:36px!important;font-size:18px!important}
+  #app .unified-goodday{font-size:14px!important}
+  #app .unified-subtitle{font-size:9px!important}
+  #app .unified-live-item .time-logout{padding:5px 6px!important;font-size:8px!important}
+}
+</style>
 </body>
 </html>
