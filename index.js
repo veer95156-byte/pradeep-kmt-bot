@@ -1751,6 +1751,18 @@ async function startBot(phone) {
     globalSettings.photoCaptionModeByOwner ||= {};
     let photoPool=globalSettings.shayariPhotoPools[ownerKey] ||= [];
 
+    // One-letter self-chat commands select the format for future photo shayari.
+    const formatCommands = { B: "bold", I: "italic", Q: "quote" };
+    if (text.length === 1 && Object.prototype.hasOwnProperty.call(formatCommands, text.toUpperCase())) {
+      globalSettings.shayariFormatByOwner ||= {};
+      const selectedFormat = formatCommands[text.toUpperCase()];
+      globalSettings.shayariFormatByOwner[ownerKey] = selectedFormat;
+      saveSettings();
+      const formatNames = { bold: "Bold", italic: "Italic", quote: "Quote" };
+      await sock.sendMessage(notifyJid, { text: "✅ Shayari format एक्टिव: " + formatNames[selectedFormat] + "\\nअब आगे की फोटो शायरी इसी स्टाइल में जाएगी।" });
+      return true;
+    }
+
     if (/^WATERMARK\s*$/i.test(text)) {
       await sock.sendMessage(notifyJid, { text: "अपना watermark सेट करने के लिए इस format में भेजें:\nWATERMARK\nआपका watermark" });
       return true;
@@ -1919,9 +1931,13 @@ async function startBot(phone) {
               // Resolve the latest watermark immediately before every delivery.
               // A self-chat WATERMARK update is persisted in shared settings, so the
               // next group/photo in this same run automatically uses the new value.
+              const activeFormat = globalSettings.shayariFormatByOwner?.[ownerKey] || "italic";
               const liveCaption = item.originalCaption.split(/\r?\n/).map(line => {
-                const clean = line.trim().replace(/\*/g, "").replace(/^_+|_+$/g, "").trim();
-                return clean ? "_" + clean + "_" : "";
+                const clean = line.trim().replace(/^>+\\s*/, "").replace(/\\*/g, "").replace(/^_+|_+$/g, "").trim();
+                if (!clean) return "";
+                if (activeFormat === "bold") return "*" + clean + "*";
+                if (activeFormat === "quote") return "> " + clean;
+                return "_" + clean + "_";
               }).join("\n") + "\n\n\n" + getWatermarkText();
               const sendResult = await sock.sendMessage(groupId, { image: imageBuffer, mimetype: "image/jpeg", caption: liveCaption });
               const confirmedRemoteJid = sendResult?.key?.remoteJid;
