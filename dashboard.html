@@ -515,7 +515,7 @@ select option{background:#111b21!important;color:#f3f7ed!important}
 }
 </style>
 </head><body>
-<section id="login" class="login-scene"><div class="login-cloud cloud-one"></div><div class="login-cloud cloud-two"></div><div class="login-card"><div class="login-logo" aria-hidden="true"><span>P</span><i>K</i></div><div class="login-heading">Welcome Back</div><div class="login-subtitle">Sign in to continue</div><div class="login-form-wrap"><div class="login-brand">PRADEEP KMT BOT · OWNER ACCESS</div><form id="form"><label class="login-input"><span>♙</span><input id="pw" type="password" placeholder="Owner Password" required autocomplete="current-password"></label><label class="remember-row"><input id="rememberMe" type="checkbox"><span class="remember-box"></span><span>Remember me <small>Keep me signed in on this device</small></span></label><button type="submit">Login <b>➜</b></button><p id="err" class="err"></p></form><p class="login-private">♙ &nbsp; Secure private owner access</p></div></div></section>
+<section id="login" class="login-scene"><div class="login-card"><form id="form" class="simple-login"><input id="pw" type="password" placeholder="Enter Password" aria-label="Password" required autocomplete="current-password"><button type="submit">Login</button><p id="err" class="err"></p></form></div></section>
 <div id="app" class="app-shell hidden">
 <aside class="sidebar glass"><div class="profile-card"><div class="profile-avatar">👧🏻</div><div><div class="profile-greeting">Hi, Admin! <span>✦</span></div><div class="profile-caption">PRADEEP KMT BOT</div></div></div>
 <nav class="nav"><a class="active" href="#overview"><span class="nav-icon">⌂</span>Overview</a><a href="#download-section"><span class="nav-icon">⇩</span>Downloads</a><a href="#photo-caption-section"><span class="nav-icon">✎</span>Photo Captions</a><a href="#groups-section"><span class="nav-icon">▥</span>Groups</a><a href="#zero-section"><span class="nav-icon">♧</span>0 POST Members</a></nav>
@@ -1322,6 +1322,16 @@ button:disabled{opacity:.48!important;filter:grayscale(.3)!important}
  color:#35172d!important;border:1px solid rgba(255,240,247,.68)!important;
  border-radius:16px!important;
 }
+
+
+/* Minimal compact password-only login */
+#login.login-scene{min-height:100svh!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:20px!important;background:radial-gradient(ellipse at 20% 15%,rgba(255,160,205,.22),transparent 42%),linear-gradient(135deg,rgba(52,24,48,.35),rgba(94,43,80,.24))!important}
+#login .login-card{width:min(100%,350px)!important;padding:22px!important;margin:auto!important;background:rgba(255,205,228,.10)!important;border:1px solid rgba(255,210,232,.42)!important;border-radius:22px!important;box-shadow:0 12px 32px rgba(20,5,18,.12),inset 0 1px rgba(255,255,255,.16)!important;backdrop-filter:blur(24px) saturate(145%)!important;-webkit-backdrop-filter:blur(24px) saturate(145%)!important}
+#login .simple-login{display:flex!important;flex-direction:column!important;gap:13px!important;margin:0!important}
+#login .simple-login input#pw{display:block!important;width:100%!important;min-height:52px!important;padding:0 16px!important;border-radius:13px!important;border:1px solid rgba(255,220,237,.48)!important;background:rgba(255,235,245,.13)!important;color:#fff!important;font-size:16px!important;outline:none!important;box-sizing:border-box!important}
+#login .simple-login input#pw::placeholder{color:rgba(255,245,250,.78)!important}
+#login .simple-login button{width:100%!important;min-height:50px!important;border-radius:13px!important;border:1px solid rgba(255,255,255,.55)!important;background:linear-gradient(135deg,#ffd7e9,#f2acd0)!important;color:#35172d!important;font-weight:800!important;font-size:16px!important}
+#login .simple-login .err{margin:0!important;text-align:center!important}
 
 </style>
 </body>
