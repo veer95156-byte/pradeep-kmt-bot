@@ -676,7 +676,7 @@ el('refresh').onclick=load;el('updateRestart').onclick=async()=>{if(!await premi
 el('warnZero').onclick=async()=>{const ids=zeroSelected(),groupId=el('zeroGroupSelect').value,btn=el('warnZero');if(!groupId||!ids.length){el('zeroMsg').textContent='पहले ग्रुप और सदस्य चुनें।';return}if(!await showWarningConfirm(ids.length))return;btn.disabled=true;btn.textContent='Sending…';el('zeroMsg').textContent='WhatsApp message भेजा जा रहा है…';try{const r=await api('/api/warn-zero',{groupId,memberIds:ids,templateKey:el('zeroTemplate').value});if(!r.count||!r.messageId)throw Error('WhatsApp ने message ID की पुष्टि नहीं की।');el('zeroMsg').textContent=r.count+' सदस्यों को warning message भेजा गया (ID: '+r.messageId+'). चयन बना रहेगा—अब चाहें तो Remove Selected दबाएँ।'}catch(e){el('zeroMsg').textContent='Warning नहीं भेजी गई: '+e.message}finally{btn.disabled=false;btn.textContent='Send Warning'}};
 
 document.querySelectorAll('.member-tab').forEach(tab=>tab.addEventListener('click',()=>{document.querySelectorAll('.member-tab').forEach(x=>x.classList.toggle('active',x===tab));document.querySelectorAll('.member-panel').forEach(panel=>panel.classList.toggle('hidden',panel.id!==tab.dataset.panel))}));
-(async()=>{try{await api('/api/state');show()}catch{}})();setInterval(()=>{if(!el('app').classList.contains('hidden'))load()},15000);
+(async()=>{try{await api('/api/state');show()}catch{}})();setInterval(()=>{if(!document.hidden&&!el('app').classList.contains('hidden'))load()},60000);
 </script>
 
 
@@ -1548,6 +1548,37 @@ button:disabled{opacity:.48!important;filter:grayscale(.3)!important}
   #app .sidebar{display:block!important}
   #app .sidebar .profile-card{display:flex!important;margin:0!important}
   #mobile-app-dock{display:grid!important}
+}
+</style>
+
+
+<style id="mobile-scroll-performance">
+/* Lightweight mobile rendering: preserve the glass look without expensive live blur/filters. */
+@media(max-width:720px){
+ html{scroll-behavior:auto!important;-webkit-overflow-scrolling:touch!important}
+ body,#app{overscroll-behavior-y:contain!important;touch-action:pan-y}
+ body:before,body:after{display:none!important;animation:none!important;filter:none!important}
+ #app *,#mobile-app-dock{
+  scroll-behavior:auto!important;
+ }
+ #app .glass,#app .card,#app section.glass,#app .glass-panel,
+ #app .member-tool,#app #zero-section,#app .owner-banner,
+ #app .sidebar,#mobile-app-dock{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+ }
+ #app .owner-banner,#app .owner-banner:before,#app .owner-banner:after,
+ #app .owner-emblem,#app .owner-emblem small,#app .owner-stat,
+ #app .glass,#app .card,#app section.glass{
+  animation:none!important;
+  filter:none!important;
+ }
+ #app .glass,#app .card,#app section.glass,#app .glass-panel,
+ #app .member-tool,#app #zero-section{
+  box-shadow:0 6px 18px rgba(8,3,12,.20),inset 0 1px rgba(255,255,255,.10)!important;
+ }
+ #mobile-app-dock{box-shadow:0 6px 18px rgba(8,3,12,.22),inset 0 1px rgba(255,255,255,.12)!important}
+ #app button,#app .alt{transition:background-color .12s ease,border-color .12s ease!important}
 }
 </style>
 
