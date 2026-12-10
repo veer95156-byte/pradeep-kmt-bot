@@ -1302,7 +1302,7 @@ async function startBot(phone) {
       }
       const filename = photos[crypto.randomInt(photos.length)];
       const originalCaption = captions[crypto.randomInt(captions.length)];
-      const filePath = path.join("./shayari_photos", filename);
+      const filePath = path.join("./shayari_reply_photos", filename);
       try {
         const imageBuffer = fs.readFileSync(filePath);
         const format = g.shayariFormatByOwner?.[ownerKey] || "italic";
