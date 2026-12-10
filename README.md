@@ -15,6 +15,7 @@ WhatsApp group bot with a password-protected owner dashboard.
 ## Owner dashboard
 - The dashboard server listens only on `127.0.0.1:3000`.
 - It uses the owner password from the private `.env` file.
+- Set `DASHBOARD_URL` in your private `.env` to the current protected HTTPS tunnel URL. On each WhatsApp connection, the bot sends the owner a self-chat notification with that link. Alternatively, save the URL in the untracked local file `dashboard-url.txt`.
 - Open locally at `http://127.0.0.1:3000` only for local testing; the login cookie is Secure and intended for HTTPS access.
 - To access it from other phones, use a trusted HTTPS tunnel with access controls. Never expose port 3000 directly to the public internet. Start the tunnel in a separate Termux session while this bot process is running.
 - Dashboard sessions expire after 12 hours.
