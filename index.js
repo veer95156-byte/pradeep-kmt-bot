@@ -28,6 +28,7 @@ const AUTH_DIR = "./auth_info";
 const SETTINGS_PATH = "./settings.json";
 const rl = readline.createInterface({ input, output });
 let connectionStatus = "starting";
+let lastConnectedNoticeJid = "";
 let dashboardPhotoPostTrigger = null;
 let dashboardPhotoPostStopTrigger = null;
 const photoPostStopRequests = new Set();
@@ -1141,6 +1142,38 @@ async function startBot(phone) {
         }
         console.log("WhatsApp groups refreshed for dashboard photo destination selection:", Object.keys(groups).length);
       } catch (error) { console.error("Could not load group list:", error.message); }
+      // Restore the owner self-chat connection notice. The protected tunnel URL
+      // is read only from the private .env or an untracked local file.
+      try {
+        const ownerJid = sock.user?.id || sock.user?.jid;
+        const ownerKey = ownerJid ? jidNormalizedUser(ownerJid) : "";
+        if (ownerJid && ownerKey && lastConnectedNoticeJid !== ownerKey) {
+          lastConnectedNoticeJid = ownerKey;
+          let dashboardUrl = String(process.env.DASHBOARD_URL || "").trim();
+          if (!dashboardUrl) {
+            try { dashboardUrl = fs.readFileSync("./dashboard-url.txt", "utf8").trim(); } catch {}
+          }
+          if (dashboardUrl && !/^https:\/\//i.test(dashboardUrl)) {
+            console.warn("[Connection Notice] DASHBOARD_URL ignored: HTTPS URL required.");
+            dashboardUrl = "";
+          }
+          const notice = [
+            "✅ PRADEEP KMT BOT CONNECTED",
+            "",
+            "WhatsApp कनेक्शन सफलतापूर्वक जुड़ गया है।",
+            "",
+            dashboardUrl
+              ? "🌐 नया PREMIUM DASHBOARD LINK:\\n" + dashboardUrl
+              : "⚠️ Dashboard tunnel URL सेट नहीं है। नया HTTPS लिंक .env में DASHBOARD_URL के नाम से जोड़ें या dashboard-url.txt में सेव करें।",
+            "",
+            "🔒 यह निजी लिंक है। इसे किसी के साथ साझा न करें।"
+          ].join("\\n");
+          await sock.sendMessage(ownerJid, { text: notice });
+          console.log("[Connection Notice] Owner self-chat notification sent.");
+        }
+      } catch (noticeError) {
+        console.error("[Connection Notice] Could not send owner notification:", noticeError?.message || noticeError);
+      }
     }
     if (connection === "connecting") connectionStatus = "connecting";
     if (connection === "close") {
