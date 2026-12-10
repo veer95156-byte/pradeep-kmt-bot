@@ -904,11 +904,40 @@ async function startBot(phone) {
   }
   sock.ev.on("creds.update", saveCreds);
   const shortShayariComments = ["वाह! ❤️","लाजवाब! ✨","खूबसूरत! 🌹","शानदार! 🔥","कमाल! 💯","बेमिसाल! 🦋","उम्दा! ❤️","अद्भुत! 🌸","प्यारा! 🥰","नायाब! 💫","मनमोहक! 🌷","बेहतरीन! 👌","दिलकश! ❤️","मोहक! 🌺","अनमोल! 💎","सुकून! 🤍","भावपूर्ण! 🥹","सुंदर! 🌼","अविस्मरणीय! ✨","प्रशंसनीय! 👏","जादुई! 🪄","निराला! 🦚","प्रभावशाली! 🔥","उत्कृष्ट! ❤️","मनभावन! 🌹","Beautiful! ❤️","Amazing! ✨","Lovely! 🌸","Perfect! 💯","Gorgeous! 🦋","Stunning! 🌹","Brilliant! 🔥","Wonderful! 💫","Magical! 🪄","Fantastic! ❤️","Awesome! 😍","Precious! 💎","Elegant! 🌷","Mesmerizing! ✨","Impressive! 👌","Superb! 🔥","Charming! 🥰","Flawless! 💖","Heartfelt! 🤍","Phenomenal! 🌟","Priceless! 💎","Graceful! 🌺","Exceptional! 💯","Speechless! 🥹","Fabulous! ❤️"];
-  const shayariCommentPools = {
-    hi: { love: shortShayariComments, sad: shortShayariComments, friendship: shortShayariComments, motivation: shortShayariComments, nature: shortShayariComments, general: shortShayariComments },
-    en: { love: shortShayariComments, sad: shortShayariComments, friendship: shortShayariComments, motivation: shortShayariComments, nature: shortShayariComments, general: shortShayariComments },
-    mix: { love: shortShayariComments, sad: shortShayariComments, friendship: shortShayariComments, motivation: shortShayariComments, nature: shortShayariComments, general: shortShayariComments }
-  };
+  settings.__global ||= {};
+  if (!Array.isArray(settings.__global.shayariAutoComments)) {
+    settings.__global.shayariAutoComments = shortShayariComments.slice();
+    saveSettings();
+  }
+  function getShayariAutoComments() {
+    const comments = settings.__global?.shayariAutoComments;
+    return Array.isArray(comments) ? comments.filter(line => typeof line === "string" && line.trim()) : [];
+  }
+  function addShayariAutoComments(rawText) {
+    const incoming = String(rawText || "").replace(/\r/g, "").split("\n").map(line => line.trim()).filter(Boolean);
+    if (!incoming.length) return { added: 0, duplicates: 0, total: getShayariAutoComments().length };
+    const saved = getShayariAutoComments().slice();
+    const known = new Set(saved.map(line => line.toLocaleLowerCase()));
+    let added = 0, duplicates = 0;
+    for (const line of incoming) {
+      if (line.length > 220) throw new Error("हर कमेंट 220 अक्षरों से छोटा रखें।");
+      const key = line.toLocaleLowerCase();
+      if (known.has(key)) { duplicates++; continue; }
+      if (saved.length >= 5000) throw new Error("कमेंट सीमा 5000 है।");
+      known.add(key); saved.push(line); added++;
+    }
+    settings.__global.shayariAutoComments = saved;
+    saveSettings();
+    return { added, duplicates, total: saved.length };
+  }
+  function clearShayariAutoComments() {
+    const count = getShayariAutoComments().length;
+    settings.__global ||= {};
+    settings.__global.shayariAutoComments = [];
+    settings.__global.shayariReplyHistory = {};
+    saveSettings();
+    return count;
+  }
   const shayariThemeWords = {
     love: "प्यार मोहब्बत इश्क़ इश्क ishq love दिल दिलबर चाहत चahat सनम साजन जान जुदाई मिलन वफा वफ़ा बेवफा इंतजार इंतज़ार यादें याद ख्वाब ख़्वाब धड़कन रिश्ता अपना yours beloved heart romance forever",
     sad: "दर्द गम ग़म उदासी तन्हाई अकेला अकेली आंसू आँसू रोना बिछड़ना जुदाई खामोशी ख़ामोशी टूटना यादें याद बीता अतीत इंतजार इंतज़ार bewafa alone lonely tears pain broken sorrow missing silence memories loss",
@@ -1239,7 +1268,8 @@ async function startBot(phone) {
     const now=Date.now();
     if(now-(Number(g.shayariReplyLastSentAt[groupId])||0)<8000)return false;
     const history=g.shayariReplyHistory[groupId] ||= [];
-    const pool=shayariCommentPools[detected.lang][detected.theme]||shayariCommentPools[detected.lang].general;
+    const pool=getShayariAutoComments();
+    if (!pool.length) return false;
     const recentComments=history.slice(-25);
     const choices=pool.filter(line=>!recentComments.includes(line));
     const replyPool=choices.length?choices:pool;
@@ -1827,6 +1857,21 @@ async function startBot(phone) {
     const text=(incomingText||"").trim();
     const globalSettings=settings.__global ||= {};
     globalSettings.shayariPhotoPools ||= {};
+    const commentsCommand = text.match(/^(?:कमेंट्स|COMMENTS)(?:[ \t]*\n([\s\S]*))?$/iu);
+    if (commentsCommand) {
+      const commentText = commentsCommand[1] || "";
+      if (!commentText.trim()) {
+        await sock.sendMessage(notifyJid,{text:"📝 कमेंट जोड़ने के लिए ऐसे भेजें:\nकमेंट्स\nपहला कमेंट ❤️\nदूसरा कमेंट ✨\nतीसरा कमेंट 🌸\nहर लाइन एक अलग कमेंट मानी जाएगी।"});
+      } else {
+        try {
+          const result = addShayariAutoComments(commentText);
+          await sock.sendMessage(notifyJid,{text:"✅ कमेंट इम्पोर्ट पूरा।\nपहचाने गए: "+commentText.split(/\r?\n/).filter(x=>x.trim()).length+"\nनए जोड़े गए: "+result.added+"\nडुप्लीकेट: "+result.duplicates+"\nकुल सेव कमेंट्स: "+result.total});
+        } catch(error) {
+          await sock.sendMessage(notifyJid,{text:"❌ कमेंट सेव नहीं हुए: "+error.message});
+        }
+      }
+      return true;
+    }
     const pending=globalSettings.pendingMenuInput;
     if(pending?.ownerKey===ownerKey && pending.type==="welcome" && text && !text.startsWith("BOTMENU:")){
       updateWelcomeMessage(pending.groupId,text);
