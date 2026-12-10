@@ -104,7 +104,7 @@ function parseNumberedShayariBlocks(rawText) {
   const flush = () => {
     const text = current.map(line => line.trim()
       .replace(/^\*+\s*/, "")
-      .replace(/\s*\*+\s*$/, ""))
+      .replace(/\*+(?=\s*[\p{Extended_Pictographic}\uFE0F\u200D]*\s*$)/u, ""))
       .join("\n").trim();
     if (text) entries.push({ number: currentNumber, text });
     current = [];
