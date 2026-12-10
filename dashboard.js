@@ -52,8 +52,10 @@ if(req.method==="GET"&&url.pathname==="/api/photo-progress"){if(!authed)return s
   if(req.method==="GET"&&url.pathname==="/api/group-post-stats"){
    if(!authed)return send(res,401,{error:"Unauthorized"});
    try{
-    // Stats are read from the local persistent store. Avoid WhatsApp group refreshes here.
-    const stats=typeof getGroupPostStats==="function"?getGroupPostStats():{groups:[],departed:[]};return send(res,200,{groups:Array.isArray(stats)?stats:(stats.groups||[]),departed:Array.isArray(stats)?[]:(stats.departed||[])});
+    // Refresh WhatsApp membership and show only groups the bot is currently in.
+    const currentGroups=typeof getGroups==="function"?await getGroups({forceRefresh:true}):[];
+    const activeIds=Array.isArray(currentGroups)?currentGroups.map(group=>group.id).filter(Boolean):[];
+    const stats=typeof getGroupPostStats==="function"?getGroupPostStats(activeIds):{groups:[],departed:[]};return send(res,200,{groups:Array.isArray(stats)?stats:(stats.groups||[]),departed:Array.isArray(stats)?[]:(stats.departed||[])});
    }catch(e){return send(res,400,{error:e.message||"Could not load group post counts"});}
   }
   if(req.method==="GET"&&url.pathname==="/api/analytics"){if(!authed)return send(res,401,{error:"Unauthorized"});const groupId=url.searchParams.get("group");if(!groupId||!groupId.endsWith("@g.us"))return send(res,400,{error:"Invalid group"});try{return send(res,200,await getGroupAnalytics(groupId));}catch(e){return send(res,400,{error:e.message||"Could not load group analytics"});}}
