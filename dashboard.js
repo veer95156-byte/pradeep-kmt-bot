@@ -53,7 +53,7 @@ if(req.method==="GET"&&url.pathname==="/api/photo-progress"){if(!authed)return s
    if(!authed)return send(res,401,{error:"Unauthorized"});
    try{
     // Stats are read from the local persistent store. Avoid WhatsApp group refreshes here.
-    return send(res,200,{groups:typeof getGroupPostStats==="function"?getGroupPostStats():[]});
+    const stats=typeof getGroupPostStats==="function"?getGroupPostStats():{groups:[],departed:[]};return send(res,200,{groups:Array.isArray(stats)?stats:(stats.groups||[]),departed:Array.isArray(stats)?[]:(stats.departed||[])});
    }catch(e){return send(res,400,{error:e.message||"Could not load group post counts"});}
   }
   if(req.method==="GET"&&url.pathname==="/api/analytics"){if(!authed)return send(res,401,{error:"Unauthorized"});const groupId=url.searchParams.get("group");if(!groupId||!groupId.endsWith("@g.us"))return send(res,400,{error:"Invalid group"});try{return send(res,200,await getGroupAnalytics(groupId));}catch(e){return send(res,400,{error:e.message||"Could not load group analytics"});}}
