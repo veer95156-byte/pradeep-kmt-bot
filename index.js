@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { startDashboard } from "./dashboard.js";
+import { startDashboard, rotateDashboardAccessToken } from "./dashboard.js";
 import { sendList as sendWhatsAppDropdown } from "baileys-buttons";
 import makeWASocket, {
   DisconnectReason,
@@ -1454,10 +1454,16 @@ async function startBot(phone) {
         const panelUrl = (process.env.DASHBOARD_PUBLIC_URL || "https://started-ear-actually-applicant.trycloudflare.com/").trim();
         if (ownerJid && panelUrl.startsWith("https://")) {
           const menuJid = jidNormalizedUser(ownerJid);
+          const accessToken = crypto.randomBytes(32).toString("hex");
+          rotateDashboardAccessToken(accessToken);
+          const accessUrl = new URL(panelUrl);
+          accessUrl.pathname = "/access";
+          accessUrl.search = "";
+          accessUrl.searchParams.set("key", accessToken);
           await sock.sendMessage(menuJid, {
-            text: "✨ PRADEEP KMT BOT — PREMIUM CONTROL PANEL\n\nसभी Dashboard controls एक ही जगह खोलें।\n\n🔐 Login करके Photo Posting, Groups, Auto Reply, Group Security, Members और बाकी settings manage करें।\n\n🌐 OPEN PREMIUM PANEL:\n" + panelUrl + "\n\nनोट: यह लिंक तभी खुलेगा जब आपका HTTPS Tunnel चालू रहेगा।"
+            text: "✨ PRADEEP KMT BOT — PREMIUM CONTROL PANEL\n\nआपका निजी Dashboard Login Link तैयार है। इसे खोलते ही Dashboard बिना password के खुलेगा।\n\n🌐 OPEN PREMIUM PANEL:\n" + accessUrl.toString() + "\n\n🔒 सुरक्षा: यह निजी लिंक है। इसे किसी के साथ साझा न करें। अगली WhatsApp connection पर नया लिंक पुराने लिंक को बंद कर देगा।\n\nनोट: HTTPS Tunnel चालू होना आवश्यक है।"
           });
-          console.log("[Owner Menu] Premium web panel link sent to self-chat:", panelUrl);
+          console.log("[Owner Menu] Private dashboard access link sent to self-chat.");
         } else {
           console.error("[Owner Menu] Dashboard public URL missing or not HTTPS.");
         }
