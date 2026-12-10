@@ -154,6 +154,19 @@ function saveSettings() {
   fs.writeFileSync(SETTINGS_PATH, JSON.stringify(settings, null, 2));
 }
 
+// Module-level dashboard action: startDashboard is created outside startBot(),
+// so its callback must resolve this function from the module scope.
+function clearShayariAutoComments() {
+  settings.__global ||= {};
+  const current = settings.__global.shayariAutoComments;
+  const count = Array.isArray(current) ? current.length : 0;
+  settings.__global.shayariAutoComments = [];
+  settings.__global.shayariReplyHistory = {};
+  saveSettings();
+  return count;
+}
+
+
 function getWatermarkText() {
   const saved = settings.__global?.watermark;
   return typeof saved === "string" && saved.trim()
