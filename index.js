@@ -446,8 +446,20 @@ function recordOwnGroupPost(message, groupId) {
 }
 function getGroupPostStats() {
   const store = getGroupPostTrackingStore();
-  const currentIds = new Set((cachedGroups || []).map(group => group.id));
-  return Object.entries(store).filter(([id]) => currentIds.has(id)).map(([id, entry]) => ({
+  let changed = false;
+  // Build the dashboard list from locally saved group settings; never call WhatsApp here.
+  for (const [id, groupSettings] of Object.entries(settings)) {
+    if (!id.endsWith("@g.us") || !groupSettings || typeof groupSettings !== "object") continue;
+    if (!store[id]) {
+      ensureGroupPostTracking(id, groupSettings.name || id);
+      changed = true;
+    } else if (groupSettings.name && store[id].name !== groupSettings.name) {
+      store[id].name = String(groupSettings.name).slice(0, 200);
+      changed = true;
+    }
+  }
+  if (changed) saveSettings();
+  return Object.entries(store).filter(([id, entry]) => id.endsWith("@g.us") && entry && typeof entry === "object").map(([id, entry]) => ({
     id, name: settings[id]?.name || entry.name || id,
     count: Math.max(0, Number(entry.count) || 0),
     joinedAt: Number(entry.joinedAt) || null,
