@@ -2287,7 +2287,7 @@ async function startBot(phone) {
           ? template.replace(/\{mention\}/g, mentionToken)
           : mentionToken + "\n\n" + template;
         message = message.replace(/\n{3,}/g, "\n\n").trim();
-        message += "\n\nī.am 🦋⃝⃪꯭⃕⃔ 🇵‌ʀᴀ֟͜ᴅᴇᴇ֟͜ᴘ🩷⎯꯭᪳ᥫ᭡";
+        message += "\n\n> ī.am 🦋⃝⃪꯭⃕⃔ 🇵‌ʀᴀ֟͜ᴅᴇᴇ֟͜ᴘ🩷⎯꯭᪳ᥫ᭡";
         await sock.sendMessage(id, { text: message, mentions: [mentionJid] });
       } catch (error) {
         console.error("Welcome message send failed:", error.message);
