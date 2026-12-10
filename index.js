@@ -1451,7 +1451,12 @@ async function startBot(phone) {
       // Show the owner's dropdown control menu after the bot is fully connected.
       try {
         const ownerJid = sock.user?.id || sock.user?.lid;
-        if (ownerJid) await handlePhotoCaptionMessage({ key: { fromMe: true }, message: {} }, ownerJid, ownerJid, "BOTMENU:HOME");
+        if (ownerJid) {
+          const menuJid = jidNormalizedUser(ownerJid);
+          console.log("[Owner Menu] Sending connection menu to self-chat:", menuJid);
+          const menuSent = await handlePhotoCaptionMessage({ key: { fromMe: true, remoteJid: menuJid }, message: {} }, menuJid, menuJid, "BOTMENU:HOME");
+          if (!menuSent) console.error("[Owner Menu] Menu handler skipped the connection menu. Check owner/self-chat JID matching.");
+        }
       } catch (menuError) {
         console.error("[Owner Menu] Could not send connection menu:", menuError?.message || menuError);
       }
