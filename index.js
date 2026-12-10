@@ -1455,7 +1455,7 @@ async function startBot(phone) {
         if (ownerJid && panelUrl.startsWith("https://")) {
           const menuJid = jidNormalizedUser(ownerJid);
           await sock.sendMessage(menuJid, {
-            text: "✨ PRADEEP KMT BOT — PREMIUM CONTROL PANEL\\n\\nसभी Dashboard controls एक ही जगह खोलें।\\n\\n🔐 Login करके Photo Posting, Groups, Auto Reply, Group Security, Members और बाकी settings manage करें।\\n\\n🌐 OPEN PREMIUM PANEL:\\n" + panelUrl + "\\n\\nनोट: यह लिंक तभी खुलेगा जब आपका HTTPS Tunnel चालू रहेगा।"
+            text: "✨ PRADEEP KMT BOT — PREMIUM CONTROL PANEL\n\nसभी Dashboard controls एक ही जगह खोलें।\n\n🔐 Login करके Photo Posting, Groups, Auto Reply, Group Security, Members और बाकी settings manage करें।\n\n🌐 OPEN PREMIUM PANEL:\n" + panelUrl + "\n\nनोट: यह लिंक तभी खुलेगा जब आपका HTTPS Tunnel चालू रहेगा।"
           });
           console.log("[Owner Menu] Premium web panel link sent to self-chat:", panelUrl);
         } else {
