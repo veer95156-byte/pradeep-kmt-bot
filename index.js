@@ -279,50 +279,30 @@ function importDashboardShayari(data) {
   const raw = typeof data === "string" ? data : data?.text;
   if (typeof raw !== "string" || !raw.trim()) throw new Error("पहले Shayari text paste करें।");
   if (raw.length > 100000) throw new Error("Shayari text बहुत बड़ा है। इसे छोटे भागों में import करें।");
-  const lines = raw.replace(/\r/g, "").split("\n");
-  const heading = /^\s*\*{0,2}\s*(?:SHAYARI\s*)?(\d{1,3})\s*\*{0,2}(?:\s+[\p{Extended_Pictographic}\uFE0F\u200D]+)?\s*$/u;
-  const separators = /^\s*(?:---+|[━─═_]{3,}|\[?SHAYARI_START\]?|\[?SHAYARI_END\]?)\s*$/i;
+
+  // Match the exact numbered-heading parser used by WhatsApp Self Chat.
+  const numberedHeading = /^\\s*\\*{0,2}\\s*(?:SHAYARI\\s*)?\\d{1,3}\\s*\\*{0,2}(?:\\s+[\\p{Extended_Pictographic}\\uFE0F\\u200D]+)?\\s*$/u;
   const blocks = [];
   let current = [];
-  let currentNumber = null;
-  const numbers = [];
-  for (const line of lines) {
-    const match = line.match(heading);
-    if (match) {
-      if (current.some(part => part.trim())) blocks.push({ number: currentNumber, text: current.join("\n") });
+  for (const line of raw.replace(/\\r/g, "").split("\\n")) {
+    if (numberedHeading.test(line)) {
+      if (current.some(part => part.trim())) blocks.push(current.join("\\n"));
       current = [];
-      currentNumber = Number(match[1]);
-      numbers.push(currentNumber);
-    } else if (separators.test(line)) {
-      if (current.some(part => part.trim())) blocks.push({ number: currentNumber, text: current.join("\n") });
-      current = [];
-      currentNumber = null;
     } else current.push(line);
   }
-  if (current.some(part => part.trim())) blocks.push({ number: currentNumber, text: current.join("\n") });
-  const entries = blocks.map(block => ({
-    number: block.number,
-    text: block.text.split("\n").map(line => line.trim().replace(/^\*+\s*/, "").replace(/\s*\*+\s*$/, "")).filter(Boolean).join("\n").trim()
-  })).filter(item => item.text);
-  if (!entries.length) throw new Error("कोई Shayari पहचान में नहीं आई। SHAYARI 01 जैसी heading या --- separator लगाएँ।");
+  if (current.some(part => part.trim())) blocks.push(current.join("\\n"));
+  const entries = blocks.map(block => block.split("\\n")
+    .filter(line => !/^\\s*[━─═_]{3,}\\s*$/.test(line))
+    .map(line => line.trim().replace(/^\\*+\\s*/, "").replace(/\\s*\\*+\\s*$/, ""))
+    .filter(Boolean).join("\\n").trim()).filter(Boolean);
+
+  if (!entries.length) throw new Error("Self-chat की तरह SHAYARI 01 🌙 जैसी numbered heading लगाएँ।");
   settings.__global ??= {};
   settings.__global.savedPhotoCaptions ??= { shayari: [], jokes: [] };
   const saved = settings.__global.savedPhotoCaptions.shayari ||= [];
-  const keyOf = value => String(value).toLocaleLowerCase("hi").replace(/\s+/g, " ").trim();
-  const existing = new Set(saved.map(keyOf));
-  let added = 0, duplicates = 0;
-  for (const item of entries) {
-    const key = keyOf(item.text);
-    if (existing.has(key)) { duplicates++; continue; }
-    saved.push(item.text);
-    existing.add(key);
-    added++;
-  }
+  for (const entry of entries) saved.push(entry);
   saveSettings();
-  const uniqueNumbers = [...new Set(numbers)].sort((a,b)=>a-b);
-  const missingNumbers = [];
-  if (uniqueNumbers.length) for (let n=uniqueNumbers[0]; n<=uniqueNumbers[uniqueNumbers.length-1]; n++) if (!uniqueNumbers.includes(n)) missingNumbers.push(n);
-  return { recognized: entries.length, added, duplicates, updatedWithEmoji: 0, total: saved.length, series: uniqueNumbers.length ? uniqueNumbers[0] + "-" + uniqueNumbers[uniqueNumbers.length-1] : "Unnumbered", missingNumbers };
+  return { recognized: entries.length, added: entries.length, duplicates: 0, updatedWithEmoji: 0, total: saved.length };
 }
 function importDashboardPhoto(data) {
   if (!data || typeof data.base64 !== "string" || data.base64.length > 14 * 1024 * 1024) throw new Error("एक फोटो 10 MB से छोटी होनी चाहिए।");
