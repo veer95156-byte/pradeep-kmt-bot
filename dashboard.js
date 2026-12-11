@@ -29,6 +29,8 @@ const loadDashboardPage = () => {
        if(!response.ok)return;
        const data=await response.json();
        const count=Number(data.count)||0;
+       const counter=document.getElementById("shayariAutoCommentCount");
+       if(counter){counter.textContent=String(count);return;}
        const nodes=[...document.querySelectorAll("body *")].filter(el=>el.children.length===0 && /^Saved comments\\s*:/i.test((el.textContent||"").trim()));
        for(const el of nodes)el.textContent="Saved comments: "+count;
      }catch(error){console.warn("[Saved comments counter]",error);}
