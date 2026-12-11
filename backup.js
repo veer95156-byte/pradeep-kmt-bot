@@ -4,7 +4,7 @@ import crypto from "node:crypto";
 
 const ROOT = process.cwd();
 const BACKUP_ROOT = path.join(ROOT, "bot_backups");
-const INCLUDED = ["settings.json", "auth_info", "shayari_photos", "shayari_reply_photos", "sticker_library"];
+const INCLUDED = ["settings.json", "dashboard-auth.json", "dashboard-devices.json", "auth_info", "shayari_photos", "shayari_reply_photos", "sticker_library"];
 const MAX_BACKUPS = 10;
 let pendingTimer = null;
 let schedulerStarted = false;
