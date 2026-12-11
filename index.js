@@ -1656,15 +1656,29 @@ async function startBot(phone) {
               if (sentCount > 0) await new Promise(resolve => setTimeout(resolve, 12000));
               if (photoPostStopRequests.has(ownerKey)) break postingLoop;
               console.log("[Photo Posting] Sending normalized JPEG:", { filename: item.filename, bytes: imageBuffer.length, group: targetGroup.subject || groupId });
-              // Always-on Smart Highlight: emphasize up to three meaningful words
-              // in every posted shayari. No B/I/Q mode is required for this.
-              const highlightStopWords = new Set(["और","है","हैं","था","थी","थे","का","की","के","को","से","पर","में","तो","ही","भी","यह","वह","जो","कि","एक","न","ना","मैं","हम","तुम","आप","मेरा","मेरी","तेरा","तेरी","अपने","अपनी","कभी","अगर","जब","तक","लिए","साथ","बस","बहुत","कुछ","कोई","the","and","for","you","your","are","was","with","this","that","from","have","has"]);
+              // Always-on Smart Highlight: tokenize complete Unicode words,
+              // including Devanagari vowel signs, nukta and combining marks.
+              const highlightStopWords = new Set([
+                "और","है","हैं","था","थी","थे","थीं","हो","हूँ","हूं","होगा","होगी","होंगे",
+                "का","की","के","को","से","पर","में","तो","ही","भी","यह","वह","जो","कि","एक",
+                "न","ना","मैं","हम","तुम","आप","मेरा","मेरी","मेरे","तेरा","तेरी","तेरे",
+                "अपना","अपने","अपनी","कभी","अगर","जब","तब","तक","लिए","साथ","बस","बहुत",
+                "कुछ","कोई","सब","सभी","उस","उसकी","उसका","उसके","इस","इसकी","इसके",
+                "आज","कल","अब","फिर","भीतर","बाहर","जैसे","वैसे","लेकिन","मगर","क्योंकि",
+                "हुआ","हुई","हुए","रहा","रही","रहे","सकता","सकती","सकते",
+                "the","and","for","you","your","are","was","with","this","that","from","have","has"
+              ]);
               const smartHighlight = (line) => {
-                const matches = [...line.matchAll(/[\p{L}\p{N}]{3,}/gu)];
-                const chosen = matches
-                  .filter(m => !highlightStopWords.has(m[0].toLowerCase()))
-                  .sort((a,b) => b[0].length-a[0].length)
-                  .slice(0,3)
+                // Include Unicode marks (\\p{M}) so Hindi words never split at matras.
+                const matches = [...line.matchAll(/[\\p{L}\\p{M}\\p{N}]+/gu)];
+                const candidates = matches.filter(m => {
+                  const word = m[0].toLocaleLowerCase("hi");
+                  return [...word].length >= 3 && !highlightStopWords.has(word);
+                });
+                // Prefer meaningful longer words; highlight four when available.
+                const chosen = candidates
+                  .sort((a,b) => [...b[0]].length-[...a[0]].length)
+                  .slice(0, Math.min(4, candidates.length))
                   .sort((a,b) => a.index-b.index);
                 let result="", cursor=0;
                 for(const match of chosen){
@@ -1673,12 +1687,11 @@ async function startBot(phone) {
                 }
                 return result+line.slice(cursor);
               };
-              // Apply the same automatic highlight to every shayari line,
-              // without wrapping the whole line in bold/italic/quote markup.
-              const formattedShayari = item.caption.split(/\r?\n/).map(line => {
+              // Apply automatically to every shayari line; no format mode needed.
+              const formattedShayari = item.caption.split(/\\r?\\n/).map(line => {
                 const clean = line.trim().replace(/^[*_]+|[*_]+$/g, "");
                 return clean ? smartHighlight(clean) : "";
-              }).join("\n");
+              }).join("\\n");
               const configuredWatermark = String(globalSettings.watermark || "").trim();
               const liveCaption = formattedShayari + (configuredWatermark ? "\n\n\n" + configuredWatermark : "");
               const sendResult = await sock.sendMessage(groupId, { image: imageBuffer, mimetype: "image/jpeg", caption: liveCaption });
