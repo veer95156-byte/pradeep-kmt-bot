@@ -1689,9 +1689,15 @@ async function startBot(phone) {
                 }
                 return result + line.slice(cursor);
               };
+              const activeFormat = globalSettings.shayariFormatByOwner?.[ownerKey] || "bold";
               const formattedShayari = item.caption.split(/\r?\n/).map(line => {
                 const clean = line.trim().replace(/^[*_]+|[*_]+$/g, "");
-                return clean ? smartHighlightLine(clean) : "";
+                if (!clean) return "";
+                const highlighted = smartHighlightLine(clean);
+                if (activeFormat === "italic") return "_" + highlighted + "_";
+                if (activeFormat === "quote") return "> " + highlighted;
+                // B format: keep the complete line bold; highlighted words remain emphasized.
+                return "*" + clean + "*";
               }).join("\n");
               const configuredWatermark = String(globalSettings.watermark || "").trim();
               const liveCaption = formattedShayari + (configuredWatermark ? "\n\n\n" + configuredWatermark : "");
