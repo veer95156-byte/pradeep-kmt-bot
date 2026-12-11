@@ -7,6 +7,7 @@ const BACKUP_ROOT = path.join(ROOT, "bot_backups");
 const INCLUDED = ["settings.json", "auth_info", "shayari_photos", "shayari_reply_photos", "sticker_library"];
 const MAX_BACKUPS = 10;
 let pendingTimer = null;
+let schedulerStarted = false;
 
 function stamp() {
   return new Date().toISOString().replace(/[:.]/g, "-");
@@ -68,6 +69,8 @@ export function scheduleBackup(reason = "settings-change", delayMs = 12000) {
   pendingTimer.unref?.();
 }
 export function startBackupScheduler() {
+  if (schedulerStarted) return;
+  schedulerStarted = true;
   const run = () => {
     try { const result = createBackup("scheduled"); console.log("[Backup] Scheduled snapshot saved:", result.id, result.files, "files"); }
     catch (error) { console.error("[Backup] Scheduled snapshot failed:", error?.message || error); }
