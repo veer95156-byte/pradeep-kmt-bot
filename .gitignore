@@ -5,3 +5,5 @@ settings.json
 dashboard-auth.json
 *.log
 dashboard-devices.json
+
+bot_backups/
