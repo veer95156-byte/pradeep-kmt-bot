@@ -280,28 +280,23 @@ function importDashboardShayari(data) {
   if (typeof raw !== "string" || !raw.trim()) throw new Error("पहले Shayari text paste करें।");
   if (raw.length > 100000) throw new Error("Shayari text बहुत बड़ा है। इसे छोटे भागों में import करें।");
 
-  // Keep Dashboard import detection identical to the WhatsApp Self-chat numbered format.
+  // Split strictly from each numbered heading, ignoring any title/preamble above SHAYARI 01.
   const numberedHeading = /^\s*\*{0,2}\s*(?:SHAYARI\s*)?\d{1,3}\s*\*{0,2}(?:\s+[\p{Extended_Pictographic}\uFE0F\u200D]+)?\s*$/u;
-  const blocks = [];
-  let current = [];
-  for (const line of raw.replace(/\r/g, "").split("\n")) {
-    if (numberedHeading.test(line)) {
-      if (current.some(part => part.trim())) blocks.push(current.join("\n"));
-      current = [];
-    } else {
-      current.push(line);
-    }
+  const lines = raw.replace(/\r/g, "").split("\n");
+  const headingIndexes = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (numberedHeading.test(lines[i])) headingIndexes.push(i);
   }
-  if (current.some(part => part.trim())) blocks.push(current.join("\n"));
-
-  const entries = blocks.map(block => block.split("\n")
-    .filter(line => !/^\s*[━─═_]{3,}\s*$/.test(line))
-    .filter(line => !/^\s*\.{3,}/.test(line))
-    .map(line => line.trim().replace(/^\*+\s*/, "").replace(/\s*\*+\s*$/, ""))
-    .filter(Boolean)
-    .join("\n")
-    .trim()
-  ).filter(Boolean);
+  const entries = headingIndexes.map((start, index) => {
+    const end = headingIndexes[index + 1] ?? lines.length;
+    return lines.slice(start + 1, end)
+      .filter(line => !/^\s*[━─═_]{3,}\s*$/.test(line))
+      .filter(line => !/^\s*\.{3,}/.test(line))
+      .map(line => line.trim().replace(/^\*+\s*/, "").replace(/\s*\*+\s*$/, ""))
+      .filter(Boolean)
+      .join("\n")
+      .trim();
+  }).filter(Boolean);
 
   if (!entries.length) throw new Error("Self-chat की तरह SHAYARI 01 🌙 जैसी numbered heading लगाएँ।");
   settings.__global ??= {};
