@@ -27,3 +27,18 @@ Group admins can use `antilink on/off` and `welcome on/off`. AntiLink deletion r
 - Never share `.env`, `auth_info/`, `dashboard-auth.json`, the owner password, or the WhatsApp pairing code.
 - This uses an unofficial WhatsApp Web library; use at your own discretion.
 - Bot and dashboard stop when the Termux process stops.
+
+
+## Permanent backup and restore
+
+The bot creates local snapshots in `bot_backups/`:
+- after settings changes (debounced), and every 6 hours;
+- manually from WhatsApp self-chat with `BACKUP` (or `BACKUP NOW`);
+- status with `BACKUP STATUS`;
+- restore the newest snapshot with `RESTORE`, then confirm using `RESTORE LATEST CONFIRM`.
+
+Snapshots include settings, saved photo/shayari assets, sticker libraries, dashboard access/device files, and the WhatsApp `auth_info` session directory when present. The newest 10 snapshots are retained. The backup folder is excluded from Git.
+
+**Security:** `auth_info` contains private WhatsApp login credentials. Keep `bot_backups/` private, never upload it to a public repository or share it. The `.env` file and server secrets are intentionally not backed up; configure environment variables separately on a new host. A restored WhatsApp session may still require re-linking if WhatsApp invalidates it.
+
+For migration, copy the complete `bot_backups/` folder to the new server, install dependencies with `npm install`, restore the latest snapshot from the bot's self-chat after starting it with a temporary clean setup, or restore the snapshot files while the bot is stopped, then start with `npm start`. Keep a separate copy of the backup before restoring.
