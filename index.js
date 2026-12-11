@@ -1633,8 +1633,9 @@ async function startBot(phone) {
             for (const [groupId, targetGroup] of selectedGroups) {
               if (photoPostStopRequests.has(ownerKey)) break postingLoop;
               if (delivered.has(groupId)) continue;
-              // Keep a modest 3-second gap between group sends to avoid rapid-fire posting.
-              if (sentCount > 0) await new Promise(resolve => setTimeout(resolve, 3000));
+              // Use a cautious 12-second gap between each photo/group send to reduce burst traffic.
+              // This does not bypass WhatsApp limits; a server rate-limit response pauses the queue safely.
+              if (sentCount > 0) await new Promise(resolve => setTimeout(resolve, 12000));
               if (photoPostStopRequests.has(ownerKey)) break postingLoop;
               console.log("[Photo Posting] Sending normalized JPEG:", { filename: item.filename, bytes: imageBuffer.length, group: targetGroup.subject || groupId });
               const activeFormat = globalSettings.shayariFormatByOwner?.[ownerKey] || "bold";
