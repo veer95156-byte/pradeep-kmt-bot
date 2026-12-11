@@ -2097,11 +2097,10 @@ async function startBot(phone) {
         {id:"BOTMENU:GROUPS",title:"🛡️ GROUP SECURITY",description:"AntiLink / Welcome / Custom message"},
         {id:"BOTMENU:MEMBERS",title:"👥 MEMBER TOOLS",description:"Inactive / 0 POST / Warnings"},
         {id:"BOTMENU:ANALYTICS",title:"📊 GROUP ANALYTICS",description:"Messages / Links / Group activity"},
-        {id:"BOTMENU:IMPORT",title:"🌐 WEB IMPORT",description:"Website sources / Import status"},
+        {id:"BOTMENU:BACKUP",title:"💾 BACKUP & RESTORE",description:"Automatic backup / Restore / Status"},
         {id:"BOTMENU:MEDIA",title:"⬇️ MEDIA ACCESS",description:"Owner / Public download controls"},
         {id:"BOTMENU:WATERMARK",title:"💧 WATERMARK",description:"Change photo watermark"},
-        {id:"BOTMENU:STATUS",title:"✨ BOT STATUS",description:"Connection / Queue / Posting progress"},
-        {id:"BOTMENU:BACKUP",title:"💾 BACKUP & RESTORE",description:"Automatic backup / Restore / Status"}
+        {id:"BOTMENU:STATUS",title:"✨ BOT STATUS",description:"Connection / Queue / Posting progress"}
       ];
       const menus = {
         home:{text:"✦ PRADEEP KMT BOT ✦\nPREMIUM CONTROL CENTER\n\nअपने Dashboard के फीचर्स यहाँ से कंट्रोल करें।",title:"✦ MAIN CONTROL ✦",buttonText:"OPEN CONTROL CENTER",rows:homeRows},
