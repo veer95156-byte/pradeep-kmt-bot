@@ -19,7 +19,32 @@ const DEVICES_FILE = path.join(DATA_DIR, "dashboard-devices.json");
 try { const saved = JSON.parse(fs.readFileSync(DEVICES_FILE, "utf8")); for (const [key, expiry] of Object.entries(saved)) if (Number(expiry) > Date.now()) trustedDevices.set(key, Number(expiry)); } catch {}
 const saveTrustedDevices = () => { const temp = DEVICES_FILE + ".tmp"; fs.writeFileSync(temp, JSON.stringify(Object.fromEntries(trustedDevices)), { mode: 0o600 }); fs.renameSync(temp, DEVICES_FILE); };
 const deviceHash = token => crypto.createHash("sha256").update(token).digest("hex");
-const loadDashboardPage = () => fs.readFileSync(new URL("./dashboard.html", import.meta.url), "utf8");
+const loadDashboardPage = () => {
+ const html=fs.readFileSync(new URL("./dashboard.html", import.meta.url), "utf8");
+ const liveCommentsScript=`<script>
+ (() => {
+   let lastCount=-1;
+   async function refreshSavedCommentCount(){
+     try{
+       const response=await fetch("/api/shayari-comments-count",{cache:"no-store",credentials:"same-origin"});
+       if(!response.ok)return;
+       const data=await response.json();
+       const count=Number(data.count)||0;
+       if(count===lastCount)return;
+       lastCount=count;
+       for(const el of document.querySelectorAll("body *")){
+         if(el.children.length===0 && /Saved comments\\s*:/i.test(el.textContent||"")){
+           el.textContent="Saved comments: "+count;
+         }
+       }
+     }catch{}
+   }
+   refreshSavedCommentCount();
+   setInterval(refreshSavedCommentCount,1500);
+ })();
+ </script>`;
+ return html.includes("</body>")?html.replace("</body>",liveCommentsScript+"</body>"):html+liveCommentsScript;
+};
 const hash = (p,s) => crypto.scryptSync(p,s,64).toString("hex");
 const equal = (a,b) => { const x=Buffer.from(a), y=Buffer.from(b); return x.length===y.length && crypto.timingSafeEqual(x,y); };
 const cookies = h => Object.fromEntries((h||"").split(";").map(x=>{const i=x.indexOf("=");return i<0?null:[x.slice(0,i).trim(),x.slice(i+1).trim()]}).filter(Boolean));
@@ -48,6 +73,13 @@ export async function startDashboard({getStatus,getSettings,getMediaAccess,updat
   }
   if(req.method==="GET"&&url.pathname==="/")return send(res,200,loadDashboardPage(),"text/html; charset=utf-8",{"Cache-Control":"no-store, no-cache, must-revalidate, max-age=0","Pragma":"no-cache","Expires":"0","Content-Security-Policy":"default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"});
   if(req.method==="GET"&&url.pathname==="/api/state"){console.log("[Dashboard] /api/state request; authenticated:",authed);if(!authed)return send(res,401,{error:"Unauthorized"});const fallback=()=>Object.entries(getSettings()||{}).filter(([id,v])=>id.endsWith("@g.us")&&v).map(([id,v])=>({id,name:v.name||id,antilink:!!v.antilink,welcome:!!v.welcome,welcomeMessage:v.welcomeMessage||'',canManageMembers:!!v.canManageMembers}));try{const status=getStatus()||{connected:false,status:"unknown"};let groups=fallback();if(status.connected&&typeof getGroups==="function"){try{groups=await Promise.race([getGroups({forceRefresh:true}),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Group refresh timeout")),7000))]);}catch(error){console.error("[Dashboard] group refresh failed:",error.message);groups=fallback();}}console.log("[Dashboard] state response:",status.status,"groups:",groups.length);return send(res,200,{...status,groups,mediaAccess:typeof getMediaAccess==="function"?getMediaAccess():{publicEnabled:false,ownerEnabled:false},photoCaption:typeof getPhotoCaptionSettings==="function"?getPhotoCaptionSettings():{enabled:false},thankYou:typeof getThankYouSettings==="function"?getThankYouSettings():{enabled:false,groupIds:[]},shayariReply:typeof getShayariReplySettings==="function"?getShayariReplySettings():{enabled:false,groupIds:[]},sticker:typeof getStickerSettings==="function"?getStickerSettings():{collectionGroupIds:[],replyEnabled:false,replyGroupIds:[],soundStickerGroupIds:[],libraryCount:0}});}catch(error){console.error("[Dashboard] state error:",error);return send(res,500,{error:"Dashboard state failed: "+(error.message||"unknown error")});}}
+  if(req.method==="GET"&&url.pathname==="/api/shayari-comments-count"){
+   if(!authed)return send(res,401,{error:"Unauthorized"});
+   try{
+    const reply=typeof getShayariReplySettings==="function"?getShayariReplySettings():{};
+    return send(res,200,{count:Number(reply.customCommentCount)||0});
+   }catch(error){return send(res,500,{error:"Could not read saved comments count"});}
+  }
   if(req.method==="GET"&&url.pathname==="/api/live-counts"){
    if(!authed)return send(res,401,{error:"Unauthorized"});
    res.writeHead(200,{"Content-Type":"text/event-stream; charset=utf-8","Cache-Control":"no-cache, no-transform","Connection":"keep-alive","X-Accel-Buffering":"no"});
