@@ -1638,11 +1638,29 @@ async function startBot(phone) {
               if (photoPostStopRequests.has(ownerKey)) break postingLoop;
               console.log("[Photo Posting] Sending normalized JPEG:", { filename: item.filename, bytes: imageBuffer.length, group: targetGroup.subject || groupId });
               const activeFormat = globalSettings.shayariFormatByOwner?.[ownerKey] || "bold";
+              // Local Smart Highlight: bold up to three meaningful words in each shayari.
+              // Applied only to photo captions, never to auto-reply comments.
+              const highlightStopWords = new Set(["और","है","हैं","था","थी","थे","का","की","के","को","से","पर","में","तो","ही","भी","यह","वह","जो","कि","एक","न","ना","मैं","हम","तुम","आप","मेरा","मेरी","तेरा","तेरी","अपने","अपनी","कभी","अगर","जब","तक","लिए","साथ","बस","बहुत","कुछ","कोई","the","and","for","you","your","are","was","with","this","that","from","have","has"]);
+              const smartHighlight = (line) => {
+                const matches = [...line.matchAll(/[\p{L}\p{N}]{4,}/gu)];
+                const chosen = matches
+                  .filter(m => !highlightStopWords.has(m[0].toLowerCase()))
+                  .sort((a,b) => b[0].length-a[0].length)
+                  .slice(0,3)
+                  .sort((a,b) => a.index-b.index);
+                let result="", cursor=0;
+                for(const match of chosen){
+                  result += line.slice(cursor,match.index) + "*" + match[0] + "*";
+                  cursor=match.index+match[0].length;
+                }
+                return result+line.slice(cursor);
+              };
               const formattedShayari = item.caption.split(/\r?\n/).map(line => {
                 const clean = line.trim().replace(/^[*_]+|[*_]+$/g, "");
                 if (!clean) return "";
-                if (activeFormat === "italic") return "_" + clean + "_";
-                if (activeFormat === "quote") return "> " + clean;
+                if (activeFormat === "italic") return "_" + smartHighlight(clean) + "_";
+                if (activeFormat === "quote") return "> " + smartHighlight(clean);
+                // B format already bolds the complete line; avoid nested WhatsApp markup.
                 return "*" + clean + "*";
               }).join("\n");
               const liveCaption = formattedShayari + "\n\n\n" + getWatermarkText();
