@@ -1595,30 +1595,18 @@ async function startBot(phone) {
         photoPostingProgress.remaining = pairCount;
         photoPostingProgress.message = "फोटो की कतार मिल गई है; WhatsApp ग्रुप लोड हो रहे हैं…";
         console.log("[Photo Posting] Queue ready:", { ownerKey, photos: pairCount, captions: available.length });
-        // Use the group list already cached for the Dashboard. Do not make
-        // another WhatsApp group-list request when starting a photo batch.
-        let groups;
-        const cachedForPosting = await Promise.race([
-          getGroups(),
-          new Promise((_, reject) => setTimeout(() => reject(new Error("Dashboard की सेव की हुई ग्रुप सूची उपलब्ध नहीं हुई। WhatsApp कनेक्शन स्थिर होने पर दोबारा कोशिश करें।")), 7000))
-        ]);
-        groups = Object.fromEntries((Array.isArray(cachedForPosting) ? cachedForPosting : []).map(group => [group.id, {
-          subject: group.name || group.subject || group.id
-        }]));
-        const selectedIds = [...new Set(Array.isArray(globalSettings.photoTargetGroupIds) ? globalSettings.photoTargetGroupIds : [])];
+        // Use only the owner's saved destination IDs. Sending to a WhatsApp
+        // group does not require fetching the full group list or metadata.
+        // This keeps photo posting independent of group-list rate limits.
+        const selectedIds = [...new Set(Array.isArray(globalSettings.photoTargetGroupIds) ? globalSettings.photoTargetGroupIds : [])]
+          .filter(id => typeof id === "string" && id.endsWith("@g.us"));
         if (!selectedIds.length) {
           await sock.sendMessage(notifyJid, { text: "Dashboard में Photo Posting Groups चुनकर Save करें। अभी कोई ग्रुप चुना नहीं गया है; फोटो कतार में सुरक्षित हैं।" });
           return;
         }
-        // Never silently drop a dashboard-selected group. If even one selected
-        // group is unavailable to this WhatsApp session, stop before sending.
-        const missingGroupIds = selectedIds.filter(id => !groups[id]);
-        if (missingGroupIds.length) {
-          console.error("Selected photo destination(s) unavailable:", missingGroupIds);
-          await sock.sendMessage(notifyJid, { text: "❌ डैशबोर्ड में चुने गए सभी ग्रुप इस WhatsApp अकाउंट में उपलब्ध नहीं हैं। कोई फोटो नहीं भेजी गई। बॉट को हर चुने हुए ग्रुप में जोड़ें, फिर डैशबोर्ड में चयन दोबारा Save करें। अनुपलब्ध ग्रुप ID: " + missingGroupIds.join(", ") + "। फोटो कतार में सुरक्षित हैं।" });
-          return;
-        }
-        const selectedGroups = selectedIds.map(id => [id, groups[id]]);
+        const selectedGroups = selectedIds.map(id => [id, {
+          subject: cachedGroups?.find(group => group.id === id)?.name || settings[id]?.name || id
+        }]);
         const destinationNames = selectedGroups.map(([id, group]) => group.subject || id);
         photoPostingProgress.message = "ग्रुप मिल गए हैं; फोटो फाइलें तैयार की जा रही हैं…";
         console.log("[Photo Posting] Selected groups:", destinationNames);
