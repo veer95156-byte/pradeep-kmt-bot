@@ -2327,7 +2327,7 @@ async function startBot(phone) {
         // start another shuffled cycle and avoid repeating the previous cycle's last caption first.
         const chosen = [];
         let previousCaption = null;
-        while (chosen.length < pairCount) {
+        while (chosen.length < pairCount && chosen.length < captions.length) {
           const cycle = captions.slice();
           for (let i = cycle.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
@@ -2341,6 +2341,8 @@ async function startBot(phone) {
           chosen.push(...cycle.slice(0, take));
           previousCaption = chosen[chosen.length - 1];
         }
+        // Never reuse a Shayari in the same run: unmatched photos stay queued for the next import.
+        if (batch.length > chosen.length) batch.splice(chosen.length);
         const dashboardImportedSet = new Set(Array.isArray(globalSettings.dashboardImportedPhotos) ? globalSettings.dashboardImportedPhotos : []);
         // Prepare lightweight metadata only. Do not decode/read all 222 images
         // concurrently: that can stall or exhaust memory on Android/Termux.
