@@ -23,22 +23,14 @@ const loadDashboardPage = () => {
  const html=fs.readFileSync(new URL("./dashboard.html", import.meta.url), "utf8");
  const liveCommentsScript=`<script>
  (() => {
-   let lastCount=-1;
    async function refreshSavedCommentCount(){
      try{
-       const response=await fetch("/api/state",{cache:"no-store",credentials:"same-origin"});
+       const response=await fetch("/api/shayari-comments-count",{cache:"no-store",credentials:"same-origin"});
        if(!response.ok)return;
        const data=await response.json();
-       const count=Number(data?.shayariReply?.customCommentCount)||0;
-       if(count===lastCount)return;
-       lastCount=count;
-       const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
-       let node;
-       while((node=walker.nextNode())){
-         if(/Saved comments\\s*:/i.test(node.nodeValue||"")){
-           node.nodeValue="Saved comments: "+count;
-         }
-       }
+       const count=Number(data.count)||0;
+       const nodes=[...document.querySelectorAll("body *")].filter(el=>el.children.length===0 && /^Saved comments\\s*:/i.test((el.textContent||"").trim()));
+       for(const el of nodes)el.textContent="Saved comments: "+count;
      }catch(error){console.warn("[Saved comments counter]",error);}
    }
    refreshSavedCommentCount();
