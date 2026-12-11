@@ -409,6 +409,35 @@ async function getGroups({ forceRefresh = false } = {}) {
   }
 }
 let activeSocket;
+function myGroupPostsDate() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+}
+function ensureMyGroupPostsTracker() {
+  const globalSettings = settings.__global ||= {};
+  let tracker = globalSettings.myGroupPostsTracker;
+  const today = myGroupPostsDate();
+  if (!tracker || tracker.date !== today) {
+    tracker = { date: today, total: 0, groups: {}, messageIds: [] };
+    globalSettings.myGroupPostsTracker = tracker;
+  }
+  tracker.groups ||= {};
+  tracker.messageIds ||= [];
+  return tracker;
+}
+function recordMyGroupPost(groupId, messageId) {
+  if (!groupId?.endsWith("@g.us") || !messageId) return;
+  const tracker = ensureMyGroupPostsTracker();
+  if (tracker.messageIds.includes(messageId)) return;
+  tracker.messageIds.push(messageId);
+  if (tracker.messageIds.length > 3000) tracker.messageIds.splice(0, tracker.messageIds.length - 2500);
+  tracker.total += 1;
+  tracker.groups[groupId] = (Number(tracker.groups[groupId]) || 0) + 1;
+  saveSettings();
+}
+function getMyGroupPosts() {
+  const tracker = ensureMyGroupPostsTracker();
+  return { date: tracker.date, todayPosts: Number(tracker.total) || 0, groupsTracked: Object.keys(tracker.groups).length };
+}
 async function getGroupAnalytics(groupId) {
   if (!activeSocket || connectionStatus !== "connected") throw new Error("Bot is not connected");
   if (typeof groupId !== "string" || !groupId.endsWith("@g.us")) throw new Error("Select a valid group");
@@ -1983,6 +2012,7 @@ async function startBot(phone) {
       const command = text.toLowerCase();
       try {
         if(msg.key.fromMe&&msg.key.id){
+          recordMyGroupPost(jid, msg.key.id);
           const globalSettings=settings.__global ||= {};
           globalSettings.thankYouOwnPosts ||= {};
           const ownPosts=globalSettings.thankYouOwnPosts[jid] ||= [];
@@ -2167,6 +2197,7 @@ try {
     getInactiveMembers,
     getZeroPostMembers,
     getGroupAnalytics,
+    getMyGroupPosts,
     removeZeroPostMembers,
     warnZeroPostMembers,
     warnAllGroupMembers,
