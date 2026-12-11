@@ -1611,8 +1611,18 @@ async function startBot(phone) {
         photoPostingProgress.message = "ग्रुप मिल गए हैं; फोटो फाइलें तैयार की जा रही हैं…";
         console.log("[Photo Posting] Selected groups:", destinationNames);
         // Build the batch before reading prepared.length for live progress.
-        const batch = photoPool.slice(0, pairCount);
-        const chosen = available.slice(0, pairCount);
+        // Randomize both photo and shayari selection for every new posting run.
+        // Shuffle copies only: keep the saved queues intact until each delivery succeeds.
+        const shuffleCopy = (items) => {
+          const shuffled = items.slice();
+          for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = crypto.randomInt(i + 1);
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+          }
+          return shuffled;
+        };
+        const batch = shuffleCopy(photoPool).slice(0, pairCount);
+        const chosen = shuffleCopy(available).slice(0, pairCount);
         const dashboardImportedSet = new Set(Array.isArray(globalSettings.dashboardImportedPhotos) ? globalSettings.dashboardImportedPhotos : []);
         // Prepare lightweight metadata only. Do not decode/read all 222 images
         // concurrently: that can stall or exhaust memory on Android/Termux.
