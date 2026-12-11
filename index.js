@@ -1460,6 +1460,21 @@ async function startBot(phone) {
     if (!ownerJids.some(id => remoteJids.includes(id))) return false;
     const ownerJid = jidNormalizedUser(sock.user?.id || sock.user?.lid || sender || jid);
     const notifyJid = jid;
+    async function sendOwnerNotice(payload) {
+      const candidates = [...new Set([notifyJid, sock.user?.id, sock.user?.jid, sock.user?.lid]
+        .filter(Boolean).map(id => jidNormalizedUser(id)))];
+      let lastError;
+      for (const target of candidates) {
+        try {
+          const result = await sock.sendMessage(target, payload);
+          if (result?.key?.id) return result;
+        } catch (error) {
+          lastError = error;
+          console.error("[Photo Posting] Self-chat notice failed for", target, error?.message || error);
+        }
+      }
+      throw lastError || new Error("WhatsApp ने self-chat notice स्वीकार नहीं किया।");
+    }
     const text=(incomingText||"").trim();
     const imageMessage=getImageMessage(msg.message);
     const ownerKey=ownerJid;
@@ -1798,7 +1813,7 @@ async function startBot(phone) {
       const queuedAtStart = photoPool.length;
       postQueuedPhotos().catch(error => console.error("Dashboard photo posting failed:", error.message));
       try {
-        await sock.sendMessage(notifyJid, { text: "▶️ Dashboard से PHOTO POSTING शुरू कर दी गई है।\nकतार में फोटो: " + queuedAtStart + "\nहर फोटो/ग्रुप पोस्ट के बीच 3 सेकंड का अंतर रखा जाएगा।\nरोकने के लिए Dashboard में STOP POSTING दबाएँ।" });
+        await sendOwnerNotice({ text: "▶️ Dashboard से PHOTO POSTING शुरू कर दी गई है।\nकतार में फोटो: " + queuedAtStart + "\nहर फोटो/ग्रुप पोस्ट के बीच 12 सेकंड का अंतर रखा जाएगा।\nरोकने के लिए Dashboard में STOP POSTING दबाएँ।" });
       } catch (notifyError) {
         console.error("[Photo Posting] Start notification failed:", notifyError?.message || notifyError);
       }
@@ -1812,13 +1827,18 @@ async function startBot(phone) {
         photoPostingProgress.finishedAt = Date.now();
         photoPostingProgress.etaMs = null;
         photoPostingProgress.message = "अगली फोटो पोस्टिंग रोक दी गई। कतार सुरक्षित है।";
+        try {
+          await sendOwnerNotice({ text: "⏹️ PHOTO POSTING रोक दी गई है। अभी कोई पोस्ट सक्रिय नहीं थी। बाकी फोटो कतार में सुरक्षित हैं।" });
+        } catch (notifyError) {
+          console.error("[Photo Posting] Stop notification failed:", notifyError?.message || notifyError);
+        }
         return { stopped: true, active: false };
       }
       photoPostStopRequests.add(ownerKey);
       photoPostingProgress.status = "stopping";
       photoPostingProgress.message = "रोकने का अनुरोध मिला है; चल रही WhatsApp भेजने की प्रक्रिया पूरी होते ही अगली पोस्ट रोक दी जाएगी…";
       try {
-        await sock.sendMessage(notifyJid, { text: "⏹️ Dashboard से PHOTO POSTING रोकने का आदेश मिल गया है। अभी चल रही फोटो पूरी हो सकती है; उसके बाद अगली पोस्ट रोक दी जाएगी। बाकी फोटो कतार में सुरक्षित रहेंगी।" });
+        await sendOwnerNotice({ text: "⏹️ Dashboard से PHOTO POSTING रोकने का आदेश मिल गया है। अभी चल रही फोटो पूरी हो सकती है; उसके बाद अगली पोस्ट रोक दी जाएगी। बाकी फोटो कतार में सुरक्षित रहेंगी।" });
       } catch (notifyError) {
         console.error("[Photo Posting] Stop notification failed:", notifyError?.message || notifyError);
       }
