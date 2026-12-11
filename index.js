@@ -927,9 +927,13 @@ async function startBot(phone) {
     const now=Date.now();
     if(now-(Number(g.shayariReplyLastSentAt[groupId])||0)<8000)return false;
     const history=g.shayariReplyHistory[groupId] ||= [];
-    const builtInPool=shayariCommentPools[detected.lang][detected.theme]||shayariCommentPools[detected.lang].general;
-    const customPool=Array.isArray(g.shayariCustomComments)?g.shayariCustomComments:[];
-    const pool=[...new Set([...builtInPool,...customPool])];
+    // Use only comments explicitly saved by the owner in Self Chat. Never add built-in defaults.
+    const pool=[...new Set((Array.isArray(g.shayariCustomComments)?g.shayariCustomComments:[])
+      .filter(line=>typeof line==="string"&&line.trim()).map(line=>line.trim()))];
+    if(!pool.length){
+      console.log("[Shayari Auto Comment] No owner-saved comments; skipping reply.");
+      return false;
+    }
     const recentComments=history.slice(-25);
     const choices=pool.filter(line=>!recentComments.includes(line));
     const replyPool=choices.length?choices:pool;
