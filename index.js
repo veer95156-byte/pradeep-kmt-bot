@@ -1656,42 +1656,44 @@ async function startBot(phone) {
               if (sentCount > 0) await new Promise(resolve => setTimeout(resolve, 12000));
               if (photoPostStopRequests.has(ownerKey)) break postingLoop;
               console.log("[Photo Posting] Sending normalized JPEG:", { filename: item.filename, bytes: imageBuffer.length, group: targetGroup.subject || groupId });
-              // Always-on Smart Highlight: tokenize complete Unicode words,
-              // including Devanagari vowel signs, nukta and combining marks.
+              // Always-on Hindi-aware Smart Highlight.
+              // Match complete Devanagari words (including matras/combining marks),
+              // select 3-4 distinct content words from the full shayari, and bold them.
               const highlightStopWords = new Set([
                 "और","है","हैं","था","थी","थे","थीं","हो","हूँ","हूं","होगा","होगी","होंगे",
                 "का","की","के","को","से","पर","में","तो","ही","भी","यह","वह","जो","कि","एक",
                 "न","ना","मैं","हम","तुम","आप","मेरा","मेरी","मेरे","तेरा","तेरी","तेरे",
                 "अपना","अपने","अपनी","कभी","अगर","जब","तब","तक","लिए","साथ","बस","बहुत",
-                "कुछ","कोई","सब","सभी","उस","उसकी","उसका","उसके","इस","इसकी","इसके",
-                "आज","कल","अब","फिर","भीतर","बाहर","जैसे","वैसे","लेकिन","मगर","क्योंकि",
+                "कुछ","कोई","सब","सभी","उस","उसकी","उसका","उसके","उसने","इस","इसकी","इसके",
+                "आज","कल","अब","फिर","जैसे","वैसे","लेकिन","मगर","क्योंकि","आई","आया","आए",
                 "हुआ","हुई","हुए","रहा","रही","रहे","सकता","सकती","सकते",
                 "the","and","for","you","your","are","was","with","this","that","from","have","has"
               ]);
-              const smartHighlight = (line) => {
-                // Include Unicode marks (\\p{M}) so Hindi words never split at matras.
-                const matches = [...line.matchAll(/[\\p{L}\\p{M}\\p{N}]+/gu)];
+              const smartHighlight = (caption) => {
+                const matches = [...caption.matchAll(/[\p{L}\p{M}\p{N}]+/gu)];
+                const seen = new Set();
                 const candidates = matches.filter(m => {
                   const word = m[0].toLocaleLowerCase("hi");
-                  return [...word].length >= 3 && !highlightStopWords.has(word);
+                  if ([...word].length < 3 || highlightStopWords.has(word) || seen.has(word)) return false;
+                  seen.add(word);
+                  return true;
                 });
-                // Prefer meaningful longer words; highlight four when available.
+                // Prefer distinctive longer words; use three or four when available.
                 const chosen = candidates
                   .sort((a,b) => [...b[0]].length-[...a[0]].length)
                   .slice(0, Math.min(4, candidates.length))
                   .sort((a,b) => a.index-b.index);
                 let result="", cursor=0;
-                for(const match of chosen){
-                  result += line.slice(cursor,match.index) + "*" + match[0] + "*";
-                  cursor=match.index+match[0].length;
+                for (const match of chosen) {
+                  result += caption.slice(cursor, match.index) + "*" + match[0] + "*";
+                  cursor = match.index + match[0].length;
                 }
-                return result+line.slice(cursor);
+                return result + caption.slice(cursor);
               };
-              // Apply automatically to every shayari line; no format mode needed.
-              const formattedShayari = item.caption.split(/\\r?\\n/).map(line => {
-                const clean = line.trim().replace(/^[*_]+|[*_]+$/g, "");
-                return clean ? smartHighlight(clean) : "";
-              }).join("\\n");
+              const cleanShayari = item.caption.split(/\r?\n/).map(line =>
+                line.trim().replace(/^[*_]+|[*_]+$/g, "")
+              ).join("\n");
+              const formattedShayari = smartHighlight(cleanShayari);
               const configuredWatermark = String(globalSettings.watermark || "").trim();
               const liveCaption = formattedShayari + (configuredWatermark ? "\n\n\n" + configuredWatermark : "");
               const sendResult = await sock.sendMessage(groupId, { image: imageBuffer, mimetype: "image/jpeg", caption: liveCaption });
