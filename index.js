@@ -346,8 +346,9 @@ const GROUPS_CACHE_TTL_MS = 15 * 1000;
 
 async function getGroups({ forceRefresh = false } = {}) {
   if (!activeSocket || connectionStatus !== "connected") return cachedGroups || [];
-  const cacheFresh = cachedGroups && Date.now() - cachedGroupsAt < GROUPS_CACHE_TTL_MS;
-  if (!forceRefresh && cacheFresh) return cachedGroups;
+  // Dashboard toggles and settings saves must not repeatedly call WhatsApp.
+  // Reuse the last known group list until an explicit refresh is requested.
+  if (!forceRefresh && Array.isArray(cachedGroups)) return cachedGroups;
   if (groupsFetchInFlight) return groupsFetchInFlight;
 
   groupsFetchInFlight = (async () => {
@@ -1057,6 +1058,15 @@ async function startBot(phone) {
           settings[id].name = group.subject || settings[id].name || id;
           settings[id].canManageMembers = isOwnGroupAdmin(group);
         }
+        cachedGroups = Object.entries(groups).map(([id, group]) => ({
+          id,
+          name: group.subject || settings[id]?.name || id,
+          antilink: !!settings[id]?.antilink,
+          welcome: !!settings[id]?.welcome,
+          welcomeMessage: settings[id]?.welcomeMessage || "",
+          canManageMembers: !!settings[id]?.canManageMembers
+        }));
+        cachedGroupsAt = Date.now();
         settings.__global ??= {};
         // Move any photos queued under older sender/chat keys into the owner's
         // self-chat queue so existing photos remain sendable after owner-only mode.
