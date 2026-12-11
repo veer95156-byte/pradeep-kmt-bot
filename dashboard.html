@@ -746,7 +746,10 @@ el('makeShayariImage').onclick=async()=>{
   lines.forEach((line,i)=>{
    const y=startY+i*lineHeight;
    if(format==='quote'){ctx.fillStyle='#e7c96f';ctx.fillText('❝',105,y);ctx.fillStyle='#fff4d1'}
-   ctx.fillText(line,600,y,maxWidth);
+   const marked=highlightMakerLine(line),parts=marked.split('*');
+   const widths=parts.map(part=>ctx.measureText(part).width),totalWidth=widths.reduce((sum,n)=>sum+n,0);
+   let x=600-totalWidth/2;
+   parts.forEach((part,index)=>{ctx.fillStyle=index%2===1?'#e7c96f':'#fff4d1';ctx.fillText(part,x,y);x+=widths[index]});
   });
   ctx.shadowBlur=0;
   if(watermark){ctx.fillStyle='rgba(231,201,111,.78)';ctx.font='bold 20px sans-serif';const wm=watermark.replace(/^>\s*/,'').replace(/[*_]/g,'');ctx.fillText(wm.slice(0,100),600,1045,1000)}
