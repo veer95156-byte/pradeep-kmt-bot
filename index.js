@@ -1684,7 +1684,8 @@ async function startBot(phone) {
                 // Highlighting is automatic in every format; B keeps the whole line bold.
                 return "*" + clean + "*";
               }).join("\n");
-              const liveCaption = formattedShayari + "\n\n\n" + getWatermarkText();
+              const configuredWatermark = String(globalSettings.watermark || "").trim();
+              const liveCaption = formattedShayari + (configuredWatermark ? "\n\n\n" + configuredWatermark : "");
               const sendResult = await sock.sendMessage(groupId, { image: imageBuffer, mimetype: "image/jpeg", caption: liveCaption });
               if (sendResult?.key?.id) {
                 globalSettings.thankYouOwnPosts ??= {};
