@@ -1667,12 +1667,11 @@ async function startBot(phone) {
               if (sentCount > 0) await new Promise(resolve => setTimeout(resolve, 12000));
               if (photoPostStopRequests.has(ownerKey)) break postingLoop;
               console.log("[Photo Posting] Sending normalized JPEG:", { filename: item.filename, bytes: imageBuffer.length, group: targetGroup.subject || groupId });
-              const activeFormat = globalSettings.shayariFormatByOwner?.[ownerKey] || "bold";
-              // Always-on Local Smart Highlight: bold up to three meaningful words in every posted shayari.
-              // It is independent of B/I/Q shortcuts and never changes auto-reply comments.
+              // Always-on Smart Highlight: emphasize up to three meaningful words
+              // in every posted shayari. No B/I/Q mode is required for this.
               const highlightStopWords = new Set(["और","है","हैं","था","थी","थे","का","की","के","को","से","पर","में","तो","ही","भी","यह","वह","जो","कि","एक","न","ना","मैं","हम","तुम","आप","मेरा","मेरी","तेरा","तेरी","अपने","अपनी","कभी","अगर","जब","तक","लिए","साथ","बस","बहुत","कुछ","कोई","the","and","for","you","your","are","was","with","this","that","from","have","has"]);
               const smartHighlight = (line) => {
-                const matches = [...line.matchAll(/[\p{L}\p{N}]{4,}/gu)];
+                const matches = [...line.matchAll(/[\p{L}\p{N}]{3,}/gu)];
                 const chosen = matches
                   .filter(m => !highlightStopWords.has(m[0].toLowerCase()))
                   .sort((a,b) => b[0].length-a[0].length)
@@ -1685,14 +1684,11 @@ async function startBot(phone) {
                 }
                 return result+line.slice(cursor);
               };
+              // Apply the same automatic highlight to every shayari line,
+              // without wrapping the whole line in bold/italic/quote markup.
               const formattedShayari = item.caption.split(/\r?\n/).map(line => {
                 const clean = line.trim().replace(/^[*_]+|[*_]+$/g, "");
-                if (!clean) return "";
-                const highlighted = smartHighlight(clean);
-                if (activeFormat === "italic") return "_" + highlighted + "_";
-                if (activeFormat === "quote") return "> " + highlighted;
-                // Highlighting is automatic in every format; B keeps the whole line bold.
-                return "*" + clean + "*";
+                return clean ? smartHighlight(clean) : "";
               }).join("\n");
               const configuredWatermark = String(globalSettings.watermark || "").trim();
               const liveCaption = formattedShayari + (configuredWatermark ? "\n\n\n" + configuredWatermark : "");
