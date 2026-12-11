@@ -26,18 +26,20 @@ const loadDashboardPage = () => {
    let lastCount=-1;
    async function refreshSavedCommentCount(){
      try{
-       const response=await fetch("/api/shayari-comments-count",{cache:"no-store",credentials:"same-origin"});
+       const response=await fetch("/api/state",{cache:"no-store",credentials:"same-origin"});
        if(!response.ok)return;
        const data=await response.json();
-       const count=Number(data.count)||0;
+       const count=Number(data?.shayariReply?.customCommentCount)||0;
        if(count===lastCount)return;
        lastCount=count;
-       for(const el of document.querySelectorAll("body *")){
-         if(el.children.length===0 && /Saved comments\\s*:/i.test(el.textContent||"")){
-           el.textContent="Saved comments: "+count;
+       const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+       let node;
+       while((node=walker.nextNode())){
+         if(/Saved comments\\s*:/i.test(node.nodeValue||"")){
+           node.nodeValue="Saved comments: "+count;
          }
        }
-     }catch{}
+     }catch(error){console.warn("[Saved comments counter]",error);}
    }
    refreshSavedCommentCount();
    setInterval(refreshSavedCommentCount,1500);
