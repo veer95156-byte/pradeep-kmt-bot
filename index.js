@@ -1595,15 +1595,16 @@ async function startBot(phone) {
         photoPostingProgress.remaining = pairCount;
         photoPostingProgress.message = "फोटो की कतार मिल गई है; WhatsApp ग्रुप लोड हो रहे हैं…";
         console.log("[Photo Posting] Queue ready:", { ownerKey, photos: pairCount, captions: available.length });
-        // Avoid leaving the tracker stuck forever if WhatsApp group metadata does not respond.
-        let groupFetchTimer;
+        // Use the group list already cached for the Dashboard. Do not make
+        // another WhatsApp group-list request when starting a photo batch.
         let groups;
-        try {
-          groups = await Promise.race([
-            sock.groupFetchAllParticipating(),
-            new Promise((_, reject) => { groupFetchTimer = setTimeout(() => reject(new Error("WhatsApp से ग्रुप सूची 20 सेकंड में नहीं मिली। कनेक्शन जाँचकर दोबारा कोशिश करें।")), 20000); })
-          ]);
-        } finally { if (groupFetchTimer) clearTimeout(groupFetchTimer); }
+        const cachedForPosting = await Promise.race([
+          getGroups(),
+          new Promise((_, reject) => setTimeout(() => reject(new Error("Dashboard की सेव की हुई ग्रुप सूची उपलब्ध नहीं हुई। WhatsApp कनेक्शन स्थिर होने पर दोबारा कोशिश करें।")), 7000))
+        ]);
+        groups = Object.fromEntries((Array.isArray(cachedForPosting) ? cachedForPosting : []).map(group => [group.id, {
+          subject: group.name || group.subject || group.id
+        }]));
         const selectedIds = [...new Set(Array.isArray(globalSettings.photoTargetGroupIds) ? globalSettings.photoTargetGroupIds : [])];
         if (!selectedIds.length) {
           await sock.sendMessage(notifyJid, { text: "Dashboard में Photo Posting Groups चुनकर Save करें। अभी कोई ग्रुप चुना नहीं गया है; फोटो कतार में सुरक्षित हैं।" });
