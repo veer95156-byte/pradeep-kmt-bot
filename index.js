@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { startDashboard, rotateDashboardAccessToken } from "./dashboard.js";
+import { createBackup, scheduleBackup, startBackupScheduler, getBackupStatus, restoreLatestBackup } from "./backup.js";
 import { sendList as sendWhatsAppDropdown } from "baileys-buttons";
 import makeWASocket, {
   DisconnectReason,
@@ -152,6 +153,7 @@ function loadSettings() {
 let settings = loadSettings();
 function saveSettings() {
   fs.writeFileSync(SETTINGS_PATH, JSON.stringify(settings, null, 2));
+  scheduleBackup("settings-change");
 }
 
 // Module-level dashboard action: startDashboard is created outside startBot(),
@@ -984,6 +986,7 @@ async function chooseAccount() {
   return phone;
 }
 async function startBot(phone) {
+  startBackupScheduler();
   const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
   const sock = makeWASocket({
     auth: state,
@@ -2034,6 +2037,22 @@ async function startBot(phone) {
     const notifyJid = jid;
     const text=(incomingText||"").trim();
     const globalSettings=settings.__global ||= {};
+    if (/^BACKUP(?:\s+NOW)?$/i.test(text)) {
+      try { const b=createBackup("self-chat-command"); await sock.sendMessage(notifyJid,{text:"✅ पूरा बैकअप बन गया।\nफाइलें: "+b.files+"\nशामिल: "+b.included.join(", ")+"\nस्थान: bot_backups\n\nध्यान दें: auth_info में WhatsApp लॉगिन की निजी कुंजियाँ होती हैं; बैकअप फोल्डर किसी से साझा न करें।"}); }
+      catch(error) { await sock.sendMessage(notifyJid,{text:"❌ Backup नहीं बन पाया: "+(error?.message||error)}); }
+      return true;
+    }
+    if (/^BACKUP\s+STATUS$/i.test(text)) {
+      const b=getBackupStatus(); await sock.sendMessage(notifyJid,{text:"💾 BACKUP STATUS\nकुल बैकअप: "+b.count+"\nआखिरी बैकअप: "+b.latest+"\nफाइलें: "+b.files+"\nस्थान: "+b.path}); return true;
+    }
+    if (/^RESTORE\s+LATEST\s+CONFIRM$/i.test(text)) {
+      try { const b=restoreLatestBackup(); await sock.sendMessage(notifyJid,{text:"♻️ Restore पूरा हुआ।\nफाइलें: "+b.files+"\nशामिल: "+b.included.join(", ")+"\nअब बोट रीस्टार्ट होगा ताकि पुरानी सेटिंग्स और WhatsApp session फिर लोड हो सकें।"}); setTimeout(()=>process.exit(0),1800); }
+      catch(error) { await sock.sendMessage(notifyJid,{text:"❌ Restore नहीं हुआ: "+(error?.message||error)}); }
+      return true;
+    }
+    if (/^RESTORE$/i.test(text)) {
+      await sock.sendMessage(notifyJid,{text:"⚠️ आखिरी बैकअप वापस लाने के लिए यह कमांड भेजें:\nRESTORE LATEST CONFIRM\nइससे मौजूदा डेटा बैकअप वाले डेटा से बदल जाएगा और बोट रीस्टार्ट होगा।"}); return true;
+    }
     globalSettings.shayariPhotoPools ||= {};
     const commentsCommand = text.match(/^(?:कमेंट्स|COMMENTS)(?:[ \t]*\n([\s\S]*))?$/iu);
     if (commentsCommand) {
@@ -2078,7 +2097,7 @@ async function startBot(phone) {
         {id:"BOTMENU:GROUPS",title:"🛡️ GROUP SECURITY",description:"AntiLink / Welcome / Custom message"},
         {id:"BOTMENU:MEMBERS",title:"👥 MEMBER TOOLS",description:"Inactive / 0 POST / Warnings"},
         {id:"BOTMENU:ANALYTICS",title:"📊 GROUP ANALYTICS",description:"Messages / Links / Group activity"},
-        {id:"BOTMENU:IMPORT",title:"🌐 WEB IMPORT",description:"Website sources / Import status"},
+        {id:"BOTMENU:BACKUP",title:"💾 BACKUP & RESTORE",description:"Automatic backup / Restore / Status"},
         {id:"BOTMENU:MEDIA",title:"⬇️ MEDIA ACCESS",description:"Owner / Public download controls"},
         {id:"BOTMENU:WATERMARK",title:"💧 WATERMARK",description:"Change photo watermark"},
         {id:"BOTMENU:STATUS",title:"✨ BOT STATUS",description:"Connection / Queue / Posting progress"}
@@ -2151,6 +2170,7 @@ async function startBot(phone) {
         else if(action==="AUTOMATION") await sendOwnerMenu("automation");
         else if(action==="GROUPS") await sendOwnerMenu("groups");
         else if(action==="MEDIA") await sendOwnerMenu("media");
+        else if(action==="BACKUP"){const b=createBackup("self-chat-menu");await sock.sendMessage(notifyJid,{text:"✅ BACKUP पूरा।\nफाइलें: "+b.files+"\nसेव: "+b.included.join(", ")+"\n\nयह बैकअप इसी सर्वर के bot_backups फोल्डर में सुरक्षित है।"});await sendOwnerMenu("home");}
         else if(action==="MEMBERS"||action==="ANALYTICS"||action==="IMPORT") await sock.sendMessage(notifyJid,{text:"यह विभाग अगली build में जोड़ा जाएगा। अभी इसके सभी controls Dashboard में उपलब्ध हैं।"});
         else if(action.startsWith("PICKER:")) { const [,kind,p]=action.split(":"); globalSettings.menuGroupPage=Number(p)||0; await sendOwnerMenu("picker",kind); }
         else if(action.startsWith("PICKPAGE:")) { const [,kind,p]=action.split(":"); globalSettings.menuGroupPage=Math.max(0,Number(p)||0); await sendOwnerMenu("picker",kind); }
