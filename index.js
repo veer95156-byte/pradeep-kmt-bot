@@ -1901,11 +1901,9 @@ async function startBot(phone) {
       if (!msg.message) continue;
       const jid = msg.key.remoteJid;
       if (!jid || jid === "status@broadcast") continue;
-      // Sticker collection must inspect both notify and append events. Baileys may
-      // deliver synced/self-sent messages through append, so do not discard that event.
+      // Group sticker auto-collection is disabled. Keep sound-sticker handling intact.
       if (jid.endsWith("@g.us")) {
         if (!msg.key?.fromMe) {
-          await collectGroupSticker(msg,jid);
           await makeSelfChatSoundSticker(msg,jid,"group");
         }
         if (type === "append") continue;
