@@ -2037,21 +2037,21 @@ async function startBot(phone) {
     const notifyJid = jid;
     const text=(incomingText||"").trim();
     const globalSettings=settings.__global ||= {};
-    if (/^BACKUP(?:\\s+NOW)?$/i.test(text)) {
-      try { const b=createBackup("self-chat-command"); await sock.sendMessage(notifyJid,{text:"✅ पूरा बैकअप बन गया।\\nफाइलें: "+b.files+"\\nशामिल: "+b.included.join(", ")+"\\nस्थान: bot_backups\\n\\nध्यान दें: auth_info में WhatsApp लॉगिन की निजी कुंजियाँ होती हैं; बैकअप फोल्डर किसी से साझा न करें।"}); }
+    if (/^BACKUP(?:\s+NOW)?$/i.test(text)) {
+      try { const b=createBackup("self-chat-command"); await sock.sendMessage(notifyJid,{text:"✅ पूरा बैकअप बन गया।\nफाइलें: "+b.files+"\nशामिल: "+b.included.join(", ")+"\nस्थान: bot_backups\n\nध्यान दें: auth_info में WhatsApp लॉगिन की निजी कुंजियाँ होती हैं; बैकअप फोल्डर किसी से साझा न करें।"}); }
       catch(error) { await sock.sendMessage(notifyJid,{text:"❌ Backup नहीं बन पाया: "+(error?.message||error)}); }
       return true;
     }
-    if (/^BACKUP\\s+STATUS$/i.test(text)) {
-      const b=getBackupStatus(); await sock.sendMessage(notifyJid,{text:"💾 BACKUP STATUS\\nकुल बैकअप: "+b.count+"\\nआखिरी बैकअप: "+b.latest+"\\nफाइलें: "+b.files+"\\nस्थान: "+b.path}); return true;
+    if (/^BACKUP\s+STATUS$/i.test(text)) {
+      const b=getBackupStatus(); await sock.sendMessage(notifyJid,{text:"💾 BACKUP STATUS\nकुल बैकअप: "+b.count+"\nआखिरी बैकअप: "+b.latest+"\nफाइलें: "+b.files+"\nस्थान: "+b.path}); return true;
     }
-    if (/^RESTORE\\s+LATEST\\s+CONFIRM$/i.test(text)) {
-      try { const b=restoreLatestBackup(); await sock.sendMessage(notifyJid,{text:"♻️ Restore पूरा हुआ।\\nफाइलें: "+b.files+"\\nशामिल: "+b.included.join(", ")+"\\nअब बोट रीस्टार्ट होगा ताकि पुरानी सेटिंग्स और WhatsApp session फिर लोड हो सकें।"}); setTimeout(()=>process.exit(0),1800); }
+    if (/^RESTORE\s+LATEST\s+CONFIRM$/i.test(text)) {
+      try { const b=restoreLatestBackup(); await sock.sendMessage(notifyJid,{text:"♻️ Restore पूरा हुआ।\nफाइलें: "+b.files+"\nशामिल: "+b.included.join(", ")+"\nअब बोट रीस्टार्ट होगा ताकि पुरानी सेटिंग्स और WhatsApp session फिर लोड हो सकें।"}); setTimeout(()=>process.exit(0),1800); }
       catch(error) { await sock.sendMessage(notifyJid,{text:"❌ Restore नहीं हुआ: "+(error?.message||error)}); }
       return true;
     }
     if (/^RESTORE$/i.test(text)) {
-      await sock.sendMessage(notifyJid,{text:"⚠️ आखिरी बैकअप वापस लाने के लिए यह कमांड भेजें:\\nRESTORE LATEST CONFIRM\\nइससे मौजूदा डेटा बैकअप वाले डेटा से बदल जाएगा और बोट रीस्टार्ट होगा।"}); return true;
+      await sock.sendMessage(notifyJid,{text:"⚠️ आखिरी बैकअप वापस लाने के लिए यह कमांड भेजें:\nRESTORE LATEST CONFIRM\nइससे मौजूदा डेटा बैकअप वाले डेटा से बदल जाएगा और बोट रीस्टार्ट होगा।"}); return true;
     }
     globalSettings.shayariPhotoPools ||= {};
     const commentsCommand = text.match(/^(?:कमेंट्स|COMMENTS)(?:[ \t]*\n([\s\S]*))?$/iu);
