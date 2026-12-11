@@ -130,11 +130,10 @@ function loadSettings() {
     const loaded = JSON.parse(fs.readFileSync(SETTINGS_PATH, "utf8"));
     const saved = loaded.__global?.savedPhotoCaptions;
     let settingsChanged = false;
-    // Used captions are intentionally not retained: successful posts are cleared from bot storage.
-    if (loaded.__global?.usedSavedPhotoCaptions) {
-      loaded.__global.usedSavedPhotoCaptions = { shayari: [], jokes: [] };
-      settingsChanged = true;
-    }
+    loaded.__global ??= {};
+    loaded.__global.usedSavedPhotoCaptions ??= { shayari: [], jokes: [] };
+    loaded.__global.usedSavedPhotoCaptions.shayari ??= [];
+    loaded.__global.usedSavedPhotoCaptions.jokes ??= [];
     if (saved && Array.isArray(saved.shayari)) {
       const filtered = filterEnglishOnlyShayari(saved.shayari);
       if (filtered.removed) {
@@ -463,13 +462,35 @@ function updateStickerSettings(section,enabled,groupIds) {
   else {c.replyEnabled=enabled;c.replyGroupIds=[...new Set(groupIds)];}
   settings.__global.stickerAutomation=c;saveSettings();
 }
+function getSharedShayariLibrary() {
+  settings.__global ??= {};
+  settings.__global.savedPhotoCaptions ??= { shayari: [], jokes: [] };
+  settings.__global.usedSavedPhotoCaptions ??= { shayari: [], jokes: [] };
+  const pending = Array.isArray(settings.__global.savedPhotoCaptions.shayari) ? settings.__global.savedPhotoCaptions.shayari : [];
+  const used = Array.isArray(settings.__global.usedSavedPhotoCaptions.shayari) ? settings.__global.usedSavedPhotoCaptions.shayari : [];
+  return { pending: pending.map((text, index) => ({ id: index, text })), usedCount: used.length };
+}
+function consumeSharedShayari(text, source = "shayari-maker") {
+  if (typeof text !== "string" || !text.trim()) throw new Error("शायरी चुनें।");
+  settings.__global ??= {};
+  settings.__global.savedPhotoCaptions ??= { shayari: [], jokes: [] };
+  settings.__global.usedSavedPhotoCaptions ??= { shayari: [], jokes: [] };
+  const pending = settings.__global.savedPhotoCaptions.shayari;
+  const index = Array.isArray(pending) ? pending.indexOf(text) : -1;
+  if (index < 0) throw new Error("यह शायरी पहले ही इस्तेमाल हो चुकी है या लाइब्रेरी में उपलब्ध नहीं है।");
+  const [consumed] = pending.splice(index, 1);
+  settings.__global.usedSavedPhotoCaptions.shayari ||= [];
+  settings.__global.usedSavedPhotoCaptions.shayari.push({ text: consumed, usedAt: Date.now(), source });
+  saveSettings();
+  return { text: consumed, remaining: pending.length, usedCount: settings.__global.usedSavedPhotoCaptions.shayari.length };
+}
 function clearSavedShayari() {
   settings.__global ??= {};
   settings.__global.savedPhotoCaptions ??= { shayari: [], jokes: [] };
   settings.__global.usedSavedPhotoCaptions ??= { shayari: [], jokes: [] };
   const removed = settings.__global.savedPhotoCaptions.shayari.length;
   settings.__global.savedPhotoCaptions.shayari = [];
-  settings.__global.usedSavedPhotoCaptions.shayari = [];
+  // Used History is retained when pending Shayari is cleared.
   saveSettings();
   return removed;
 }
@@ -2306,7 +2327,7 @@ async function startBot(phone) {
         // start another shuffled cycle and avoid repeating the previous cycle's last caption first.
         const chosen = [];
         let previousCaption = null;
-        while (chosen.length < pairCount) {
+        while (chosen.length < pairCount && chosen.length < captions.length) {
           const cycle = captions.slice();
           for (let i = cycle.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
@@ -2320,6 +2341,8 @@ async function startBot(phone) {
           chosen.push(...cycle.slice(0, take));
           previousCaption = chosen[chosen.length - 1];
         }
+        // Never reuse a Shayari in the same run: unmatched photos stay queued for the next import.
+        if (batch.length > chosen.length) batch.splice(chosen.length);
         const dashboardImportedSet = new Set(Array.isArray(globalSettings.dashboardImportedPhotos) ? globalSettings.dashboardImportedPhotos : []);
         // Prepare lightweight metadata only. Do not decode/read all 222 images
         // concurrently: that can stall or exhaust memory on Android/Termux.
@@ -2420,8 +2443,10 @@ async function startBot(phone) {
             const captionLibrary = globalSettings.savedPhotoCaptions?.[kind];
             const captionIndex = Array.isArray(captionLibrary) ? captionLibrary.indexOf(item.originalCaption) : -1;
             if (captionIndex !== -1) {
-              captionLibrary.splice(captionIndex, 1);
-              // Do not keep a used-history copy; the caption is fully cleared from bot storage.
+              const [consumedCaption] = captionLibrary.splice(captionIndex, 1);
+              globalSettings.usedSavedPhotoCaptions ||= { shayari: [], jokes: [] };
+              globalSettings.usedSavedPhotoCaptions[kind] ||= [];
+              globalSettings.usedSavedPhotoCaptions[kind].push({ text: consumedCaption, usedAt: Date.now(), source: "main-board" });
             }
           }
           delete globalSettings.photoDeliveryProgress[item.filename];
@@ -2893,6 +2918,8 @@ try {
     clearSavedShayari,
     importDashboardShayari,
     clearDashboardImportedShayari,
+    getSharedShayariLibrary,
+    consumeSharedShayari,
     clearShayariAutoComments,
     clearQueuedPhotos,
     importDashboardPhoto,
