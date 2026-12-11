@@ -2916,6 +2916,8 @@ try {
     clearSavedShayari,
     importDashboardShayari,
     clearDashboardImportedShayari,
+    getSharedShayariLibrary,
+    consumeSharedShayari,
     clearShayariAutoComments,
     clearQueuedPhotos,
     importDashboardPhoto,
