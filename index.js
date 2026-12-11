@@ -468,7 +468,9 @@ function getSharedShayariLibrary() {
   settings.__global.usedSavedPhotoCaptions ??= { shayari: [], jokes: [] };
   const pending = Array.isArray(settings.__global.savedPhotoCaptions.shayari) ? settings.__global.savedPhotoCaptions.shayari : [];
   const used = Array.isArray(settings.__global.usedSavedPhotoCaptions.shayari) ? settings.__global.usedSavedPhotoCaptions.shayari : [];
-  return { pending: pending.map((text, index) => ({ id: index, text })), usedCount: used.length };
+  const ownerKey = jidNormalizedUser(activeSocket?.user?.id || "");
+  const format = settings.__global.shayariFormatByOwner?.[ownerKey] || "italic";
+  return { pending: pending.map((text, index) => ({ id: index, text })), usedCount: used.length, format, watermark: getWatermarkText() };
 }
 function consumeSharedShayari(text, source = "shayari-maker") {
   if (typeof text !== "string" || !text.trim()) throw new Error("शायरी चुनें।");
